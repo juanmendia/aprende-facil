@@ -1,0 +1,5221 @@
+{
+  "generatedFrom": "etapa0-piloto-matematica-ingles.md",
+  "subjects": [
+    {
+      "id": "MAT",
+      "name": "Matemática",
+      "aliases": [
+        "Matemática",
+        "Mate"
+      ]
+    },
+    {
+      "id": "ING",
+      "name": "Inglés",
+      "aliases": [
+        "Inglés",
+        "English"
+      ]
+    }
+  ],
+  "jurisdictions": [
+    {
+      "id": "CABA",
+      "name": "Ciudad Autónoma de Buenos Aires",
+      "scheme": "7+5"
+    },
+    {
+      "id": "BA",
+      "name": "Buenos Aires",
+      "scheme": "6+6"
+    },
+    {
+      "id": "CAT",
+      "name": "Catamarca",
+      "scheme": "6+6"
+    },
+    {
+      "id": "CHA",
+      "name": "Chaco",
+      "scheme": "7+5"
+    },
+    {
+      "id": "CHU",
+      "name": "Chubut",
+      "scheme": "6+6"
+    },
+    {
+      "id": "CBA",
+      "name": "Córdoba",
+      "scheme": "6+6"
+    },
+    {
+      "id": "COR",
+      "name": "Corrientes",
+      "scheme": "6+6"
+    },
+    {
+      "id": "ER",
+      "name": "Entre Ríos",
+      "scheme": "6+6"
+    },
+    {
+      "id": "FOR",
+      "name": "Formosa",
+      "scheme": "6+6"
+    },
+    {
+      "id": "JUJ",
+      "name": "Jujuy",
+      "scheme": "7+5"
+    },
+    {
+      "id": "LPA",
+      "name": "La Pampa",
+      "scheme": "6+6"
+    },
+    {
+      "id": "LRI",
+      "name": "La Rioja",
+      "scheme": "7+5"
+    },
+    {
+      "id": "MZA",
+      "name": "Mendoza",
+      "scheme": "7+5"
+    },
+    {
+      "id": "MIS",
+      "name": "Misiones",
+      "scheme": "7+5"
+    },
+    {
+      "id": "NEU",
+      "name": "Neuquén",
+      "scheme": "7+5"
+    },
+    {
+      "id": "RNE",
+      "name": "Río Negro",
+      "scheme": "7+5"
+    },
+    {
+      "id": "SAL",
+      "name": "Salta",
+      "scheme": "7+5"
+    },
+    {
+      "id": "SJU",
+      "name": "San Juan",
+      "scheme": "6+6"
+    },
+    {
+      "id": "SLU",
+      "name": "San Luis",
+      "scheme": "6+6"
+    },
+    {
+      "id": "SCR",
+      "name": "Santa Cruz",
+      "scheme": "7+5"
+    },
+    {
+      "id": "SFE",
+      "name": "Santa Fe",
+      "scheme": "7+5"
+    },
+    {
+      "id": "SDE",
+      "name": "Santiago del Estero",
+      "scheme": "7+5"
+    },
+    {
+      "id": "TDF",
+      "name": "Tierra del Fuego",
+      "scheme": "6+6"
+    },
+    {
+      "id": "TUC",
+      "name": "Tucumán",
+      "scheme": "6+6"
+    }
+  ],
+  "mappings": [
+    {
+      "jurisdiction": "CABA",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "CABA",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CABA",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CABA",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CABA",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CABA",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "BA",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "BA",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "BA",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "BA",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "BA",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "BA",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CAT",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CAT",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CAT",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CAT",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CAT",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CAT",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHA",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "CHA",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHA",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHA",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHA",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHA",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHU",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHU",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHU",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHU",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHU",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CHU",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CBA",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CBA",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CBA",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CBA",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CBA",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "CBA",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "COR",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "COR",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "COR",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "COR",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "COR",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "COR",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "ER",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "ER",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "ER",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "ER",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "ER",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "ER",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "FOR",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "FOR",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "FOR",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "FOR",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "FOR",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "FOR",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "JUJ",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "JUJ",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "JUJ",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "JUJ",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "JUJ",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "JUJ",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LPA",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LPA",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LPA",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LPA",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LPA",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LPA",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LRI",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "LRI",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LRI",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LRI",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LRI",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "LRI",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MZA",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "MZA",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MZA",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MZA",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MZA",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MZA",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MIS",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "MIS",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MIS",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MIS",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MIS",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "MIS",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "NEU",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "NEU",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "NEU",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "NEU",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "NEU",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "NEU",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "RNE",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "RNE",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "RNE",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "RNE",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "RNE",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "RNE",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SAL",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "SAL",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SAL",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SAL",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SAL",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SAL",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SJU",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SJU",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SJU",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SJU",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SJU",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SJU",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SLU",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SLU",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SLU",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SLU",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SLU",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SLU",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SCR",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "SCR",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SCR",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SCR",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SCR",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SCR",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SFE",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "SFE",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SFE",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SFE",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SFE",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SFE",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SDE",
+      "scheme": "7+5",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "primaria",
+      "localYear": 7,
+      "label": "7.º grado de Primaria"
+    },
+    {
+      "jurisdiction": "SDE",
+      "scheme": "7+5",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SDE",
+      "scheme": "7+5",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SDE",
+      "scheme": "7+5",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SDE",
+      "scheme": "7+5",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "SDE",
+      "scheme": "7+5",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TDF",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TDF",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TDF",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TDF",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TDF",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TDF",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TUC",
+      "scheme": "6+6",
+      "canonicalYear": 7,
+      "canonical": 7,
+      "localLevel": "secundaria",
+      "localYear": 1,
+      "label": "1.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TUC",
+      "scheme": "6+6",
+      "canonicalYear": 8,
+      "canonical": 8,
+      "localLevel": "secundaria",
+      "localYear": 2,
+      "label": "2.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TUC",
+      "scheme": "6+6",
+      "canonicalYear": 9,
+      "canonical": 9,
+      "localLevel": "secundaria",
+      "localYear": 3,
+      "label": "3.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TUC",
+      "scheme": "6+6",
+      "canonicalYear": 10,
+      "canonical": 10,
+      "localLevel": "secundaria",
+      "localYear": 4,
+      "label": "4.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TUC",
+      "scheme": "6+6",
+      "canonicalYear": 11,
+      "canonical": 11,
+      "localLevel": "secundaria",
+      "localYear": 5,
+      "label": "5.º año de Secundaria"
+    },
+    {
+      "jurisdiction": "TUC",
+      "scheme": "6+6",
+      "canonicalYear": 12,
+      "canonical": 12,
+      "localLevel": "secundaria",
+      "localYear": 6,
+      "label": "6.º año de Secundaria"
+    }
+  ],
+  "units": [
+    {
+      "id": "MAT-07-U1",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Números naturales y divisibilidad"
+    },
+    {
+      "id": "MAT-07-U2",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "Números racionales positivos"
+    },
+    {
+      "id": "MAT-07-U3",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 3,
+      "title": "Álgebra y funciones"
+    },
+    {
+      "id": "MAT-07-U4",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 4,
+      "title": "Geometría y medida"
+    },
+    {
+      "id": "MAT-07-U5",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 5,
+      "title": "Probabilidad y estadística"
+    },
+    {
+      "id": "MAT-08-U1",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Números enteros y racionales"
+    },
+    {
+      "id": "MAT-08-U2",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 2,
+      "title": "Álgebra y funciones"
+    },
+    {
+      "id": "MAT-08-U3",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 3,
+      "title": "Geometría y medida"
+    },
+    {
+      "id": "MAT-08-U4",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 4,
+      "title": "Probabilidad y estadística"
+    },
+    {
+      "id": "MAT-09-U1",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Números racionales y reales"
+    },
+    {
+      "id": "MAT-09-U2",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 2,
+      "title": "Álgebra y funciones"
+    },
+    {
+      "id": "MAT-09-U3",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 3,
+      "title": "Geometría y medida"
+    },
+    {
+      "id": "MAT-09-U4",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 4,
+      "title": "Probabilidad y estadística"
+    },
+    {
+      "id": "MAT-10-U1",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Números reales"
+    },
+    {
+      "id": "MAT-10-U2",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Polinomios y expresiones algebraicas"
+    },
+    {
+      "id": "MAT-10-U3",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 3,
+      "title": "Funciones y ecuaciones"
+    },
+    {
+      "id": "MAT-10-U4",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 4,
+      "title": "Geometría y trigonometría"
+    },
+    {
+      "id": "MAT-10-U5",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 5,
+      "title": "Probabilidad y estadística"
+    },
+    {
+      "id": "MAT-11-U1",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Números reales, logaritmos y sucesiones"
+    },
+    {
+      "id": "MAT-11-U2",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 2,
+      "title": "Funciones"
+    },
+    {
+      "id": "MAT-11-U3",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 3,
+      "title": "Geometría y trigonometría"
+    },
+    {
+      "id": "MAT-11-U4",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 4,
+      "title": "Sistemas, matrices y programación lineal"
+    },
+    {
+      "id": "MAT-11-U5",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 5,
+      "title": "Probabilidad y estadística"
+    },
+    {
+      "id": "MAT-12-U1",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Números reales y complejos"
+    },
+    {
+      "id": "MAT-12-U2",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Funciones"
+    },
+    {
+      "id": "MAT-12-U3",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 3,
+      "title": "Geometría analítica"
+    },
+    {
+      "id": "MAT-12-U4",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 4,
+      "title": "Análisis matemático"
+    },
+    {
+      "id": "MAT-12-U5",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 5,
+      "title": "Probabilidad y estadística"
+    },
+    {
+      "id": "ING-07-U1",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Primeros pasos y presentación personal"
+    },
+    {
+      "id": "ING-07-U2",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "Rutinas y tiempo libre"
+    },
+    {
+      "id": "ING-07-U3",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 3,
+      "title": "Lugares y habilidades"
+    },
+    {
+      "id": "ING-08-U1",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Presente"
+    },
+    {
+      "id": "ING-08-U2",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 2,
+      "title": "Pasado"
+    },
+    {
+      "id": "ING-08-U3",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 3,
+      "title": "Descripción y comparación"
+    },
+    {
+      "id": "ING-08-U4",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 4,
+      "title": "Futuro y obligación"
+    },
+    {
+      "id": "ING-09-U1",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Pasado y presente perfecto"
+    },
+    {
+      "id": "ING-09-U2",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 2,
+      "title": "Futuro y condiciones"
+    },
+    {
+      "id": "ING-09-U3",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 3,
+      "title": "Modales y voz pasiva inicial"
+    },
+    {
+      "id": "ING-10-U1",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Tiempos perfectos"
+    },
+    {
+      "id": "ING-10-U2",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Narración y futuro"
+    },
+    {
+      "id": "ING-10-U3",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 3,
+      "title": "Condicionales, modales y voz pasiva"
+    },
+    {
+      "id": "ING-11-U1",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Pasado y narración"
+    },
+    {
+      "id": "ING-11-U2",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 2,
+      "title": "Condicionales y modales"
+    },
+    {
+      "id": "ING-11-U3",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 3,
+      "title": "Estilo indirecto, pasiva y oraciones relativas"
+    },
+    {
+      "id": "ING-11-U4",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 4,
+      "title": "Escritura"
+    },
+    {
+      "id": "ING-12-U1",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Integración de tiempos y hábitos"
+    },
+    {
+      "id": "ING-12-U2",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Estructuras avanzadas"
+    },
+    {
+      "id": "ING-12-U3",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 3,
+      "title": "Escritura y exámenes internacionales"
+    }
+  ],
+  "topics": [
+    {
+      "id": "MAT-07-U1-T1",
+      "unitId": "MAT-07-U1",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Números naturales: sistema decimal, operaciones combinadas y propiedades",
+      "aliases": [
+        "Números naturales",
+        "sistema decimal",
+        "operaciones combinadas y propiedades"
+      ],
+      "subtopics": [
+        "Lectura, escritura y orden",
+        "descomposición polinómica",
+        "jerarquía de operaciones y paréntesis",
+        "propiedades conmutativa, asociativa y distributiva",
+        "potenciación y radicación exacta",
+        "cálculo mental, exacto y aproximado"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U1-T2",
+      "unitId": "MAT-07-U1",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "Divisibilidad: primos, factorización, MCM y DCM",
+      "aliases": [
+        "Divisibilidad",
+        "primos",
+        "factorización",
+        "MCM y DCM"
+      ],
+      "subtopics": [
+        "Múltiplos y divisores",
+        "criterios de divisibilidad",
+        "números primos y compuestos",
+        "descomposición en factores primos",
+        "MCM y DCM en problemas",
+        "conteo de casos con diagramas de árbol"
+      ],
+      "prerequisites": [
+        "MAT-07-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U1-T3",
+      "unitId": "MAT-07-U1",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 3,
+      "title": "Sistema binario",
+      "aliases": [
+        "Sistema binario"
+      ],
+      "subtopics": [
+        "Sistema decimal vs. binario",
+        "pasaje de decimal a binario y viceversa",
+        "suma en binario"
+      ],
+      "prerequisites": [
+        "MAT-07-U1-T2"
+      ],
+      "crossLinks": [],
+      "layer": "DELTA",
+      "layerLabel": "Delta Córdoba (1.º año)",
+      "jurisdictions": [
+        "CBA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U2-T1",
+      "unitId": "MAT-07-U2",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Fracciones: significado, equivalencia, comparación y recta numérica",
+      "aliases": [
+        "Fracciones",
+        "significado",
+        "equivalencia",
+        "comparación y recta numérica"
+      ],
+      "subtopics": [
+        "Fracción como parte, cociente y razón",
+        "fracciones equivalentes",
+        "simplificación",
+        "comparación y orden",
+        "representación en la recta",
+        "fracción de una cantidad"
+      ],
+      "prerequisites": [
+        "MAT-07-U1-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U2-T2",
+      "unitId": "MAT-07-U2",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "Operaciones con fracciones",
+      "aliases": [
+        "Operaciones con fracciones"
+      ],
+      "subtopics": [
+        "Suma y resta con igual y distinto denominador",
+        "multiplicación y división de fracciones",
+        "operaciones combinadas con fracciones",
+        "problemas"
+      ],
+      "prerequisites": [
+        "MAT-07-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U2-T3",
+      "unitId": "MAT-07-U2",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 3,
+      "title": "Números decimales y porcentaje",
+      "aliases": [
+        "Números decimales y porcentaje"
+      ],
+      "subtopics": [
+        "Valor posicional decimal",
+        "pasaje fracción–decimal–porcentaje",
+        "operaciones con decimales",
+        "porcentaje de una cantidad y aumentos/descuentos simples"
+      ],
+      "prerequisites": [
+        "MAT-07-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U3-T1",
+      "unitId": "MAT-07-U3",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Proporcionalidad directa e inversa",
+      "aliases": [
+        "Proporcionalidad directa e inversa"
+      ],
+      "subtopics": [
+        "Razones y proporciones",
+        "constante de proporcionalidad",
+        "propiedades (al doble el doble / la mitad)",
+        "regla de tres",
+        "tablas y gráficos",
+        "escalas",
+        "distinción de relaciones no proporcionales"
+      ],
+      "prerequisites": [
+        "MAT-07-U2-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U3-T2",
+      "unitId": "MAT-07-U3",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "Lenguaje algebraico y gráficos cartesianos",
+      "aliases": [
+        "Lenguaje algebraico y gráficos cartesianos"
+      ],
+      "subtopics": [
+        "Expresiones algebraicas y fórmulas",
+        "traducción del lenguaje coloquial",
+        "ejes, coordenadas y pares ordenados",
+        "lectura de gráficos (crecimiento, máximos y mínimos)",
+        "introducción a ecuaciones lineales"
+      ],
+      "prerequisites": [
+        "MAT-07-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U4-T1",
+      "unitId": "MAT-07-U4",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Figuras planas: triángulos, cuadriláteros y construcciones",
+      "aliases": [
+        "Figuras planas",
+        "triángulos",
+        "cuadriláteros y construcciones"
+      ],
+      "subtopics": [
+        "Clasificación de triángulos y cuadriláteros",
+        "ángulos interiores (suma 180° y 360°)",
+        "construcción con regla, compás y transportador",
+        "propiedad triangular"
+      ],
+      "prerequisites": [
+        "MAT-07-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U4-T2",
+      "unitId": "MAT-07-U4",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "Perímetros y áreas",
+      "aliases": [
+        "Perímetros y áreas"
+      ],
+      "subtopics": [
+        "Perímetro y área de paralelogramos, triángulos y círculo (longitud de circunferencia)",
+        "figuras compuestas",
+        "unidades de longitud y superficie del SIMELA"
+      ],
+      "prerequisites": [
+        "MAT-07-U4-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U4-T3",
+      "unitId": "MAT-07-U4",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 3,
+      "title": "Cuerpos geométricos, volumen y capacidad",
+      "aliases": [
+        "Cuerpos geométricos",
+        "volumen y capacidad"
+      ],
+      "subtopics": [
+        "Prismas, pirámides, cilindros, conos y esferas",
+        "desarrollos planos",
+        "volumen de prismas y cilindros",
+        "equivalencias volumen–capacidad"
+      ],
+      "prerequisites": [
+        "MAT-07-U4-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-07-U5-T1",
+      "unitId": "MAT-07-U5",
+      "subject": "MAT",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Estadística y probabilidad inicial",
+      "aliases": [
+        "Estadística y probabilidad inicial"
+      ],
+      "subtopics": [
+        "Recolección y organización de datos",
+        "tablas de frecuencia",
+        "pictogramas, barras, circulares y de línea",
+        "media aritmética y moda",
+        "espacio muestral",
+        "probabilidad clásica",
+        "sucesos seguros e imposibles"
+      ],
+      "prerequisites": [
+        "MAT-07-U4-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U1-T1",
+      "unitId": "MAT-08-U1",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Números enteros (ℤ): concepto, orden y operaciones",
+      "aliases": [
+        "Números enteros",
+        "concepto",
+        "orden y operaciones"
+      ],
+      "subtopics": [
+        "Enteros como números relativos",
+        "recta numérica y valor absoluto",
+        "suma, resta, multiplicación y división",
+        "regla de los signos",
+        "potenciación con exponente natural"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U1-T2",
+      "unitId": "MAT-08-U1",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 2,
+      "title": "Números racionales (ℚ): operaciones combinadas, potencias y raíces",
+      "aliases": [
+        "Números racionales",
+        "operaciones combinadas",
+        "potencias y raíces"
+      ],
+      "subtopics": [
+        "Racional como cociente",
+        "operaciones combinadas con fracciones y decimales negativos",
+        "jerarquía",
+        "potenciación con exponente entero",
+        "raíces",
+        "propiedades de ℤ y ℚ (discretitud y densidad)"
+      ],
+      "prerequisites": [
+        "MAT-08-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U1-T3",
+      "unitId": "MAT-08-U1",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 3,
+      "title": "Notación científica y noción de número irracional",
+      "aliases": [
+        "Notación científica y noción de número irracional"
+      ],
+      "subtopics": [
+        "Potencias de 10",
+        "escritura en notación científica",
+        "operaciones",
+        "irracionales iniciales (√2, π)"
+      ],
+      "prerequisites": [
+        "MAT-08-U1-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U2-T1",
+      "unitId": "MAT-08-U2",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Expresiones algebraicas y ecuaciones de primer grado",
+      "aliases": [
+        "Expresiones algebraicas y ecuaciones de primer grado"
+      ],
+      "subtopics": [
+        "Lenguaje simbólico",
+        "monomios y polinomios iniciales",
+        "valor numérico",
+        "ecuaciones ax + b = cx + d",
+        "conjunto solución (única, infinitas, ninguna)",
+        "problemas con ecuaciones"
+      ],
+      "prerequisites": [
+        "MAT-08-U1-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U2-T2",
+      "unitId": "MAT-08-U2",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 2,
+      "title": "Funciones, proporcionalidad y función lineal inicial",
+      "aliases": [
+        "Funciones",
+        "proporcionalidad y función lineal inicial"
+      ],
+      "subtopics": [
+        "Relaciones entre variables en tablas, gráficos y fórmulas",
+        "variación uniforme",
+        "función de proporcionalidad directa e inversa",
+        "introducción a y = ax + b"
+      ],
+      "prerequisites": [
+        "MAT-08-U2-T1"
+      ],
+      "crossLinks": [
+        "MAT-09-U2-T2"
+      ],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U3-T1",
+      "unitId": "MAT-08-U3",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Ángulos y rectas: paralelas cortadas por una transversal",
+      "aliases": [
+        "Ángulos y rectas",
+        "paralelas cortadas por una transversal"
+      ],
+      "subtopics": [
+        "Ángulos adyacentes, opuestos por el vértice, complementarios y suplementarios",
+        "alternos internos/externos y correspondientes",
+        "propiedades del paralelogramo"
+      ],
+      "prerequisites": [
+        "MAT-08-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U3-T2",
+      "unitId": "MAT-08-U3",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 2,
+      "title": "Triángulos: congruencia, construcciones y Teorema de Pitágoras",
+      "aliases": [
+        "Triángulos",
+        "congruencia",
+        "construcciones y Teorema de Pitágoras"
+      ],
+      "subtopics": [
+        "Clasificación",
+        "criterios de congruencia",
+        "construcciones con regla y compás",
+        "lugares geométricos (mediatriz, bisectriz, circunferencia)",
+        "ternas pitagóricas y Pitágoras"
+      ],
+      "prerequisites": [
+        "MAT-08-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U3-T3",
+      "unitId": "MAT-08-U3",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 3,
+      "title": "Polígonos, áreas y volúmenes de cuerpos",
+      "aliases": [
+        "Polígonos",
+        "áreas y volúmenes de cuerpos"
+      ],
+      "subtopics": [
+        "Polígonos de más de 4 lados",
+        "áreas de polígonos y sectores circulares",
+        "volúmenes de prismas, pirámides y conos"
+      ],
+      "prerequisites": [
+        "MAT-08-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-08-U4-T1",
+      "unitId": "MAT-08-U4",
+      "subject": "MAT",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Estadística descriptiva y probabilidad con conteo",
+      "aliases": [
+        "Estadística descriptiva y probabilidad con conteo"
+      ],
+      "subtopics": [
+        "Variables cualitativas y cuantitativas",
+        "tablas y gráficos",
+        "media, mediana y moda",
+        "conteo ordenado",
+        "probabilidad clásica vs. frecuencial",
+        "introducción a la combinatoria"
+      ],
+      "prerequisites": [
+        "MAT-08-U3-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U1-T1",
+      "unitId": "MAT-09-U1",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Números racionales y reales: potencias, raíces y operaciones",
+      "aliases": [
+        "Números racionales y reales",
+        "potencias",
+        "raíces y operaciones"
+      ],
+      "subtopics": [
+        "Potencias de exponente entero",
+        "raíces de racionales",
+        "propiedades",
+        "inclusión ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ",
+        "densidad y aproximación",
+        "operaciones combinadas"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U2-T1",
+      "unitId": "MAT-09-U2",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Expresiones algebraicas y productos notables",
+      "aliases": [
+        "Expresiones algebraicas y productos notables"
+      ],
+      "subtopics": [
+        "Operaciones con expresiones algebraicas",
+        "cuadrado de un binomio",
+        "diferencia de cuadrados",
+        "factor común inicial"
+      ],
+      "prerequisites": [
+        "MAT-09-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U2-T2",
+      "unitId": "MAT-09-U2",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 2,
+      "title": "Función lineal",
+      "aliases": [
+        "Función lineal"
+      ],
+      "subtopics": [
+        "Pendiente como cociente de incrementos",
+        "ordenada al origen",
+        "gráfico",
+        "ecuación de la recta",
+        "paralelismo y perpendicularidad",
+        "modelización"
+      ],
+      "prerequisites": [
+        "MAT-09-U2-T1"
+      ],
+      "crossLinks": [
+        "MAT-08-U2-T2"
+      ],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U2-T3",
+      "unitId": "MAT-09-U2",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 3,
+      "title": "Ecuaciones e inecuaciones de primer grado",
+      "aliases": [
+        "Ecuaciones e inecuaciones de primer grado"
+      ],
+      "subtopics": [
+        "Ecuaciones equivalentes",
+        "ecuaciones con fracciones",
+        "inecuaciones lineales e intervalos",
+        "problemas"
+      ],
+      "prerequisites": [
+        "MAT-09-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U2-T4",
+      "unitId": "MAT-09-U2",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 4,
+      "title": "Sistemas de ecuaciones lineales 2×2",
+      "aliases": [
+        "Sistemas de ecuaciones lineales 2×2"
+      ],
+      "subtopics": [
+        "Métodos gráfico, sustitución, igualación y reducción",
+        "sistemas compatibles, incompatibles e indeterminados",
+        "problemas"
+      ],
+      "prerequisites": [
+        "MAT-09-U2-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U3-T1",
+      "unitId": "MAT-09-U3",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Semejanza de triángulos, Teorema de Tales y homotecias",
+      "aliases": [
+        "Semejanza de triángulos",
+        "Teorema de Tales y homotecias"
+      ],
+      "subtopics": [
+        "Condiciones de semejanza",
+        "Tales y proporcionalidad de segmentos",
+        "razón de semejanza",
+        "homotecias"
+      ],
+      "prerequisites": [
+        "MAT-09-U2-T4"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U3-T2",
+      "unitId": "MAT-09-U3",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 2,
+      "title": "Razones trigonométricas en el triángulo rectángulo",
+      "aliases": [
+        "Razones trigonométricas en el triángulo rectángulo"
+      ],
+      "subtopics": [
+        "Seno, coseno y tangente",
+        "resolución de triángulos rectángulos",
+        "ángulos de elevación y depresión",
+        "Pitágoras generalizado"
+      ],
+      "prerequisites": [
+        "MAT-09-U3-T1"
+      ],
+      "crossLinks": [
+        "MAT-10-U4-T1"
+      ],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U3-T3",
+      "unitId": "MAT-09-U3",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 3,
+      "title": "Transformaciones en el plano",
+      "aliases": [
+        "Transformaciones en el plano"
+      ],
+      "subtopics": [
+        "Traslación, rotación, simetría axial y central",
+        "propiedades que se conservan"
+      ],
+      "prerequisites": [
+        "MAT-09-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U4-T1",
+      "unitId": "MAT-09-U4",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Estadística: variables, intervalos y medidas centrales",
+      "aliases": [
+        "Estadística",
+        "variables",
+        "intervalos y medidas centrales"
+      ],
+      "subtopics": [
+        "Variables discretas y continuas",
+        "agrupamiento en intervalos",
+        "histogramas",
+        "media, mediana y moda y sus límites"
+      ],
+      "prerequisites": [
+        "MAT-09-U3-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-09-U4-T2",
+      "unitId": "MAT-09-U4",
+      "subject": "MAT",
+      "canonicalYear": 9,
+      "order": 2,
+      "title": "Combinatoria y probabilidad frecuencial",
+      "aliases": [
+        "Combinatoria y probabilidad frecuencial"
+      ],
+      "subtopics": [
+        "Conteo sin repetición",
+        "frecuencia relativa por experimentación",
+        "comparación con probabilidad teórica",
+        "probabilidad condicional inicial (Córdoba)"
+      ],
+      "prerequisites": [
+        "MAT-09-U4-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U1-T1",
+      "unitId": "MAT-10-U1",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Números reales: radicales, racionalización y exponentes racionales",
+      "aliases": [
+        "Números reales",
+        "radicales",
+        "racionalización y exponentes racionales"
+      ],
+      "subtopics": [
+        "Insuficiencia de ℚ",
+        "irracionales",
+        "propiedades de la radicación",
+        "extracción de factores",
+        "operaciones con radicales",
+        "racionalización",
+        "potencia de exponente racional"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U2-T1",
+      "unitId": "MAT-10-U2",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Polinomios: operaciones y regla de Ruffini",
+      "aliases": [
+        "Polinomios",
+        "operaciones y regla de Ruffini"
+      ],
+      "subtopics": [
+        "Grado, coeficientes",
+        "suma, resta, multiplicación",
+        "división y Ruffini",
+        "Teorema del Resto",
+        "valor numérico y raíces"
+      ],
+      "prerequisites": [
+        "MAT-10-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U2-T2",
+      "unitId": "MAT-10-U2",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Casos de factoreo y Teorema de Gauss",
+      "aliases": [
+        "Casos de factoreo y Teorema de Gauss"
+      ],
+      "subtopics": [
+        "Factor común, factor común por grupos, trinomio cuadrado perfecto, cuatrinomio cubo perfecto, diferencia de cuadrados, suma/diferencia de potencias",
+        "Gauss",
+        "expresiones algebraicas fraccionarias"
+      ],
+      "prerequisites": [
+        "MAT-10-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U3-T1",
+      "unitId": "MAT-10-U3",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Función cuadrática: gráfico, vértice y formas",
+      "aliases": [
+        "Función cuadrática",
+        "gráfico",
+        "vértice y formas"
+      ],
+      "subtopics": [
+        "Forma polinómica, canónica y factorizada",
+        "vértice y eje de simetría",
+        "concavidad",
+        "intersecciones",
+        "transformaciones por parámetros"
+      ],
+      "prerequisites": [
+        "MAT-10-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U3-T2",
+      "unitId": "MAT-10-U3",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Ecuaciones cuadráticas, resolvente y sistemas mixtos",
+      "aliases": [
+        "Ecuaciones cuadráticas",
+        "resolvente y sistemas mixtos"
+      ],
+      "subtopics": [
+        "Fórmula resolvente y discriminante",
+        "ecuaciones incompletas",
+        "problemas",
+        "sistemas recta–parábola",
+        "inecuaciones de segundo grado"
+      ],
+      "prerequisites": [
+        "MAT-10-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U3-T3",
+      "unitId": "MAT-10-U3",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 3,
+      "title": "Sistemas de ecuaciones lineales y restricciones con inecuaciones",
+      "aliases": [
+        "Sistemas de ecuaciones lineales y restricciones con inecuaciones"
+      ],
+      "subtopics": [
+        "Sistemas 2×2: equivalencia y posición de rectas",
+        "modelización con restricciones lineales (antecedente de programación lineal)"
+      ],
+      "prerequisites": [
+        "MAT-10-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U3-T4",
+      "unitId": "MAT-10-U3",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 4,
+      "title": "Números complejos: introducción",
+      "aliases": [
+        "Números complejos",
+        "introducción"
+      ],
+      "subtopics": [
+        "Insuficiencia de ℝ para x² + a = 0 (a > 0)",
+        "unidad imaginaria",
+        "forma binómica inicial"
+      ],
+      "prerequisites": [
+        "MAT-10-U3-T3"
+      ],
+      "crossLinks": [
+        "MAT-12-U1-T2"
+      ],
+      "layer": "DELTA",
+      "layerLabel": "Delta Córdoba (4.º año)",
+      "jurisdictions": [
+        "CBA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U4-T1",
+      "unitId": "MAT-10-U4",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Semejanza y trigonometría",
+      "aliases": [
+        "Semejanza y trigonometría"
+      ],
+      "subtopics": [
+        "Semejanza y Tales (profundización)",
+        "razón entre perímetros y áreas de figuras semejantes",
+        "razones trigonométricas",
+        "resolución de triángulos"
+      ],
+      "prerequisites": [
+        "MAT-10-U3-T4"
+      ],
+      "crossLinks": [
+        "MAT-11-U3-T1"
+      ],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U4-T2",
+      "unitId": "MAT-10-U4",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Figuras inscriptas en una circunferencia y parábola como lugar geométrico",
+      "aliases": [
+        "Figuras inscriptas en una circunferencia y parábola como lugar geométrico"
+      ],
+      "subtopics": [
+        "Ángulos centrales e inscriptos",
+        "cuadriláteros inscriptos",
+        "definición de parábola como lugar geométrico"
+      ],
+      "prerequisites": [
+        "MAT-10-U4-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U5-T1",
+      "unitId": "MAT-10-U5",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Combinatoria y binomio de Newton",
+      "aliases": [
+        "Combinatoria y binomio de Newton"
+      ],
+      "subtopics": [
+        "Principio multiplicativo",
+        "permutaciones, variaciones y combinaciones (con y sin repetición)",
+        "binomio de Newton"
+      ],
+      "prerequisites": [
+        "MAT-10-U4-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-10-U5-T2",
+      "unitId": "MAT-10-U5",
+      "subject": "MAT",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Probabilidad: sucesos y probabilidad condicional",
+      "aliases": [
+        "Probabilidad",
+        "sucesos y probabilidad condicional"
+      ],
+      "subtopics": [
+        "Espacio muestral",
+        "Laplace",
+        "sucesos excluyentes e independientes",
+        "probabilidad condicional",
+        "medidas de posición y cuartiles"
+      ],
+      "prerequisites": [
+        "MAT-10-U5-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U1-T1",
+      "unitId": "MAT-11-U1",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Números reales e intervalos",
+      "aliases": [
+        "Números reales e intervalos"
+      ],
+      "subtopics": [
+        "Conmensurabilidad",
+        "representación y escrituras de reales",
+        "intervalos",
+        "operaciones",
+        "aproximación y acotación del error"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U1-T2",
+      "unitId": "MAT-11-U1",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 2,
+      "title": "Sucesiones aritméticas y geométricas",
+      "aliases": [
+        "Sucesiones aritméticas y geométricas"
+      ],
+      "subtopics": [
+        "Término general y por recurrencia",
+        "razón/diferencia",
+        "suma de términos",
+        "regularidades"
+      ],
+      "prerequisites": [
+        "MAT-11-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U1-T3",
+      "unitId": "MAT-11-U1",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 3,
+      "title": "Logaritmos: definición, propiedades y ecuaciones logarítmicas",
+      "aliases": [
+        "Logaritmos",
+        "definición",
+        "propiedades y ecuaciones logarítmicas"
+      ],
+      "subtopics": [
+        "Definición como operación inversa",
+        "propiedades",
+        "cambio de base",
+        "ecuaciones logarítmicas"
+      ],
+      "prerequisites": [
+        "MAT-11-U1-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U2-T1",
+      "unitId": "MAT-11-U2",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Funciones polinómicas",
+      "aliases": [
+        "Funciones polinómicas"
+      ],
+      "subtopics": [
+        "Ceros y multiplicidad",
+        "factorización",
+        "conjuntos de positividad y negatividad",
+        "gráfico",
+        "dominio e imagen"
+      ],
+      "prerequisites": [
+        "MAT-11-U1-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U2-T2",
+      "unitId": "MAT-11-U2",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 2,
+      "title": "Funciones racionales y homográficas",
+      "aliases": [
+        "Funciones racionales y homográficas"
+      ],
+      "subtopics": [
+        "f(x) = k/x y homográficas",
+        "dominio",
+        "asíntotas verticales y horizontales",
+        "gráfico"
+      ],
+      "prerequisites": [
+        "MAT-11-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U2-T3",
+      "unitId": "MAT-11-U2",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 3,
+      "title": "Función exponencial y ecuaciones exponenciales",
+      "aliases": [
+        "Función exponencial y ecuaciones exponenciales"
+      ],
+      "subtopics": [
+        "Crecimiento y decrecimiento",
+        "asíntota",
+        "modelización (interés, poblaciones)",
+        "ecuaciones exponenciales",
+        "comparación con crecimientos lineal y cuadrático"
+      ],
+      "prerequisites": [
+        "MAT-11-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U2-T4",
+      "unitId": "MAT-11-U2",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 4,
+      "title": "Función logarítmica",
+      "aliases": [
+        "Función logarítmica"
+      ],
+      "subtopics": [
+        "Logaritmo como inversa de la exponencial",
+        "dominio",
+        "gráfico",
+        "asíntota"
+      ],
+      "prerequisites": [
+        "MAT-11-U2-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U2-T5",
+      "unitId": "MAT-11-U2",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 5,
+      "title": "Composición e inversas de funciones",
+      "aliases": [
+        "Composición e inversas de funciones"
+      ],
+      "subtopics": [
+        "Composición",
+        "función inversa",
+        "relación gráfica con y = x"
+      ],
+      "prerequisites": [
+        "MAT-11-U2-T4"
+      ],
+      "crossLinks": [],
+      "layer": "DELTA",
+      "layerLabel": "Delta PBA (5.º año)",
+      "jurisdictions": [
+        "BA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U3-T1",
+      "unitId": "MAT-11-U3",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Circunferencia trigonométrica y triángulos cualesquiera",
+      "aliases": [
+        "Circunferencia trigonométrica y triángulos cualesquiera"
+      ],
+      "subtopics": [
+        "Ángulos de cualquier medida",
+        "razones en la circunferencia",
+        "Teorema del seno y del coseno"
+      ],
+      "prerequisites": [
+        "MAT-11-U2-T5"
+      ],
+      "crossLinks": [
+        "MAT-12-U2-T2"
+      ],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U3-T2",
+      "unitId": "MAT-11-U3",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 2,
+      "title": "Cónicas y geometría analítica: recta, circunferencia y parábola",
+      "aliases": [
+        "Cónicas y geometría analítica",
+        "recta",
+        "circunferencia y parábola"
+      ],
+      "subtopics": [
+        "Distancia entre puntos",
+        "ecuación de la recta",
+        "circunferencia, parábola, elipse e hipérbola como lugares geométricos",
+        "razón entre áreas y volúmenes de cuerpos semejantes"
+      ],
+      "prerequisites": [
+        "MAT-11-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U4-T1",
+      "unitId": "MAT-11-U4",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Matrices, determinantes y programación lineal",
+      "aliases": [
+        "Matrices",
+        "determinantes y programación lineal"
+      ],
+      "subtopics": [
+        "Operaciones con matrices",
+        "determinantes",
+        "sistemas por matrices",
+        "región factible y optimización lineal"
+      ],
+      "prerequisites": [
+        "MAT-11-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "DELTA",
+      "layerLabel": "Delta PBA (5.º año, Marco General)",
+      "jurisdictions": [
+        "BA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-11-U5-T1",
+      "unitId": "MAT-11-U5",
+      "subject": "MAT",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Estadística: dispersión y probabilidad condicional y total",
+      "aliases": [
+        "Estadística",
+        "dispersión y probabilidad condicional y total"
+      ],
+      "subtopics": [
+        "Muestra y población",
+        "varianza y desvío estándar",
+        "sucesos excluyentes e independientes",
+        "probabilidad condicional, total y pruebas repetidas",
+        "tablas conjuntas"
+      ],
+      "prerequisites": [
+        "MAT-11-U4-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U1-T1",
+      "unitId": "MAT-12-U1",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Radicales, valor absoluto e intervalos en ℝ",
+      "aliases": [
+        "Radicales",
+        "valor absoluto e intervalos en ℝ"
+      ],
+      "subtopics": [
+        "Transformación de radicales",
+        "distancia y valor absoluto",
+        "intervalos",
+        "convergencia de sucesiones hacia reales"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U1-T2",
+      "unitId": "MAT-12-U1",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Números complejos",
+      "aliases": [
+        "Números complejos"
+      ],
+      "subtopics": [
+        "Forma binómica",
+        "operaciones",
+        "conjugado y módulo",
+        "forma polar/trigonométrica",
+        "operaciones con complejos"
+      ],
+      "prerequisites": [
+        "MAT-12-U1-T1"
+      ],
+      "crossLinks": [
+        "MAT-10-U3-T4"
+      ],
+      "layer": "PROFUNDIZACION",
+      "layerLabel": "Delta PBA (6.º año) / Profundización técnicas",
+      "jurisdictions": [
+        "BA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U2-T1",
+      "unitId": "MAT-12-U2",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Funciones especiales: valor absoluto, parte entera, definidas por partes y racionales",
+      "aliases": [
+        "Funciones especiales",
+        "valor absoluto",
+        "parte entera",
+        "definidas por partes y racionales"
+      ],
+      "subtopics": [
+        "Gráficos y dominio",
+        "discontinuidades",
+        "racionales f(x) = g(x)/h(x)",
+        "asíntotas"
+      ],
+      "prerequisites": [
+        "MAT-12-U1-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U2-T2",
+      "unitId": "MAT-12-U2",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Funciones trigonométricas",
+      "aliases": [
+        "Funciones trigonométricas"
+      ],
+      "subtopics": [
+        "Seno, coseno y tangente",
+        "amplitud, período y desfasaje",
+        "identidades",
+        "función armónica"
+      ],
+      "prerequisites": [
+        "MAT-12-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U2-T3",
+      "unitId": "MAT-12-U2",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 3,
+      "title": "Ecuaciones trigonométricas",
+      "aliases": [
+        "Ecuaciones trigonométricas"
+      ],
+      "subtopics": [
+        "Resolución en [0, 2π) y general",
+        "uso de identidades"
+      ],
+      "prerequisites": [
+        "MAT-12-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U2-T4",
+      "unitId": "MAT-12-U2",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 4,
+      "title": "Funciones compuestas y homográficas (profundización)",
+      "aliases": [
+        "Funciones compuestas y homográficas",
+        "profundización"
+      ],
+      "subtopics": [
+        "Composición",
+        "funciones homográficas",
+        "ceros y elementos notables"
+      ],
+      "prerequisites": [
+        "MAT-12-U2-T3"
+      ],
+      "crossLinks": [],
+      "layer": "DELTA",
+      "layerLabel": "Delta PBA (6.º año)",
+      "jurisdictions": [
+        "BA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U3-T1",
+      "unitId": "MAT-12-U3",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Recta, circunferencia, parábola e intersecciones",
+      "aliases": [
+        "Recta",
+        "circunferencia",
+        "parábola e intersecciones"
+      ],
+      "subtopics": [
+        "Escrituras de la recta (explícita e implícita)",
+        "circunferencia y parábola como ecuación",
+        "intersecciones recta–curva y curva–curva"
+      ],
+      "prerequisites": [
+        "MAT-12-U2-T4"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U3-T2",
+      "unitId": "MAT-12-U3",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Cuádricas, áreas como límites y fractales",
+      "aliases": [
+        "Cuádricas",
+        "áreas como límites y fractales"
+      ],
+      "subtopics": [
+        "Superficies cuádricas",
+        "perímetros y áreas como límites",
+        "noción de fractal"
+      ],
+      "prerequisites": [
+        "MAT-12-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "DELTA",
+      "layerLabel": "Delta PBA (6.º año)",
+      "jurisdictions": [
+        "BA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U4-T1",
+      "unitId": "MAT-12-U4",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Límites y continuidad",
+      "aliases": [
+        "Límites y continuidad"
+      ],
+      "subtopics": [
+        "Límite en un punto y en el infinito",
+        "indeterminaciones",
+        "límites laterales",
+        "continuidad",
+        "asíntotas"
+      ],
+      "prerequisites": [
+        "MAT-12-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "PROFUNDIZACION",
+      "layerLabel": "Delta PBA (6.º año) / Profundización técnicas y preuniversitarias",
+      "jurisdictions": [
+        "BA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U4-T2",
+      "unitId": "MAT-12-U4",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Derivadas y estudio de funciones",
+      "aliases": [
+        "Derivadas y estudio de funciones"
+      ],
+      "subtopics": [
+        "Derivada en un punto y función derivada",
+        "reglas de derivación y regla de la cadena",
+        "recta tangente",
+        "crecimiento, máximos y mínimos"
+      ],
+      "prerequisites": [
+        "MAT-12-U4-T1"
+      ],
+      "crossLinks": [],
+      "layer": "PROFUNDIZACION",
+      "layerLabel": "Delta PBA (6.º año) / Profundización técnicas y preuniversitarias",
+      "jurisdictions": [
+        "BA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U4-T3",
+      "unitId": "MAT-12-U4",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 3,
+      "title": "Integrales: introducción",
+      "aliases": [
+        "Integrales",
+        "introducción"
+      ],
+      "subtopics": [
+        "Antiderivadas",
+        "integrales inmediatas",
+        "integral definida y cálculo de áreas"
+      ],
+      "prerequisites": [
+        "MAT-12-U4-T2"
+      ],
+      "crossLinks": [],
+      "layer": "PROFUNDIZACION",
+      "layerLabel": "Profundización Privados/Técnicas/Preuniversitarias",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U5-T1",
+      "unitId": "MAT-12-U5",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Correlación y regresión lineal",
+      "aliases": [
+        "Correlación y regresión lineal"
+      ],
+      "subtopics": [
+        "Variables aleatorias bivariadas",
+        "nube de puntos",
+        "recta de regresión",
+        "correlación positiva/negativa"
+      ],
+      "prerequisites": [
+        "MAT-12-U4-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "MAT-12-U5-T2",
+      "unitId": "MAT-12-U5",
+      "subject": "MAT",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Variable aleatoria y distribuciones binomial, normal y Poisson",
+      "aliases": [
+        "Variable aleatoria y distribuciones binomial",
+        "normal y Poisson"
+      ],
+      "subtopics": [
+        "Variable aleatoria discreta",
+        "ensayos repetidos",
+        "binomial, normal y Poisson",
+        "esperanza matemática"
+      ],
+      "prerequisites": [
+        "MAT-12-U5-T1"
+      ],
+      "crossLinks": [],
+      "layer": "DELTA",
+      "layerLabel": "Delta PBA (6.º año) / Córdoba (variables discretas)",
+      "jurisdictions": [
+        "CBA",
+        "BA"
+      ],
+      "cefr": null,
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-07-U1-T1",
+      "unitId": "ING-07-U1",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Saludos, alfabeto, números y datos personales (verb to be)",
+      "aliases": [
+        "Saludos",
+        "alfabeto",
+        "números y datos personales",
+        "verb to be"
+      ],
+      "subtopics": [
+        "Greetings",
+        "alphabet y spelling",
+        "números 0–100",
+        "países y nacionalidades",
+        "am/is/are en afirmativa, negativa y preguntas",
+        "pronombres personales"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-07-U1-T2",
+      "unitId": "ING-07-U1",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "El aula, los objetos y los colores (artículos, plurales, this/that)",
+      "aliases": [
+        "El aula",
+        "los objetos y los colores",
+        "artículos",
+        "plurales"
+      ],
+      "subtopics": [
+        "Classroom objects",
+        "colores",
+        "a/an/the",
+        "plurales regulares e irregulares",
+        "this/that/these/those",
+        "imperativos de clase"
+      ],
+      "prerequisites": [
+        "ING-07-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-07-U1-T3",
+      "unitId": "ING-07-U1",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 3,
+      "title": "La familia y las posesiones (possessive adjectives, have got, genitivo sajón)",
+      "aliases": [
+        "La familia y las posesiones",
+        "possessive adjectives",
+        "have got",
+        "genitivo sajón"
+      ],
+      "subtopics": [
+        "Family members",
+        "my/your/his/her",
+        "'s",
+        "have/has got",
+        "descripción física básica"
+      ],
+      "prerequisites": [
+        "ING-07-U1-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A1/A1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-07-U2-T1",
+      "unitId": "ING-07-U2",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Rutinas diarias y la hora (Present Simple)",
+      "aliases": [
+        "Rutinas diarias y la hora",
+        "Present Simple"
+      ],
+      "subtopics": [
+        "Present Simple afirmativo",
+        "días, meses y hora",
+        "adverbios de frecuencia",
+        "daily routines"
+      ],
+      "prerequisites": [
+        "ING-07-U1-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-07-U2-T2",
+      "unitId": "ING-07-U2",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "Negativas, preguntas y gustos (Present Simple: don't/doesn't, like + -ing)",
+      "aliases": [
+        "Negativas",
+        "preguntas y gustos",
+        "Present Simple",
+        "don't/doesn't"
+      ],
+      "subtopics": [
+        "Do/Does en preguntas y negativas",
+        "like/love/hate + -ing",
+        "hobbies y deportes",
+        "Wh- questions"
+      ],
+      "prerequisites": [
+        "ING-07-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-07-U3-T1",
+      "unitId": "ING-07-U3",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 1,
+      "title": "Hay… y dónde está (There is/are, preposiciones de lugar)",
+      "aliases": [
+        "Hay… y dónde está",
+        "There is/are",
+        "preposiciones de lugar"
+      ],
+      "subtopics": [
+        "There is/are",
+        "some/any",
+        "in/on/under/next to/between",
+        "descripción de habitaciones y ciudades"
+      ],
+      "prerequisites": [
+        "ING-07-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-07-U3-T2",
+      "unitId": "ING-07-U3",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 2,
+      "title": "Habilidades y permisos (can/can't)",
+      "aliases": [
+        "Habilidades y permisos",
+        "can/can't"
+      ],
+      "subtopics": [
+        "Can/can't para habilidad, permiso y pedido",
+        "deportes e instrumentos",
+        "pedidos corteses"
+      ],
+      "prerequisites": [
+        "ING-07-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-07-U3-T3",
+      "unitId": "ING-07-U3",
+      "subject": "ING",
+      "canonicalYear": 7,
+      "order": 3,
+      "title": "Lectura y escritura A1: perfil personal, postal y texto descriptivo breve",
+      "aliases": [
+        "Lectura y escritura A1",
+        "perfil personal",
+        "postal y texto descriptivo breve"
+      ],
+      "subtopics": [
+        "Estrategias de lectura global",
+        "escritura de perfil, postal y descripción breve",
+        "conectores and/but"
+      ],
+      "prerequisites": [
+        "ING-07-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-08-U1-T1",
+      "unitId": "ING-08-U1",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Present Simple vs. Present Continuous",
+      "aliases": [
+        "Present Simple vs. Present Continuous"
+      ],
+      "subtopics": [
+        "Rutinas vs. acciones en curso",
+        "stative verbs",
+        "now/usually",
+        "descripción de imágenes"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-08-U2-T1",
+      "unitId": "ING-08-U2",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Pasado del verbo to be y pasado simple regular",
+      "aliases": [
+        "Pasado del verbo to be y pasado simple regular"
+      ],
+      "subtopics": [
+        "Was/were",
+        "verbos regulares en -ed y pronunciación",
+        "there was/were",
+        "fechas"
+      ],
+      "prerequisites": [
+        "ING-08-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-08-U2-T2",
+      "unitId": "ING-08-U2",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 2,
+      "title": "Pasado simple: verbos irregulares, negativas y preguntas",
+      "aliases": [
+        "Pasado simple",
+        "verbos irregulares",
+        "negativas y preguntas"
+      ],
+      "subtopics": [
+        "Irregulares frecuentes",
+        "didn't / Did…?",
+        "biografías y anécdotas",
+        "conectores then/after that"
+      ],
+      "prerequisites": [
+        "ING-08-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-08-U3-T1",
+      "unitId": "ING-08-U3",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Comparativos y superlativos",
+      "aliases": [
+        "Comparativos y superlativos"
+      ],
+      "subtopics": [
+        "Adjetivos cortos y largos",
+        "irregulares",
+        "as…as",
+        "comparación de lugares y personas"
+      ],
+      "prerequisites": [
+        "ING-08-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-08-U3-T2",
+      "unitId": "ING-08-U3",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 2,
+      "title": "Cantidades y comida (countable/uncountable, some/any/much/many)",
+      "aliases": [
+        "Cantidades y comida",
+        "countable/uncountable",
+        "some/any/much/many"
+      ],
+      "subtopics": [
+        "Sustantivos contables e incontables",
+        "a lot of/much/many",
+        "comida y compras",
+        "pedidos en un restaurante"
+      ],
+      "prerequisites": [
+        "ING-08-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-08-U4-T1",
+      "unitId": "ING-08-U4",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 1,
+      "title": "Planes y predicciones (be going to, will)",
+      "aliases": [
+        "Planes y predicciones",
+        "be going to",
+        "will"
+      ],
+      "subtopics": [
+        "Going to para planes",
+        "will para predicciones y decisiones",
+        "expresiones de futuro"
+      ],
+      "prerequisites": [
+        "ING-08-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-08-U4-T2",
+      "unitId": "ING-08-U4",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 2,
+      "title": "Obligación y consejos (must/mustn't, have to, should)",
+      "aliases": [
+        "Obligación y consejos",
+        "must/mustn't",
+        "have to",
+        "should"
+      ],
+      "subtopics": [
+        "Reglas y obligaciones",
+        "consejos",
+        "señales"
+      ],
+      "prerequisites": [
+        "ING-08-U4-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-08-U4-T3",
+      "unitId": "ING-08-U4",
+      "subject": "ING",
+      "canonicalYear": 8,
+      "order": 3,
+      "title": "Lectura y escritura A2: email informal y descripción de personas/lugares",
+      "aliases": [
+        "Lectura y escritura A2",
+        "email informal y descripción de personas/lugares"
+      ],
+      "subtopics": [
+        "Skimming y scanning",
+        "email informal",
+        "descripción con conectores básicos"
+      ],
+      "prerequisites": [
+        "ING-08-U4-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-09-U1-T1",
+      "unitId": "ING-09-U1",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Past Simple vs. Past Continuous",
+      "aliases": [
+        "Past Simple vs. Past Continuous"
+      ],
+      "subtopics": [
+        "Acciones interrumpidas",
+        "when/while",
+        "narración de historias"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-09-U1-T2",
+      "unitId": "ING-09-U1",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 2,
+      "title": "Present Perfect: experiencias (ever/never, just/already/yet)",
+      "aliases": [
+        "Present Perfect",
+        "experiencias",
+        "ever/never",
+        "just/already/yet"
+      ],
+      "subtopics": [
+        "Have/has + participio",
+        "participios irregulares",
+        "experiencias de vida"
+      ],
+      "prerequisites": [
+        "ING-09-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2+/B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-09-U2-T1",
+      "unitId": "ING-09-U2",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Formas de futuro: will, going to y Present Continuous",
+      "aliases": [
+        "Formas de futuro",
+        "will",
+        "going to y Present Continuous"
+      ],
+      "subtopics": [
+        "Diferencias de uso",
+        "predicciones, planes y arreglos"
+      ],
+      "prerequisites": [
+        "ING-09-U1-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2+/B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-09-U2-T2",
+      "unitId": "ING-09-U2",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 2,
+      "title": "Condicionales 0 y 1",
+      "aliases": [
+        "Condicionales 0 y 1"
+      ],
+      "subtopics": [
+        "If/when + presente",
+        "resultados",
+        "unless inicial"
+      ],
+      "prerequisites": [
+        "ING-09-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-09-U3-T1",
+      "unitId": "ING-09-U3",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 1,
+      "title": "Modales de obligación, prohibición y posibilidad (must, have to, mustn't, may, might)",
+      "aliases": [
+        "Modales de obligación",
+        "prohibición y posibilidad",
+        "must",
+        "have to"
+      ],
+      "subtopics": [
+        "Obligación vs. ausencia de obligación (don't have to)",
+        "posibilidad"
+      ],
+      "prerequisites": [
+        "ING-09-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "A2+/B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-09-U3-T2",
+      "unitId": "ING-09-U3",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 2,
+      "title": "Voz pasiva en presente y pasado simple (introducción)",
+      "aliases": [
+        "Voz pasiva en presente y pasado simple",
+        "introducción"
+      ],
+      "subtopics": [
+        "be + participio",
+        "agente con by",
+        "procesos y noticias"
+      ],
+      "prerequisites": [
+        "ING-09-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-09-U3-T3",
+      "unitId": "ING-09-U3",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 3,
+      "title": "Cantidades y pronombres relativos básicos",
+      "aliases": [
+        "Cantidades y pronombres relativos básicos"
+      ],
+      "subtopics": [
+        "A few/a little",
+        "too/enough inicial",
+        "who/which/that"
+      ],
+      "prerequisites": [
+        "ING-09-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-09-U3-T4",
+      "unitId": "ING-09-U3",
+      "subject": "ING",
+      "canonicalYear": 9,
+      "order": 4,
+      "title": "Lectura y escritura B1: narración (story) y email formal breve",
+      "aliases": [
+        "Lectura y escritura B1",
+        "narración",
+        "story",
+        "y email formal breve"
+      ],
+      "subtopics": [
+        "Conectores narrativos",
+        "estructura de email formal",
+        "revisión y autocorrección"
+      ],
+      "prerequisites": [
+        "ING-09-U3-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-10-U1-T1",
+      "unitId": "ING-10-U1",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Present Perfect vs. Past Simple; for/since",
+      "aliases": [
+        "Present Perfect vs. Past Simple; for/since"
+      ],
+      "subtopics": [
+        "Experiencias vs. momentos definidos",
+        "for/since",
+        "already/yet/still"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-10-U1-T2",
+      "unitId": "ING-10-U1",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Present Perfect Continuous",
+      "aliases": [
+        "Present Perfect Continuous"
+      ],
+      "subtopics": [
+        "Duración de acciones",
+        "diferencia con Present Perfect simple"
+      ],
+      "prerequisites": [
+        "ING-10-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-10-U2-T1",
+      "unitId": "ING-10-U2",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Past Perfect: el pasado del pasado",
+      "aliases": [
+        "Past Perfect",
+        "el pasado del pasado"
+      ],
+      "subtopics": [
+        "Past Perfect vs. Past Simple",
+        "secuencias narrativas"
+      ],
+      "prerequisites": [
+        "ING-10-U1-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-10-U2-T2",
+      "unitId": "ING-10-U2",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Futuro: predicciones, Future Continuous y planes",
+      "aliases": [
+        "Futuro",
+        "predicciones",
+        "Future Continuous y planes"
+      ],
+      "subtopics": [
+        "Will/going to/Present Continuous",
+        "Future Continuous inicial"
+      ],
+      "prerequisites": [
+        "ING-10-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-10-U3-T1",
+      "unitId": "ING-10-U3",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 1,
+      "title": "Condicional tipo 2 y deseos (wish inicial)",
+      "aliases": [
+        "Condicional tipo 2 y deseos",
+        "wish inicial"
+      ],
+      "subtopics": [
+        "Situaciones hipotéticas presentes",
+        "If I were…",
+        "consejos"
+      ],
+      "prerequisites": [
+        "ING-10-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-10-U3-T2",
+      "unitId": "ING-10-U3",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 2,
+      "title": "Modales de probabilidad en presente (must, might, can't) y predicciones con will",
+      "aliases": [
+        "Modales de probabilidad en presente",
+        "must",
+        "might",
+        "can't"
+      ],
+      "subtopics": [
+        "Deducción y probabilidad",
+        "proyectos interdisciplinarios (PBA: inglés aplicado)"
+      ],
+      "prerequisites": [
+        "ING-10-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-10-U3-T3",
+      "unitId": "ING-10-U3",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 3,
+      "title": "Voz pasiva en presente y pasado; Reported Speech: afirmaciones",
+      "aliases": [
+        "Voz pasiva en presente y pasado; Reported Speech",
+        "afirmaciones"
+      ],
+      "subtopics": [
+        "Pasiva en distintos tiempos",
+        "said/told",
+        "cambios de tiempos"
+      ],
+      "prerequisites": [
+        "ING-10-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-10-U3-T4",
+      "unitId": "ING-10-U3",
+      "subject": "ING",
+      "canonicalYear": 10,
+      "order": 4,
+      "title": "Lectura y escritura B1: texto de opinión y reseña breve",
+      "aliases": [
+        "Lectura y escritura B1",
+        "texto de opinión y reseña breve"
+      ],
+      "subtopics": [
+        "Opinión y argumentos simples",
+        "reseña de película/libro",
+        "conectores de opinión"
+      ],
+      "prerequisites": [
+        "ING-10-U3-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-11-U1-T1",
+      "unitId": "ING-11-U1",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Past Perfect, Past Perfect Continuous y used to",
+      "aliases": [
+        "Past Perfect",
+        "Past Perfect Continuous y used to"
+      ],
+      "subtopics": [
+        "Secuencias en el pasado",
+        "hábitos pasados",
+        "narrativa"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-11-U2-T1",
+      "unitId": "ING-11-U2",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Condicional tipo 3 e imposibilidad; wish/if only",
+      "aliases": [
+        "Condicional tipo 3 e imposibilidad; wish/if only"
+      ],
+      "subtopics": [
+        "Arrepentimientos",
+        "condicional 3",
+        "wish + past perfect"
+      ],
+      "prerequisites": [
+        "ING-11-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1+/B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-11-U2-T2",
+      "unitId": "ING-11-U2",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 2,
+      "title": "Modales de probabilidad en pasado (must/can't/might have + participio)",
+      "aliases": [
+        "Modales de probabilidad en pasado",
+        "must/can't/might have + participio"
+      ],
+      "subtopics": [
+        "Deducción sobre el pasado"
+      ],
+      "prerequisites": [
+        "ING-11-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1+/B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-11-U2-T3",
+      "unitId": "ING-11-U2",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 3,
+      "title": "Too / enough y estructuras comparativas avanzadas",
+      "aliases": [
+        "Too / enough y estructuras comparativas avanzadas"
+      ],
+      "subtopics": [
+        "Too + adj",
+        "adj + enough",
+        "the more… the more"
+      ],
+      "prerequisites": [
+        "ING-11-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-11-U3-T1",
+      "unitId": "ING-11-U3",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Reported Speech: preguntas y órdenes",
+      "aliases": [
+        "Reported Speech",
+        "preguntas y órdenes"
+      ],
+      "subtopics": [
+        "Asked if/whether",
+        "told to/not to",
+        "cambios de tiempo y lugar"
+      ],
+      "prerequisites": [
+        "ING-11-U2-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-11-U3-T2",
+      "unitId": "ING-11-U3",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 2,
+      "title": "Voz pasiva en tiempos perfectos y futuro; pasiva con modales",
+      "aliases": [
+        "Voz pasiva en tiempos perfectos y futuro; pasiva con modales"
+      ],
+      "subtopics": [
+        "Has been done",
+        "will be done",
+        "must be done"
+      ],
+      "prerequisites": [
+        "ING-11-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1+/B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-11-U3-T3",
+      "unitId": "ING-11-U3",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 3,
+      "title": "Relative Clauses: defining y non-defining",
+      "aliases": [
+        "Relative Clauses",
+        "defining y non-defining"
+      ],
+      "subtopics": [
+        "Who/which/that/whose/where",
+        "comas",
+        "omisión del relativo"
+      ],
+      "prerequisites": [
+        "ING-11-U3-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1+",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-11-U4-T1",
+      "unitId": "ING-11-U4",
+      "subject": "ING",
+      "canonicalYear": 11,
+      "order": 1,
+      "title": "Lectura y escritura B1+: ensayo de opinión / for and against",
+      "aliases": [
+        "Lectura y escritura B1+",
+        "ensayo de opinión / for and against"
+      ],
+      "subtopics": [
+        "Estructura de ensayo",
+        "conectores de contraste y causa",
+        "párrafos"
+      ],
+      "prerequisites": [
+        "ING-11-U3-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B1+/B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-12-U1-T1",
+      "unitId": "ING-12-U1",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Integración de tiempos verbales: presentes, pasados y futuros",
+      "aliases": [
+        "Integración de tiempos verbales",
+        "presentes",
+        "pasados y futuros"
+      ],
+      "subtopics": [
+        "Revisión contrastiva",
+        "Future Perfect",
+        "línea de tiempo"
+      ],
+      "prerequisites": [],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-12-U1-T2",
+      "unitId": "ING-12-U1",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Used to, would y be used to",
+      "aliases": [
+        "Used to",
+        "would y be used to"
+      ],
+      "subtopics": [
+        "Hábitos pasados",
+        "estados pasados",
+        "acostumbrarse"
+      ],
+      "prerequisites": [
+        "ING-12-U1-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-12-U2-T1",
+      "unitId": "ING-12-U2",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Gerundios e infinitivos",
+      "aliases": [
+        "Gerundios e infinitivos"
+      ],
+      "subtopics": [
+        "Verbos + -ing / to",
+        "cambios de significado",
+        "preposición + -ing"
+      ],
+      "prerequisites": [
+        "ING-12-U1-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-12-U2-T2",
+      "unitId": "ING-12-U2",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Condicionales mixtos, wish y estructuras hipotéticas",
+      "aliases": [
+        "Condicionales mixtos",
+        "wish y estructuras hipotéticas"
+      ],
+      "subtopics": [
+        "Mixtos",
+        "I'd rather",
+        "it's time",
+        "as if"
+      ],
+      "prerequisites": [
+        "ING-12-U2-T1"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-12-U2-T3",
+      "unitId": "ING-12-U2",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 3,
+      "title": "Modales de deducción y predicción con grados de certeza (may, could, will)",
+      "aliases": [
+        "Modales de deducción y predicción con grados de certeza",
+        "could",
+        "will"
+      ],
+      "subtopics": [
+        "Certeza vs. posibilidad",
+        "deducción presente y pasada"
+      ],
+      "prerequisites": [
+        "ING-12-U2-T2"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-12-U2-T4",
+      "unitId": "ING-12-U2",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 4,
+      "title": "So / such, Reported Speech de pedidos y voz pasiva avanzada (causativa have something done)",
+      "aliases": [
+        "So / such",
+        "Reported Speech de pedidos y voz pasiva avanzada",
+        "causativa have something done"
+      ],
+      "subtopics": [
+        "So + adj",
+        "such a/an",
+        "asked/requested",
+        "have/get something done"
+      ],
+      "prerequisites": [
+        "ING-12-U2-T3"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-12-U3-T1",
+      "unitId": "ING-12-U3",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 1,
+      "title": "Lectura y escritura B2: essay, report y artículo",
+      "aliases": [
+        "Lectura y escritura B2",
+        "essay",
+        "report y artículo"
+      ],
+      "subtopics": [
+        "Ensayo argumentativo",
+        "informe",
+        "registro formal",
+        "cohesión"
+      ],
+      "prerequisites": [
+        "ING-12-U2-T4"
+      ],
+      "crossLinks": [],
+      "layer": "NAP_BASE",
+      "layerLabel": "NAP Base",
+      "jurisdictions": [],
+      "cefr": "B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    },
+    {
+      "id": "ING-12-U3-T2",
+      "unitId": "ING-12-U3",
+      "subject": "ING",
+      "canonicalYear": 12,
+      "order": 2,
+      "title": "Preparación de exámenes internacionales (PET/FCE/IGCSE)",
+      "aliases": [
+        "Preparación de exámenes internacionales",
+        "PET/FCE/IGCSE"
+      ],
+      "subtopics": [
+        "Use of English",
+        "reading & writing tasks",
+        "listening",
+        "criterios de corrección de examen"
+      ],
+      "prerequisites": [
+        "ING-12-U3-T1"
+      ],
+      "crossLinks": [],
+      "layer": "DELTA",
+      "layerLabel": "Delta Privados bilingües",
+      "jurisdictions": [],
+      "cefr": "B1–B2",
+      "estMinutesMin": 45,
+      "estMinutesMax": 90,
+      "status": "publicado_completo",
+      "version": 1
+    }
+  ]
+}

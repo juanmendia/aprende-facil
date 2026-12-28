@@ -1,0 +1,70 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Shell } from "@/components/Shell";
+import { formatArs } from "@/lib/pricing";
+import { deviceHeaders } from "@/lib/device";
+
+export default function CheckoutPage() {
+  const [quote, setQuote] = useState<{ price: number; comboName: string; seal: string } | null>(null);
+  const [error, setError] = useState("");
+  const [cart, setCart] = useState<{ subject: string; canonicalYear: number; topicIds: string[] } | null>(null);
+
+  useEffect(() => {
+    const raw = localStorage.getItem("af_cart");
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    setCart(parsed);
+    fetch("/api/pricing/cotizar", {
+      method: "POST",
+      headers: deviceHeaders(),
+      body: JSON.stringify(parsed),
+    })
+      .then((r) => r.json())
+      .then((d) => setQuote(d.quote));
+    fetch("/api/me", { headers: deviceHeaders() })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.authenticated) window.location.href = "/ingresar?next=/checkout";
+        else if (d.role !== "padre" && !d.owner) window.location.href = "/alumno";
+      });
+  }, []);
+
+  async function pay() {
+    if (!cart) return;
+    const created = await fetch("/api/checkout/create", {
+      method: "POST",
+      headers: deviceHeaders(),
+      body: JSON.stringify(cart),
+    });
+    const data = await created.json();
+    if (!created.ok) return setError(data.error);
+    const next = String(data.checkoutUrl ?? "");
+    if (next.startsWith("/checkout/mp?")) window.location.href = next;
+    else if (next.startsWith("https://")) window.location.href = next;
+    else setError("No se pudo abrir el pago.");
+  }
+
+  return (
+    <Shell>
+      <div className="mx-auto max-w-lg rounded-3xl bg-card p-5 shadow-sm">
+        <h1 className="text-2xl">Pago único</h1>
+        <p className="mt-2 text-sm text-muted">
+          Se crea una orden pendiente. Los temas se habilitan cuando el pago queda confirmado.
+        </p>
+        {quote && (
+          <div className="mt-4 space-y-2">
+            <p>{quote.comboName}</p>
+            <p className="text-3xl font-semibold">{formatArs(quote.price)}</p>
+            <p className="text-sm font-semibold text-study">{quote.seal}</p>
+            <p className="text-sm text-muted">Vigencia fija: 15 días corridos por materia.</p>
+          </div>
+        )}
+        {error && <p className="mt-3 text-sm text-terra">{error}</p>}
+        <button onClick={pay} className="mt-5 w-full rounded-xl bg-ink py-3 text-white">
+          Pagar con Mercado Pago
+        </button>
+      </div>
+    </Shell>
+  );
+}

@@ -1,0 +1,91 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { Shell } from "@/components/Shell";
+import { getDeviceId } from "@/lib/device";
+
+async function stripAndCompress(file: File) {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const max = 1600;
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return file;
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+  return blob ? new File([blob], "prueba.jpg", { type: "image/jpeg" }) : file;
+}
+
+export default function ExamUploadPage() {
+  const [ok, setOk] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    const form = new FormData(e.currentTarget);
+    const file = form.get("image");
+    if (file instanceof File) form.set("image", await stripAndCompress(file));
+    form.set("consent", "true");
+    const res = await fetch("/api/pruebas", {
+      method: "POST",
+      headers: { "x-device-id": getDeviceId() },
+      body: form,
+    });
+    const data = await res.json();
+    if (!res.ok) return setError(data.error);
+    setMsg(data.message);
+  }
+
+  return (
+    <Shell>
+      <div className="mx-auto max-w-lg rounded-3xl bg-card p-5 shadow-sm">
+        <h1 className="text-2xl">Subir foto de una prueba</h1>
+        {!ok ? (
+          <div className="mt-3 space-y-3 text-sm">
+            <p>
+              Antes de sacar la foto, tapá el nombre, el apellido y cualquier firma. La imagen se usa solo para
+              mejorar el temario interno. No se muestra a otras familias. Ley 25.326.
+            </p>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" onChange={(e) => setOk(e.target.checked)} />
+              Ya tapé nombre y firma, y soy el adulto responsable.
+            </label>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="mt-4 space-y-3">
+            <p className="rounded-xl bg-[#fff4df] px-3 py-2 text-sm">Recordá: la foto no puede mostrar nombre ni firma.</p>
+            <label className="block text-sm">Provincia<input name="jurisdiction" required className="mt-1 w-full rounded-xl border px-3 py-3" /></label>
+            <label className="block text-sm">Localidad<input name="locality" required className="mt-1 w-full rounded-xl border px-3 py-3" /></label>
+            <label className="block text-sm">Colegio<input name="school" required className="mt-1 w-full rounded-xl border px-3 py-3" /></label>
+            <label className="block text-sm">Año escolar
+              <select name="year" className="mt-1 w-full rounded-xl border px-3 py-3" defaultValue="7">
+                <option value="7">7.º grado o 1.º año</option>
+                <option value="8">1.º o 2.º año de secundaria</option>
+                <option value="9">2.º o 3.º año de secundaria</option>
+                <option value="10">3.º o 4.º año de secundaria</option>
+                <option value="11">4.º o 5.º año de secundaria</option>
+                <option value="12">5.º o 6.º año de secundaria</option>
+              </select>
+            </label>
+            <label className="block text-sm">Materia
+              <select name="subject" className="mt-1 w-full rounded-xl border px-3 py-3">
+                <option value="MAT">Matemática</option>
+                <option value="ING">Inglés</option>
+              </select>
+            </label>
+            <label className="block text-sm">Instancia<input name="instance" required placeholder="Prueba, recuperatorio o previa" className="mt-1 w-full rounded-xl border px-3 py-3" /></label>
+            <input type="hidden" name="covered" value="true" />
+            <label className="block text-sm">Foto de la prueba<input name="image" required type="file" accept="image/*" capture="environment" className="mt-1 w-full" /></label>
+            <button className="w-full rounded-xl bg-ink py-3 text-white">Subir en menos de 20 segundos</button>
+          </form>
+        )}
+        {msg && <p className="mt-3 text-sm text-study">{msg}</p>}
+        {error && <p className="mt-3 text-sm text-terra">{error}</p>}
+      </div>
+    </Shell>
+  );
+}

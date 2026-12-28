@@ -1,0 +1,76 @@
+import { sql } from "@/lib/db";
+import { randomId } from "@/lib/crypto";
+import { VALIDITY_DAYS } from "@/lib/pricing";
+import { getTopic } from "@/lib/catalog";
+
+export async function creditOrder(orderId: string, accountId: string) {
+  const order = (
+    await sql<{ id: string; status: string; quote_json: string }>(
+      "select id, status, quote_json from orders where id = $1 and account_id = $2",
+      [orderId, accountId],
+    )
+  )[0];
+  if (!order) return null;
+  if (order.status === "paid") return { alreadyPaid: true, credited: [] as string[], validUntil: null as string | null };
+
+  const quote = JSON.parse(order.quote_json) as {
+    subject: string;
+    canonicalYear: number;
+    topicIds: string[];
+  };
+  const existing = (
+    await sql<{ valid_until: string }>(
+      "select valid_until from subject_access where account_id = $1 and subject = $2 and canonical_year = $3",
+      [accountId, quote.subject, quote.canonicalYear],
+    )
+  )[0];
+  const stillValid = existing && new Date(existing.valid_until).getTime() > Date.now();
+  const validUntil = stillValid
+    ? existing.valid_until
+    : new Date(Date.now() + VALIDITY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+
+  await sql(
+    `insert into subject_access (account_id, subject, canonical_year, valid_until)
+     values ($1,$2,$3,$4)
+     on conflict (account_id, subject, canonical_year)
+     do update set valid_until = excluded.valid_until`,
+    [accountId, quote.subject, quote.canonicalYear, validUntil],
+  );
+
+  for (const topicId of quote.topicIds) {
+    const topic = getTopic(topicId);
+    if (!topic) continue;
+    await sql(
+      `insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id)
+       values ($1,$2,$3,$4,$5,$6,$7)
+       on conflict (account_id, topic_id)
+       do update set valid_until = excluded.valid_until, order_id = excluded.order_id`,
+      [randomId("ent"), accountId, topicId, topic.subject, topic.canonicalYear, validUntil, order.id],
+    );
+  }
+
+  await sql("update orders set status = 'paid', paid_at = now() where id = $1", [order.id]);
+  return { alreadyPaid: false, credited: quote.topicIds, validUntil };
+}
+
+export async function mercadoPagoApproved(orderId: string, amount: number) {
+  const token = process.env.MP_ACCESS_TOKEN?.trim();
+  if (!token) return false;
+  const url = new URL("https://api.mercadopago.com/v1/payments/search");
+  url.searchParams.set("external_reference", orderId);
+  url.searchParams.set("sort", "date_created");
+  url.searchParams.set("criteria", "desc");
+  const res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) return false;
+  const data = (await res.json()) as {
+    results?: { status?: string; transaction_amount?: number; external_reference?: string }[];
+  };
+  return Boolean(
+    data.results?.some(
+      (payment) =>
+        payment.status === "approved" &&
+        payment.external_reference === orderId &&
+        Number(payment.transaction_amount) === amount,
+    ),
+  );
+}
