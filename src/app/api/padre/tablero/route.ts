@@ -1,0 +1,64 @@
+import { requireAuth } from "@/lib/session";
+import { sql } from "@/lib/db";
+import { catalog, getTopic } from "@/lib/catalog";
+import { getTopicContent } from "@/lib/pedagogy";
+import { json } from "@/lib/http";
+
+export async function GET(request: Request) {
+  const gate = await requireAuth(request, "padre");
+  if ("error" in gate && gate.error) return gate.error;
+  const auth = gate.auth!;
+
+  const entitlements = auth.owner
+    ? catalog.topics.map((topic) => ({
+        topic_id: topic.id,
+        valid_until: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
+        subject: topic.subject,
+        canonical_year: topic.canonicalYear,
+      }))
+    : await sql<{ topic_id: string; valid_until: string; subject: string; canonical_year: number }>(
+    "select topic_id, valid_until, subject, canonical_year from entitlements where account_id = $1 order by topic_id",
+    [auth.accountId],
+  );
+  const attempts = await sql<{ exam_id: string; score: number | null; diagnosis_json: string | null; submitted_at: string | null; topic_ids: string }>(
+    "select exam_id, score, diagnosis_json, submitted_at, topic_ids from mock_attempts where account_id = $1 order by started_at desc",
+    [auth.accountId],
+  );
+  const progress = await sql<{ topic_id: string; mode: string; payload_json: string; updated_at: string }>(
+    "select topic_id, mode, payload_json, updated_at from progress where account_id = $1",
+    [auth.accountId],
+  );
+
+  const topics = entitlements.map((row) => {
+    const topic = getTopic(row.topic_id);
+    const topicAttempts = attempts.filter((a) => a.topic_ids.includes(row.topic_id) && a.score != null);
+    const lastScore = topicAttempts[0]?.score ?? null;
+    const weak = lastScore != null && lastScore < 6;
+    return {
+      id: row.topic_id,
+      title: topic?.title ?? row.topic_id,
+      subject: row.subject,
+      canonicalYear: row.canonical_year,
+      validUntil: row.valid_until,
+      expired: new Date(row.valid_until).getTime() < Date.now(),
+      lastScore,
+      weak,
+      studyTogether: getTopicContent(row.topic_id)?.studyTogether ?? "",
+      progress: progress.filter((p) => p.topic_id === row.topic_id),
+    };
+  });
+
+  return json({
+    holderCode: auth.holderCode,
+    displayName: auth.displayName,
+    owner: auth.owner,
+    topics,
+    weakTopics: topics.filter((t) => t.weak),
+    attempts: attempts.map((a) => ({
+      examId: a.exam_id,
+      score: a.score,
+      submittedAt: a.submitted_at,
+      diagnosis: a.diagnosis_json ? JSON.parse(a.diagnosis_json) : null,
+    })),
+  });
+}

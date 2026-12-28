@@ -1,0 +1,85 @@
+import { requireAuth } from "@/lib/session";
+import { sql } from "@/lib/db";
+import { bad, json, readJson } from "@/lib/http";
+import { sameSiteWrite } from "@/lib/rate-limit";
+import { creditOrder } from "@/lib/orders";
+import { normalizeEmail } from "@/lib/owner";
+import { getTopic } from "@/lib/catalog";
+import { randomId } from "@/lib/crypto";
+import { VALIDITY_DAYS } from "@/lib/pricing";
+
+export async function GET(request: Request) {
+  const gate = await requireAuth(request, "padre");
+  if ("error" in gate && gate.error) return gate.error;
+  if (!gate.auth?.owner) return bad("Solo el dueño puede ver las órdenes pendientes.", 403);
+  const orders = await sql<{ id: string; email: string; amount_ars: number; created_at: string; status: string }>(
+    `select o.id, a.email, o.amount_ars, o.created_at, o.status
+       from orders o
+       join accounts a on a.id = o.account_id
+      where o.status = 'pending'
+      order by o.created_at desc
+      limit 50`,
+  );
+  return json({
+    orders: orders.map((order) => ({
+      id: order.id,
+      email: order.email,
+      amount: order.amount_ars,
+      createdAt: order.created_at,
+      status: order.status,
+    })),
+  });
+}
+
+export async function POST(request: Request) {
+  if (!sameSiteWrite(request)) return bad("No se pudo otorgar el acceso desde ese origen.", 403);
+  const gate = await requireAuth(request, "padre");
+  if ("error" in gate && gate.error) return gate.error;
+  const auth = gate.auth!;
+  if (!auth.owner) return bad("Solo el dueño puede otorgar un acceso de prueba.", 403);
+
+  const body = await readJson<{ orderId?: string; email?: string; topicIds?: string[] }>(request);
+  if (body?.orderId) {
+    const order = (
+      await sql<{ id: string; account_id: string; status: string }>(
+        "select id, account_id, status from orders where id = $1",
+        [body.orderId],
+      )
+    )[0];
+    if (!order) return bad("Orden no encontrada.", 404);
+    const credited = await creditOrder(order.id, order.account_id);
+    return json({ ok: true, credited: credited?.credited ?? [], validUntil: credited?.validUntil ?? null });
+  }
+
+  const email = normalizeEmail(body?.email ?? "");
+  const topicIds = body?.topicIds ?? [];
+  if (!email || !topicIds.length) return bad("Faltan la cuenta o los temas.");
+  const account = (
+    await sql<{ id: string; is_owner: boolean }>("select id, is_owner from accounts where email = $1", [email])
+  )[0];
+  if (!account || account.is_owner) return bad("Esa cuenta familiar no existe.");
+
+  const validUntil = new Date(Date.now() + VALIDITY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const credited: string[] = [];
+  for (const topicId of topicIds) {
+    const topic = getTopic(topicId);
+    if (!topic) continue;
+    await sql(
+      `insert into subject_access (account_id, subject, canonical_year, valid_until)
+       values ($1,$2,$3,$4)
+       on conflict (account_id, subject, canonical_year)
+       do update set valid_until = excluded.valid_until`,
+      [account.id, topic.subject, topic.canonicalYear, validUntil],
+    );
+    await sql(
+      `insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id)
+       values ($1,$2,$3,$4,$5,$6,$7)
+       on conflict (account_id, topic_id)
+       do update set valid_until = excluded.valid_until, order_id = excluded.order_id`,
+      [randomId("ent"), account.id, topicId, topic.subject, topic.canonicalYear, validUntil, "cortesia"],
+    );
+    credited.push(topicId);
+  }
+  if (!credited.length) return bad("No hay temas válidos para otorgar.");
+  return json({ ok: true, credited, validUntil });
+}
