@@ -62,6 +62,7 @@ export default function TopicStudyPage() {
   const [checkFeedback, setCheckFeedback] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
     score: number;
+    schoolGrade?: number;
     pointsEarned: number;
     pointsTotal: number;
     gradeScale: { label: string; requireMinimumOne: boolean };
@@ -440,7 +441,7 @@ export default function TopicStudyPage() {
                   Puntaje: {result.pointsEarned} / {result.pointsTotal}
                 </p>
                 <p className="mt-1 text-lg">
-                  Nota: {result.score} ({result.gradeScale?.label ?? "Escala 0 a 10"})
+                  Nota escolar: {result.schoolGrade ?? result.score} ({result.gradeScale?.label ?? "Escala 0 a 10"})
                 </p>
                 <p className="mt-1 text-sm">
                   Resolviste bien {result.correct} de {result.total} consignas.

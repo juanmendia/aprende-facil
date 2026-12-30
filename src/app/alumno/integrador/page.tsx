@@ -10,6 +10,7 @@ export default function IntegradorPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
     score: number;
+    schoolGrade?: number;
     pointsEarned?: number;
     pointsTotal?: number;
     gradeScale?: { label: string };
@@ -71,7 +72,7 @@ export default function IntegradorPage() {
               Puntaje: {result.pointsEarned ?? 0} / {result.pointsTotal ?? 10}
             </p>
             <p className="mt-1 text-lg">
-              Nota: {result.score} ({result.gradeScale?.label ?? "Escala 0 a 10"})
+              Nota escolar: {result.schoolGrade ?? result.score} ({result.gradeScale?.label ?? "Escala 0 a 10"})
             </p>
           </div>
         )}

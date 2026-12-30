@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return json({ hint: ai || localHint, revealAnswer: false });
   }
 
-  const ok = answersMatch(body.answer ?? "", item.answer);
+  const ok = answersMatch(body.answer ?? "", item.answer, item.answerType);
   await sql(
     `insert into progress (account_id, topic_id, mode, payload_json, updated_at)
      values ($1,$2,$3,$4, now())

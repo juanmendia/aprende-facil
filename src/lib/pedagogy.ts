@@ -1,10 +1,11 @@
 import { getHandwrittenTopic } from "@/content";
 import { getTopic } from "@/lib/catalog";
-import { answersMatch, normalizeAnswer, shuffleChoices } from "@/lib/answers";
+import { answersMatch, normalizeAnswer } from "@/lib/answers";
+import { shuffleChoicesForItem } from "@/lib/choice-order";
 import { gradeFromPoints, gradingScale } from "@/lib/grading-scale";
 import type { MockExam, MockItem, PracticeItem, TopicContent } from "@/lib/pedagogy-types";
 
-export { answersMatch, normalizeAnswer, shuffleChoices };
+export { answersMatch, normalizeAnswer };
 
 function reviewStub(topicId: string, title: string): TopicContent {
   return {
@@ -29,7 +30,7 @@ function reviewStub(topicId: string, title: string): TopicContent {
 
 function withShuffledChoices<T extends PracticeItem>(item: T): T {
   if (!item.choices?.length) return item;
-  return { ...item, choices: shuffleChoices(item.choices) };
+  return { ...item, choices: shuffleChoicesForItem(item.choices, item.id) };
 }
 
 export function getTopicContent(topicId: string): TopicContent | null {
@@ -90,7 +91,8 @@ export function gradeExam(exam: MockExam, answers: Record<string, string>) {
   let pointsEarned = 0;
   const diagnosis = { conceptual: 0, procedimiento: 0, calculo: 0, justificacion: 0 };
   const detail = exam.items.map((it) => {
-    const ok = answersMatch(answers[it.id] ?? "", it.answer);
+    const given = answers[it.id] ?? "";
+    const ok = given.trim() ? answersMatch(given, it.answer, it.answerType) : false;
     if (ok) {
       correct += 1;
       pointsEarned += it.points;
@@ -108,9 +110,10 @@ export function gradeExam(exam: MockExam, answers: Record<string, string>) {
     };
   });
   const pointsTotal = exam.maxPoints || exam.items.reduce((sum, item) => sum + item.points, 0);
-  const score = gradeFromPoints(pointsEarned, pointsTotal);
+  const schoolGrade = gradeFromPoints(pointsEarned, pointsTotal);
   return {
-    score,
+    score: schoolGrade,
+    schoolGrade,
     pointsEarned,
     pointsTotal,
     gradeScale: gradingScale,

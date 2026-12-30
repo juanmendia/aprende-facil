@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handwrittenTopics, MODEL_TOPIC_IDS } from "../src/content/index.ts";
+import { correctChoiceIndex, shuffleChoicesForItem } from "../src/lib/choice-order.ts";
 import type { MockExam, PracticeItem, TopicContent } from "../src/lib/pedagogy-types.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -92,6 +93,82 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
   }
 }
 
+const SAMPLE_MC_ITEMS: PracticeItem[] = [
+  {
+    id: "MC-SAMPLE-1",
+    level: "base",
+    statement: "Choose the correct sentence.",
+    answerType: "mc",
+    choices: ["She is my sister.", "She are my sister.", "She am my sister.", "She be my sister."],
+    answer: "She is my sister.",
+    explanation: "",
+    hints: ["a", "b", "c", "d"],
+    errorTags: ["conceptual"],
+  },
+  {
+    id: "MC-SAMPLE-2",
+    level: "base",
+    statement: "Complete: I ___ to school yesterday.",
+    answerType: "mc",
+    choices: ["went", "go", "goes", "going"],
+    answer: "went",
+    explanation: "",
+    hints: ["a", "b", "c", "d"],
+    errorTags: ["conceptual"],
+  },
+  {
+    id: "MC-SAMPLE-3",
+    level: "estandar",
+    statement: "Choose the second conditional.",
+    answerType: "mc",
+    choices: ["If I had time, I would help.", "If I have time, I will help.", "If I would have time, I help.", "If I has time, I would help."],
+    answer: "If I had time, I would help.",
+    explanation: "",
+    hints: ["a", "b", "c", "d"],
+    errorTags: ["conceptual"],
+  },
+  {
+    id: "MC-SAMPLE-4",
+    level: "desafio",
+    statement: "Complete: I enjoy ___ English.",
+    answerType: "mc",
+    choices: ["studying", "study", "to study", "studied"],
+    answer: "studying",
+    explanation: "",
+    hints: ["a", "b", "c", "d"],
+    errorTags: ["conceptual"],
+  },
+];
+
+function checkMultipleChoiceOrder(topicId: string, items: PracticeItem[]) {
+  const mcItems = items.filter((item) => item.answerType === "mc" || (item.choices && item.choices.length > 0));
+  const positions: number[] = [];
+  for (const item of mcItems) {
+    if (!item.choices?.length) {
+      fail(`${topicId}: ${item.id} es de opción múltiple y no tiene choices.`);
+      continue;
+    }
+    if (correctChoiceIndex(item.choices, item.answer) < 0) {
+      fail(`${topicId}: la respuesta de ${item.id} no está entre las opciones.`);
+      continue;
+    }
+    const first = shuffleChoicesForItem(item.choices, item.id);
+    const second = shuffleChoicesForItem(item.choices, item.id);
+    if (first.join("|") !== second.join("|")) {
+      fail(`${topicId}: el orden de ${item.id} no es determinista.`);
+    }
+    const index = correctChoiceIndex(first, item.answer);
+    if (index < 0) fail(`${topicId}: al mezclar ${item.id} se perdió la opción correcta.`);
+    positions.push(index);
+  }
+  if (positions.length >= 3 && positions.every((index) => index === 0)) {
+    fail(`${topicId}: la opción correcta quedó siempre primera después de mezclar.`);
+  }
+  if (positions.length >= 3 && new Set(positions).size < 2) {
+    fail(`${topicId}: la opción correcta no cambia de posición entre ítems.`);
+  }
+}
+
 function checkItems(topicId: string, items: PracticeItem[], expected: number, label: string) {
   if (items.length < expected) fail(`${topicId}: ${label} tiene ${items.length} ítems; el mínimo es ${expected}.`);
   const statements = items.map((item) => normalizeText(item.statement));
@@ -133,6 +210,13 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
     }
   }
   checkHints(topicId, [...content.diagnostic, ...content.practice, ...content.miniCheck], "práctica");
+  checkMultipleChoiceOrder(topicId, [
+    ...content.diagnostic,
+    ...content.practice,
+    ...content.miniCheck,
+    ...exams.A.items,
+    ...exams.B.items,
+  ]);
   for (const variant of ["A", "B"] as const) {
     const exam = exams[variant];
     if (exam.items.length < 6 || exam.items.length > 8) {
@@ -154,6 +238,8 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
   }
   return { topicId, content, exams };
 }
+
+checkMultipleChoiceOrder("muestra-mc", SAMPLE_MC_ITEMS);
 
 const purchasable = approved.revisado_aprobado;
 const unknown = purchasable.filter((id) => !catalog.topics.some((topic) => topic.id === id));
