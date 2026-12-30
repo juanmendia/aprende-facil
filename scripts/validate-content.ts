@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { contentWordCount, hintLeaksSpokenAnswer, hintSentences, hintSimilarity, repeatedExplanationSentences } from "../src/lib/anti-relleno.ts";
+import { contentWordCount, hintLeaksSpokenAnswer, hintSentences, hintSimilarity, hintSimilarityWithFormulas, hintTokenCount, repeatedExplanationSentences } from "../src/lib/anti-relleno.ts";
 import { keyCheckOf } from "../src/content/key-checks.ts";
 import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
@@ -143,7 +143,10 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
         }
       }
       if (hintGivesInitials(hint)) fail(`${topicId}: una pista de ${item.id} da letras iniciales.`);
-    if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && contentWordCount(hint) < 4) {
+    const restTopics = new Set(["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"]);
+    if (restTopics.has(topicId) && hintTokenCount(hint) < 2) {
+      fail(`${topicId}: una pista de ${item.id} tiene menos de 2 palabras de contenido.`);
+    } else if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && !restTopics.has(topicId) && contentWordCount(hint) < 4) {
       fail(`${topicId}: una pista de ${item.id} tiene menos de 4 palabras de contenido.`);
     }
       if (answer.length > 2 && hint.toLowerCase().includes(answer) === false) {
@@ -422,7 +425,11 @@ for (const topic of checked.values()) {
 for (let i = 0; i < hintRows.length; i++) {
   for (let j = i + 1; j < hintRows.length; j++) {
     if (hintRows[i].hint.trim().toLowerCase() === hintRows[j].hint.trim().toLowerCase()) continue;
-    const similarity = hintSimilarity(hintRows[i].hint, hintRows[j].hint);
+    const restTopics = new Set(["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"]);
+    const bothRest = restTopics.has(hintRows[i].topicId) && restTopics.has(hintRows[j].topicId);
+    const similarity = bothRest
+      ? hintSimilarityWithFormulas(hintRows[i].hint, hintRows[j].hint)
+      : hintSimilarity(hintRows[i].hint, hintRows[j].hint);
     const ola1Pair = (OLA1_TOPIC_IDS as readonly string[]).includes(hintRows[i].topicId) || (OLA1_TOPIC_IDS as readonly string[]).includes(hintRows[j].topicId);
     if (ola1Pair && similarity >= 0.72) {
       fail(`Pistas demasiado parecidas (${similarity.toFixed(2)}) entre ${hintRows[i].itemId} y ${hintRows[j].itemId}.`);

@@ -63,6 +63,10 @@ describe("text and equivalents", () => {
     assert.equal(answersMatch("12 km", "12", "numeric", { expectedUnit: "m" }), false);
     assert.equal(answersMatch("12 m", "12", "numeric", { expectedUnit: "m" }), true);
     assert.equal(answersMatch("(x−4)(x−2)", "(x-2)(x-4)", "expression", { requireForm: "factored" }), true);
+    assert.equal(answersMatch("3(2x+3)", "3(2x+3)", "expression", { requireForm: "factored" }), true);
+    assert.equal(answersMatch("6x+9", "3(2x+3)", "expression", { requireForm: "factored" }), false);
+    assert.equal(answersMatch("(x-2)(x^2+2x+4)", "(x-2)(x^2+2x+4)", "expression", { requireForm: "factored" }), true);
+    assert.equal(answersMatch("x^3-8", "(x-2)(x^2+2x+4)", "expression", { requireForm: "factored" }), false);
     assert.equal(answersMatch("x^2+4x+1", "(x+2)^2-3", "expression", { requireForm: "canonical" }), false);
     assert.equal(answersMatch("(x+2)^2-3", "(x+2)^2-3", "expression", { requireForm: "canonical" }), true);
     assert.equal(answersMatch("2(x-1)(x-3)", "2x^2-8x+6", "expression", { requireForm: "polynomial" }), false);

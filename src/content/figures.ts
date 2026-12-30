@@ -134,11 +134,23 @@ export function curveSvg(options: {
   </svg>`;
 }
 
+function axisTicks(min: number, max: number) {
+  const span = max - min;
+  if (span <= 12) return ticks(min, max);
+  const step = Math.max(1, Math.round(span / 4));
+  const values: number[] = [];
+  const start = Math.ceil(min / step) * step;
+  for (let n = start; n <= max + 1e-9; n += step) values.push(n);
+  if (!values.includes(0) && min < 0 && max > 0) values.push(0);
+  return values;
+}
+
 export function linesSvg(options: {
   title: string;
   lines: { m: number; b: number; color: string; label: string }[];
   xMin?: number;
   xMax?: number;
+  independentAxes?: boolean;
 }) {
   const width = 360;
   const height = 340;
@@ -149,30 +161,33 @@ export function linesSvg(options: {
   const xMin = options.xMin ?? -1;
   const xMax = options.xMax ?? 6;
   const ys = options.lines.flatMap((line) => [line.m * xMin + line.b, line.m * xMax + line.b]);
-  const yMin = Math.min(-2, ...ys, 0);
+  const independent = Boolean(options.independentAxes);
+  const yMin = independent && Math.min(...ys) >= 0 ? 0 : Math.min(-2, ...ys, 0);
   const yMax = Math.max(2, ...ys, 0);
   const plotW = right - left;
   const plotH = bottom - top;
   const unit = Math.min(plotW / (xMax - xMin), plotH / (yMax - yMin));
-  const usedW = unit * (xMax - xMin);
-  const usedH = unit * (yMax - yMin);
+  const usedW = independent ? plotW : unit * (xMax - xMin);
+  const usedH = independent ? plotH : unit * (yMax - yMin);
   const x0 = left + (plotW - usedW) / 2;
   const y0 = top + (plotH - usedH) / 2;
-  const sx = (x: number) => x0 + (x - xMin) * unit;
-  const sy = (y: number) => y0 + (yMax - y) * unit;
+  const sx = (x: number) => x0 + ((x - xMin) / (xMax - xMin)) * usedW;
+  const sy = (y: number) => y0 + ((yMax - y) / (yMax - yMin)) * usedH;
+  const xTicks = independent ? axisTicks(xMin, xMax) : ticks(xMin, xMax);
+  const yTicks = independent ? axisTicks(yMin, yMax) : ticks(yMin, yMax);
   const grid = [
-    ...ticks(xMin, xMax).map(
+    ...xTicks.map(
       (n) => `<line x1="${sx(n).toFixed(1)}" y1="${y0.toFixed(1)}" x2="${sx(n).toFixed(1)}" y2="${(y0 + usedH).toFixed(1)}" stroke="#e6e0d4" stroke-width="1"/>`,
     ),
-    ...ticks(yMin, yMax).map(
+    ...yTicks.map(
       (n) => `<line x1="${x0.toFixed(1)}" y1="${sy(n).toFixed(1)}" x2="${(x0 + usedW).toFixed(1)}" y2="${sy(n).toFixed(1)}" stroke="#e6e0d4" stroke-width="1"/>`,
     ),
   ].join("");
   const labels = [
-    ...ticks(xMin, xMax)
+    ...xTicks
       .filter((n) => n !== 0 && Math.abs(sx(n) - sx(0)) > 16)
       .map((n) => `<text x="${sx(n).toFixed(1)}" y="${(y0 + usedH + 16).toFixed(1)}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
-    ...spacedTicks(ticks(yMin, yMax), sy, 20)
+    ...spacedTicks(yTicks, sy, 20)
       .map((n) => `<text x="${(x0 - 8).toFixed(1)}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
   ].join("");
   const paths = options.lines
