@@ -27,6 +27,7 @@ Sin `DATABASE_URL`, el desarrollo local usa PGlite en `.pglite/`. Ese modo no se
    - `OWNER_EMAIL`: correo del dueño.
    - `OWNER_INITIAL_PASSWORD`: contraseña inicial del dueño. En el primer ingreso se guarda el hash y después se puede cambiar desde el panel.
    - `NEXT_PUBLIC_APP_URL`: URL pública de la app en Vercel.
+   - `PREVIAS_ACCESS_UNTIL`: fecha `YYYY-MM-DD` en hora argentina. Mientras esa fecha no haya pasado, las compras y habilitaciones de la temporada de materias pendientes / Escuela de Verano vencen ese día a las 23:59:59, salvo que compra + 15 días sea posterior.
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_STORAGE_BUCKET` si usás el bucket. El bucket por defecto es `exam-photos`.
    - `MP_ACCESS_TOKEN` si vas a cobrar con Mercado Pago. Sin ese valor, el checkout crea una orden pendiente y el dueño puede otorgar un acceso de prueba.
    - `AI_API_KEY` y `AI_API_URL` solo si conectás el servicio de pistas.
@@ -42,11 +43,14 @@ Sin `DATABASE_URL`, el desarrollo local usa PGlite en `.pglite/`. Ese modo no se
 
 Todas las variables están listadas en `.env.example` con valores ficticios. No subas archivos `.env` reales.
 
+`PREVIAS_ACCESS_UNTIL` indica hasta qué día, en hora de Argentina, dura el acceso de la temporada de materias pendientes / Escuela de Verano. Con `2027-02-28`, una compra o cortesía vence el 28/2/2027 a las 23:59:59. Si la variable no está, está vacía o esa fecha ya pasó, se mantiene la vigencia de 15 días. Si compra + 15 días cae después de esa fecha, se usa el plazo más largo. Sumar temas de la misma materia no extiende el vencimiento ya fijado.
+
 ## Scripts
 
 ```bash
 npm run dev
 npm run lint
 npm run build
+npm test
 npm run db:migrate
 ```

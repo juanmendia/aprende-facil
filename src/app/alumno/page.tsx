@@ -39,7 +39,8 @@ export default function StudentHome() {
           <Link key={t.id} href={`/alumno/${t.id}`} className="block rounded-2xl bg-card p-4 shadow-sm">
             <p className="font-semibold">{t.title}</p>
             <p className="text-xs text-muted">
-              {t.id} · vigente hasta {new Date(t.validUntil).toLocaleDateString("es-AR")}
+              {t.id} · vigente hasta{" "}
+              {new Date(t.validUntil).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}
             </p>
           </Link>
         ))}
