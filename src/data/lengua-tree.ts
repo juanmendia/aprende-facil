@@ -954,7 +954,9 @@ export const lenguaTopics: Topic[] = UNITS.flatMap((unit) =>
       cefr: null,
       estMinutesMin: 45,
       estMinutesMax: 90,
-      status: "publicado_completo" as const,
+      status: (topic.id === "LEN-07-U4-T1" || topic.id === "LEN-09-U3-T3" || topic.id === "LEN-11-U1-T2"
+        ? "publicado_completo"
+        : "draft") as Topic["status"],
       version: 1,
     };
   }),

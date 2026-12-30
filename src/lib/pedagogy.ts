@@ -447,20 +447,14 @@ export function gradeExam(exam: MockExam, answers: Record<string, string>) {
     const points = it.points ?? 1;
     possible += points;
     if (it.selfCheck) {
+      possible -= points;
       const words = wordCount(given);
-      const ready = words >= (it.minWords ?? 1);
-      if (ready) {
-        correct += 1;
-        earned += points;
-      }
       return {
         id: it.id,
-        ok: ready,
+        ok: false,
         selfCheck: true,
         expected: it.rubric?.modelAnswer ?? it.answer,
-        explanation: ready
-          ? "Producción para autoevaluación guiada. Compará tu texto con la rúbrica y la respuesta modelo."
-          : `Todavía no alcanza la extensión mínima de ${it.minWords ?? 1} palabras. No se cuenta como error de contenido.`,
+        explanation: `Producción para autoevaluación guiada. Escribiste ${words} palabras. La extensión mínima orientativa es ${it.minWords ?? 1}. La nota automática no suma puntos por cantidad de palabras: compará tu texto con la rúbrica y la respuesta modelo.`,
         errorType: it.errorType,
         rubric: it.rubric ?? null,
         words,
@@ -503,23 +497,23 @@ export function answersMatchItem(
     const nb = numericValue(item.answer);
     return na != null && nb != null && Math.abs(na - nb) < 1e-9;
   }
-  const flexible = item.flexible || Boolean(item.accepted?.length || item.keywords?.length);
-  if (!flexible) {
-    const a = normalizeAnswer(given);
-    const b = normalizeAnswer(item.answer);
-    if (a === b) return true;
-    if ((a === "sí" || a === "si") && (b === "sí" || b === "si")) return true;
-    const na = numericValue(given);
-    const nb = numericValue(item.answer);
-    return na != null && nb != null && Math.abs(na - nb) < 1e-9;
-  }
   const folded = foldAnswer(given);
   const options = [item.answer, ...(item.accepted ?? [])].map(foldAnswer);
   if (options.includes(folded)) return true;
-  if (item.keywords?.length) {
-    const hits = item.keywords.filter((keyword) => folded.includes(foldAnswer(keyword))).length;
-    const needed = item.keywords.length === 1 ? 1 : Math.min(2, item.keywords.length);
+  const stop = new Set(["un", "el", "la", "de", "del", "al", "en", "y", "o", "que", "los", "las", "un", "una"]);
+  const keywords = (item.keywords ?? []).filter((keyword) => {
+    const foldedKeyword = foldAnswer(keyword);
+    return foldedKeyword.length > 3 && !stop.has(foldedKeyword);
+  });
+  if (keywords.length) {
+    const hits = keywords.filter((keyword) => folded.includes(foldAnswer(keyword))).length;
+    const needed = keywords.length === 1 ? 1 : Math.min(2, keywords.length);
     if (hits >= needed) return true;
+  }
+  if (!item.flexible && !item.accepted?.length && !keywords.length) {
+    const na = numericValue(given);
+    const nb = numericValue(item.answer);
+    return na != null && nb != null && Math.abs(na - nb) < 1e-9;
   }
   const expectedTokens = foldAnswer(item.answer)
     .split(" ")

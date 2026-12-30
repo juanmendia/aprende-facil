@@ -190,7 +190,7 @@ export default function HomePage() {
               <option value="">Elegí la materia</option>
               <option value="MAT">Matemática</option>
               <option value="ING">Inglés</option>
-              <option value="LEN">Lengua y Literatura</option>
+              <option value="LEN">Lengua y Literatura · Próximamente</option>
             </select>
           </label>
           <label className="text-sm">
@@ -218,7 +218,13 @@ export default function HomePage() {
           </div>
         )}
 
-        {coverage && (
+        {coverage && subject === "LEN" && !coverage.complete && (
+          <p className="mt-4 rounded-xl bg-[#fff4df] px-3 py-2 text-sm text-ink">
+            Próximamente. Lengua y Literatura todavía no se puede comprar: hay {coverage.published} de {coverage.total} temas
+            publicados y el resto sigue en preparación. Podés ver el temario, pero no tildar temas.
+          </p>
+        )}
+        {coverage && !(subject === "LEN" && !coverage.complete) && (
           <p className="mt-4 rounded-xl bg-[#e8f3ef] px-3 py-2 text-sm text-study">
             Cobertura {coverage.complete ? "100%" : "parcial"}: {coverage.published} de {coverage.total} temas
             publicados completos.
@@ -239,8 +245,8 @@ export default function HomePage() {
                           type="checkbox"
                           className="mt-1 h-5 w-5"
                           checked={selected.includes(topic.id)}
-                          disabled={!topic.selectable || owned.includes(topic.id)}
-                          onChange={() => toggle(topic.id, topic.selectable && !owned.includes(topic.id))}
+                          disabled={!topic.selectable || owned.includes(topic.id) || (subject === "LEN" && !coverage?.complete)}
+                          onChange={() => toggle(topic.id, topic.selectable && !owned.includes(topic.id) && !(subject === "LEN" && !coverage?.complete))}
                         />
                         <div className="flex-1">
                           <button className="text-left" onClick={() => setOpen(open === topic.id ? null : topic.id)}>

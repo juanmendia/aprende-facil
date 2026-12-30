@@ -1,42 +1,16 @@
-import deep from "@/data/lengua-deep.json";
+import { modelo07U4T1 } from "@/data/lengua/modelo-07-u4-t1";
+import { modelo09U3T3 } from "@/data/lengua/modelo-09-u3-t3";
+import { modelo11U1T2 } from "@/data/lengua/modelo-11-u1-t2";
+import type { ModeloItem, ModeloPack } from "@/data/lengua/types";
 import type { MockExam, MockItem, PracticeItem, TopicContent } from "@/lib/pedagogy-types";
 
-type DeepItem = {
-  level?: PracticeItem["level"];
-  statement: string;
-  answer: string;
-  accepted?: string[];
-  keywords?: string[];
-  explanation: string;
-  hints: [string, string, string, string];
-  choices?: string[];
-  errorTags?: string[];
-  errorType?: MockItem["errorType"];
-  flexible?: boolean;
-  selfCheck?: boolean;
-  minWords?: number;
-  points?: number;
-  kind?: MockItem["kind"];
-  rubric?: PracticeItem["rubric"];
+const packs: Record<string, ModeloPack> = {
+  [modelo07U4T1.id]: modelo07U4T1,
+  [modelo09U3T3.id]: modelo09U3T3,
+  [modelo11U1T2.id]: modelo11U1T2,
 };
 
-type DeepPack = {
-  id: string;
-  readings: TopicContent["readings"];
-  taught: {
-    summary: string;
-    steps: { title: string; body: string }[];
-    examples: { title: string; body: string }[];
-  };
-  errors: string[];
-  practice: DeepItem[];
-  examA: { title: string; reading: NonNullable<TopicContent["readings"]>[number]; items: DeepItem[] };
-  examB: { title: string; reading: NonNullable<TopicContent["readings"]>[number]; items: DeepItem[] };
-};
-
-const packs = deep as unknown as Record<string, DeepPack>;
-
-function toPractice(topicId: string, prefix: string, items: DeepItem[]): PracticeItem[] {
+function toPractice(topicId: string, prefix: string, items: ModeloItem[]): PracticeItem[] {
   return items.map((item, index) => ({
     id: `${topicId}-${prefix}${index}`,
     level: item.level ?? "estandar",
@@ -52,7 +26,7 @@ function toPractice(topicId: string, prefix: string, items: DeepItem[]): Practic
     selfCheck: item.selfCheck,
     rubric: item.rubric,
     minWords: item.minWords,
-    flexible: item.flexible ?? true,
+    flexible: true,
   }));
 }
 
@@ -70,9 +44,9 @@ export function getLenguaContent(topicId: string, variant = 1): TopicContent | n
     workedExamples: pack.taught.examples,
     typicalErrors: pack.errors,
     practice,
-    cheatSheet: pack.taught.steps.map((step) => step.title.replace(/^Paso \d+\. /, "")).join(" · "),
+    cheatSheet: pack.taught.steps.map((step) => step.title).join(" · "),
     miniCheck,
-    studyTogether: "Pedile que explique el tema con una pista del texto de lectura y que justifique por qué esa pista alcanza.",
+    studyTogether: "Pedile que explique el tema con una cita o un ejemplo del texto y que justifique por qué esa pista alcanza.",
     preview: `Vista previa: ${pack.taught.summary.slice(0, 140)}…`,
     readings: pack.readings,
   };
@@ -95,7 +69,7 @@ export function getLenguaExam(topicId: string, variant: "A" | "B"): MockExam | n
     topicIds: [topicId],
     variant,
     title: `Simulacro ${variant} · ${topicId}`,
-    suggestedMinutes: variant === "A" ? 40 : 40,
+    suggestedMinutes: 40,
     items,
   };
 }

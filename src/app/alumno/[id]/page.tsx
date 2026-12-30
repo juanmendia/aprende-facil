@@ -371,7 +371,7 @@ export default function TopicStudyPage() {
               <div className="rounded-2xl bg-card p-4">
                 <p className="text-2xl">Nota: {result.score} / 10</p>
                 <p className="mt-1 text-sm">
-                  Resolviste bien {result.correct} de {result.total} consignas.
+                  La nota automática se calcula sobre las consignas corregibles. La producción escrita se autoevalúa con la rúbrica.
                 </p>
                 <p className="mt-2 text-sm text-muted">
                   Errores por tipo: conceptual {result.diagnosis.conceptual}, procedimiento {result.diagnosis.procedimiento},

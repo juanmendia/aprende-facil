@@ -16,6 +16,9 @@ export async function POST(request: Request) {
   }
 
   const available = topicsFor(body.subject, body.canonicalYear);
+  if (body.subject === "LEN" && available.some((t) => t.status !== "publicado_completo")) {
+    return bad("Lengua y Literatura todavía no se puede comprar.");
+  }
   const allowed = new Set(available.filter((t) => t.status === "publicado_completo").map((t) => t.id));
   const topicIds = body.topicIds.filter((id) => allowed.has(id));
   if (topicIds.length !== body.topicIds.length) {

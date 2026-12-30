@@ -29,6 +29,9 @@ export async function POST(request: Request) {
   if (!body?.subject || !body.canonicalYear || !body.topicIds?.length) return bad("Faltan datos del carrito.");
 
   const available = topicsFor(body.subject, body.canonicalYear);
+  if (body.subject === "LEN" && available.some((t) => t.status !== "publicado_completo")) {
+    return bad("Lengua y Literatura todavía no se puede comprar.");
+  }
   const allowed = new Set(available.filter((t) => t.status === "publicado_completo").map((t) => t.id));
   if (body.topicIds.some((id) => !allowed.has(id))) return bad("Hay temas que no se pueden comprar.");
 

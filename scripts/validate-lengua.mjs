@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 function fail(message) {
   console.error(message);
@@ -27,18 +28,56 @@ function minProd(year) {
   return 250;
 }
 
+const STOP = new Set(["un", "una", "el", "la", "los", "las", "de", "del", "al", "en", "y", "o", "que", "a"]);
+const PUBLISHED = ["LEN-07-U4-T1", "LEN-09-U3-T3", "LEN-11-U1-T2"];
+
 const tree = await readFile(path.join(process.cwd(), "src/data/lengua-tree.ts"), "utf8");
 const topicIds = [...tree.matchAll(/id: "(LEN-\d{2}-U\d+-T\d+)"/g)].map((match) => match[1]);
-const deep = JSON.parse(await readFile(path.join(process.cwd(), "src/data/lengua-deep.json"), "utf8"));
-
 if (topicIds.length !== 63) fail(`Se esperaban 63 temas y hay ${topicIds.length}`);
+if (!tree.includes('"draft"') || !tree.includes("publicado_completo")) fail("El árbol no distingue temas publicados y borradores");
+
+const packs = {};
+for (const id of PUBLISHED) {
+  const file = path.join(process.cwd(), "src/data/lengua", `${id.toLowerCase().replaceAll("-", "-")}.ts`);
+  void file;
+}
+const modules = [
+  ["LEN-07-U4-T1", "src/data/lengua/modelo-07-u4-t1.ts", "modelo07U4T1"],
+  ["LEN-09-U3-T3", "src/data/lengua/modelo-09-u3-t3.ts", "modelo09U3T3"],
+  ["LEN-11-U1-T2", "src/data/lengua/modelo-11-u1-t2.ts", "modelo11U1T2"],
+];
+for (const [id, rel, exportName] of modules) {
+  const mod = await import(pathToFileURL(path.join(process.cwd(), rel)).href);
+  packs[id] = mod[exportName];
+  if (!packs[id]) fail(`No se pudo leer el tema modelo ${id}`);
+}
+
+function sentences(text) {
+  return String(text)
+    .split(/(?<=[.!?])\s+/)
+    .map((part) => fold(part))
+    .filter((part) => part.split(" ").length >= 8);
+}
+
+function blob(pack) {
+  return [
+    pack.taught.summary,
+    ...pack.taught.steps.map((step) => step.body),
+    ...pack.taught.examples.map((example) => example.body),
+    ...pack.errors,
+    ...pack.readings.map((reading) => reading.body),
+    ...pack.practice.flatMap((item) => [item.statement, item.explanation, ...item.hints]),
+    pack.examA.reading.body,
+    pack.examB.reading.body,
+    ...pack.examA.items.flatMap((item) => [item.statement, item.explanation, ...item.hints]),
+    ...pack.examB.items.flatMap((item) => [item.statement, item.explanation, ...item.hints]),
+  ].join("\n");
+}
 
 const metrics = {};
-for (const id of topicIds) {
-  const pack = deep[id];
-  if (!pack) fail(`Falta contenido profundo para ${id}`);
+for (const id of PUBLISHED) {
+  const pack = packs[id];
   const year = Number(id.slice(4, 6));
-  const literature = /U2|U3|literatura|poes|mito|novela|cuento|teatro|tragedia|épica|vanguardia|memoria|humor/i.test(id) || (pack.readings?.length ?? 0) >= 2;
   const explanation = [pack.taught.summary, ...pack.taught.steps.map((step) => step.body), ...pack.taught.examples.map((example) => example.body)].join(" ");
   if (words(explanation) < 250) fail(`${id}: explicación de ${words(explanation)} palabras`);
   if (pack.taught.steps.length < 4) fail(`${id}: faltan micropasos`);
@@ -51,49 +90,69 @@ for (const id of topicIds) {
     if (words(error) < 15) fail(`${id}: error típico corto`);
     if (!/Error:/.test(error) || !/Causa:/.test(error) || !/Corrección:/.test(error)) fail(`${id}: error sin causa o corrección`);
   }
+  if (id === "LEN-11-U1-T2" && pack.readings.length < 2) fail(`${id}: literatura sin dos textos`);
   if (!pack.readings?.length) fail(`${id}: sin texto de lectura`);
-  if ((pack.literature || literature) && pack.readings.length < 2 && id !== "LEN-11-U1-T1") {
-    // literature flag from generator is authoritative
-  }
-  if (pack.literature && pack.readings.length < 2) fail(`${id}: literatura sin dos textos`);
   const longEnough = pack.readings.some((reading) => reading.kind === "prosa" && words(reading.body) >= minText(year));
   if (!longEnough) fail(`${id}: ningún texto de prosa llega a ${minText(year)} palabras`);
-  for (const reading of pack.readings) {
-    if (reading.kind === "poema" && reading.body.split("\n").filter(Boolean).length < 8) fail(`${id}: poema incompleto`);
-  }
   if (id === "LEN-11-U1-T2") {
-    const blob = pack.readings.map((reading) => reading.body + reading.title).join(" ");
-    if (!/Matadero/.test(blob) || !/Facundo/.test(blob) || !/Fierro/.test(blob)) fail(`${id}: faltan obras canónicas`);
+    const text = pack.readings.map((reading) => `${reading.title} ${reading.body}`).join(" ");
+    if (!/Matadero/.test(text) || !/Facundo/.test(text) || !/Fierro/.test(text)) fail(`${id}: faltan obras canónicas`);
+    if (!text.includes("[…]")) fail(`${id}: faltan cortes marcados`);
+    if (!text.includes("Allí viene un unitario") || !text.includes("El mal que aqueja a la República Argentina es la extensión")) {
+      fail(`${id}: las citas canónicas no coinciden con el fragmento esperado`);
+    }
+    if (!text.includes("Aquí me pongo a cantar") || !text.includes("Pido a Dios que me asista")) {
+      fail(`${id}: el fragmento de Martín Fierro no coincide con Gutenberg #14765`);
+    }
   }
   if (pack.practice.length !== 12) fail(`${id}: la práctica no tiene 12 ejercicios`);
+  const statements = pack.practice.map((item) => item.statement);
+  if (new Set(statements).size !== 12) fail(`${id}: hay consignas de práctica repetidas`);
   const levels = pack.practice.map((item) => item.level);
   if (levels.filter((level) => level === "base").length !== 4) fail(`${id}: no hay 4 ejercicios base`);
   if (levels.filter((level) => level === "estandar").length !== 4) fail(`${id}: no hay 4 ejercicios estándar`);
   if (levels.filter((level) => level === "desafio").length !== 4) fail(`${id}: no hay 4 ejercicios desafío`);
-  const aboutText = pack.practice.filter((item) => /Leé|texto|oración completa/i.test(item.statement)).length;
+  const aboutText = pack.practice.filter((item) => /texto|fragmento|canto|Matadero|Facundo|Fierro|cartelera|oración/i.test(item.statement)).length;
   if (aboutText < 6) fail(`${id}: menos de 6 ejercicios sobre el texto`);
+
   let longestCorrect = 0;
+  let shortestCorrect = 0;
   let mcCount = 0;
-  for (const item of pack.practice) {
+  const hintSet = new Set();
+  for (const item of [...pack.practice, ...pack.examA.items, ...pack.examB.items]) {
     if (!item.hints || item.hints.length !== 4) fail(`${id}: pistas incompletas`);
+    if (new Set(item.hints).size !== 4) fail(`${id}: pistas repetidas en un mismo ejercicio`);
     for (const hint of item.hints) {
+      if (hintSet.has(hint)) fail(`${id}: pista duplicada`);
+      hintSet.add(hint);
       if (fold(item.answer).length > 3 && fold(hint).includes(fold(item.answer))) fail(`${id}: una pista contiene la respuesta`);
     }
-    if ((item.errorTags ?? []).includes("calculo")) fail(`${id}: etiqueta calculo en Lengua`);
+    for (const keyword of item.keywords ?? []) {
+      if (STOP.has(fold(keyword))) fail(`${id}: palabra clave vacía «${keyword}»`);
+    }
+    if ((item.errorTags ?? []).includes("calculo") || item.errorType === "calculo") fail(`${id}: etiqueta calculo en Lengua`);
+  }
+  for (const item of pack.practice) {
     if (item.choices) {
       mcCount += 1;
-      const longest = Math.max(...item.choices.map((choice) => choice.length));
+      const lengths = item.choices.map((choice) => choice.length);
+      const longest = Math.max(...lengths);
+      const shortest = Math.min(...lengths);
       if (item.answer.length === longest && item.choices.filter((choice) => choice.length === longest).length === 1) longestCorrect += 1;
-      if (item.choices.some((choice) => /mail|tilde|ecuaci[oó]n|horario escolar/i.test(choice))) fail(`${id}: distractor absurdo`);
+      if (item.answer.length === shortest && item.choices.filter((choice) => choice.length === shortest).length === 1) shortestCorrect += 1;
+      if (item.choices.some((choice) => /en esta lectura|mail|tilde|ecuaci[oó]n/i.test(choice))) fail(`${id}: distractor con relleno o absurdo`);
+      const ratio = longest / Math.max(shortest, 1);
+      if (ratio > 1.8) fail(`${id}: opciones de largo desequilibrado`);
     }
   }
   if (mcCount && longestCorrect / mcCount > 0.5) fail(`${id}: la opción correcta es la más larga en demasiados ítems`);
+  if (mcCount && shortestCorrect / mcCount > 0.5) fail(`${id}: la opción correcta es la más corta en demasiados ítems`);
 
   const practiceStatements = new Set(pack.practice.map((item) => item.statement));
   for (const variant of ["examA", "examB"]) {
     const exam = pack[variant];
     if (!exam || exam.items.length < 8) fail(`${id}: ${variant} incompleto`);
-    if (words(exam.reading.body) < minText(year) && exam.reading.kind !== "poema") fail(`${id}: texto de ${variant} corto`);
+    if (words(exam.reading.body) < minText(year) && exam.reading.kind !== "poema") fail(`${id}: texto de ${variant} corto (${words(exam.reading.body)})`);
     const kinds = exam.items.map((item) => item.kind);
     if (kinds.filter((kind) => kind === "comprension").length < 3) fail(`${id}: ${variant} sin comprensión`);
     if (kinds.filter((kind) => kind === "desarrollo").length < 2) fail(`${id}: ${variant} sin desarrollo`);
@@ -101,33 +160,57 @@ for (const id of topicIds) {
     const production = exam.items.filter((item) => item.kind === "produccion");
     if (production.length < 1) fail(`${id}: ${variant} sin producción`);
     if ((production[0].minWords ?? 0) < minProd(year)) fail(`${id}: producción sin extensión mínima`);
-    const points = exam.items.reduce((sum, item) => sum + (item.points ?? 0), 0);
-    if (Math.abs(points - 10) > 0.01) fail(`${id}: ${variant} no suma 10`);
+    if (!production[0].selfCheck) fail(`${id}: la producción no está marcada para autoevaluación`);
+    if ((production[0].points ?? 0) !== 0) fail(`${id}: la producción no debe sumar puntos automáticos`);
+    if (!production[0].rubric?.modelAnswer || production[0].rubric.criteria?.length < 4) fail(`${id}: falta rúbrica de producción`);
+    const points = exam.items.reduce((sum, item) => sum + (item.selfCheck ? 0 : item.points ?? 0), 0);
+    if (Math.abs(points - 10) > 0.01) fail(`${id}: ${variant} no suma 10 en las consignas corregibles`);
     for (const item of exam.items) {
       if (practiceStatements.has(item.statement)) fail(`${id}: consigna compartida con la práctica`);
-      if ((item.kind === "desarrollo" || item.kind === "produccion") && (!item.rubric || !item.rubric.modelAnswer || item.rubric.criteria?.length < 4)) {
-        fail(`${id}: falta rúbrica`);
-      }
-      for (const hint of item.hints ?? []) {
-        if (fold(item.answer).length > 3 && fold(hint).includes(fold(item.answer))) fail(`${id}: pista de simulacro con la respuesta`);
-      }
     }
   }
-  const a = new Set(pack.examA.items.map((item) => item.statement));
+  const examA = new Set(pack.examA.items.map((item) => item.statement));
   for (const item of pack.examB.items) {
-    if (a.has(item.statement)) fail(`${id}: A y B comparten una consigna`);
+    if (examA.has(item.statement)) fail(`${id}: A y B comparten una consigna`);
   }
   if (pack.examA.reading.body === pack.examB.reading.body) fail(`${id}: A y B usan el mismo texto`);
 
-  metrics[year] ??= { explanation: [], reading: [], exams: [] };
-  metrics[year].explanation.push(words(explanation));
-  metrics[year].reading.push(Math.max(...pack.readings.map((reading) => words(reading.body))));
-  metrics[year].exams.push(pack.examA.items.length, pack.examB.items.length);
+  const visible = blob(pack);
+  if (/(?<!\p{L})a el(?!\p{L})/u.test(visible) || /(?<!\p{L})de el(?!\p{L})/u.test(visible)) {
+    fail(`${id}: hay «a el» o «de el» sin contraer`);
+  }
+  if (/en esta lectura/i.test(visible)) fail(`${id}: aparece el relleno «en esta lectura»`);
+
+  metrics[id] = {
+    explanation: words(explanation),
+    reading: Math.max(...pack.readings.map((reading) => words(reading.body))),
+    exams: pack.examA.items.length,
+  };
 }
 
-const avg = (list) => Math.round(list.reduce((sum, n) => sum + n, 0) / list.length);
-console.log("Lengua profunda: 63 temas");
-for (const year of [7, 8, 9, 10, 11, 12]) {
-  const row = metrics[year];
-  console.log(`Año ${year}: explicación ${avg(row.explanation)} palabras · texto ${avg(row.reading)} · consignas por simulacro ${avg(row.exams)}`);
+for (let i = 0; i < PUBLISHED.length; i += 1) {
+  for (let j = i + 1; j < PUBLISHED.length; j += 1) {
+    const left = packs[PUBLISHED[i]];
+    const right = packs[PUBLISHED[j]];
+    const leftSentences = new Set(sentences(blob(left)));
+    const rightSentences = sentences(blob(right));
+    const shared = rightSentences.filter((sentence) => leftSentences.has(sentence));
+    const ratio = rightSentences.length ? shared.length / rightSentences.length : 0;
+    if (ratio > 0.08) fail(`${PUBLISHED[i]} y ${PUBLISHED[j]} comparten ${(ratio * 100).toFixed(1)}% de oraciones`);
+    const leftStatements = new Set([...left.practice, ...left.examA.items, ...left.examB.items].map((item) => item.statement));
+    for (const item of [...right.practice, ...right.examA.items, ...right.examB.items]) {
+      if (leftStatements.has(item.statement)) fail(`Consigna duplicada entre ${PUBLISHED[i]} y ${PUBLISHED[j]}`);
+    }
+    const leftHints = new Set([...left.practice, ...left.examA.items, ...left.examB.items].flatMap((item) => item.hints));
+    for (const hint of [...right.practice, ...right.examA.items, ...right.examB.items].flatMap((item) => item.hints)) {
+      if (leftHints.has(hint)) fail(`Pista duplicada entre ${PUBLISHED[i]} y ${PUBLISHED[j]}`);
+    }
+  }
+}
+
+const draftCount = 63 - PUBLISHED.length;
+console.log(`Lengua: ${PUBLISHED.length} temas modelo publicados y ${draftCount} en borrador`);
+for (const id of PUBLISHED) {
+  const row = metrics[id];
+  console.log(`${id}: explicación ${row.explanation} palabras · texto ${row.reading} · consignas por simulacro ${row.exams}`);
 }

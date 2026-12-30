@@ -37,13 +37,10 @@ export async function POST(request: Request) {
 
   if (item.selfCheck) {
     const words = wordCount(body.answer ?? "");
-    const ready = words >= (item.minWords ?? 1);
     return json({
-      ok: ready,
+      ok: false,
       selfCheck: true,
-      explanation: ready
-        ? "Tu texto alcanza la extensión. Autoevaluálo con la rúbrica y comparalo con la respuesta modelo."
-        : `Todavía no alcanza la extensión mínima de ${item.minWords ?? 1} palabras.`,
+      explanation: `Escribiste ${words} palabras. La extensión mínima orientativa es ${item.minWords ?? 1}. Esta producción no se corrige sola: autoevaluála con la rúbrica.`,
       rubric: item.rubric ?? null,
       revealAnswer: false,
     });
