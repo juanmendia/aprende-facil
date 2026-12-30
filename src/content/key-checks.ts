@@ -1,4 +1,5 @@
 import { numericValue } from "../lib/grading-numeric";
+import { ola1Checks } from "./ola1-key-checks";
 import type { AnswerStep, HandwrittenTopic, PracticeItem } from "../lib/pedagogy-types";
 
 function close(a: number, b: number) {
@@ -302,6 +303,8 @@ const checks: Record<string, (answer: string) => boolean> = {
   "MAT-10-U3-T1-B7::B7-x": (answer) => close(num(answer) ?? NaN, 6),
   "MAT-10-U3-T1-B7::B7-p": (answer) => close(num(answer) ?? NaN, 6 * 6),
 };
+
+Object.assign(checks, ola1Checks);
 
 function attachField<T extends PracticeItem | AnswerStep>(field: T, id: string) {
   const check = checks[id];

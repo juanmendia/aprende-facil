@@ -57,7 +57,21 @@ function parseFraction(text: string) {
   return Number(frac[1]) / denominator;
 }
 
+function mixedNumber(value: string) {
+  const text = unifyMathSigns(value).trim().replace(",", ".");
+  const match = text.match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/);
+  if (!match) return null;
+  const whole = Number(match[2]);
+  const numerator = Number(match[3]);
+  const denominator = Number(match[4]);
+  if (!denominator) return null;
+  const sign = match[1] === "-" ? -1 : 1;
+  return sign * (whole + numerator / denominator);
+}
+
 export function numericValue(value: string) {
+  const mixed = mixedNumber(value);
+  if (mixed != null) return mixed;
   const text = normalizeNumericText(value);
   if (/^-?\d+(\.\d+)?$/.test(text)) return Number(text);
   return parseFraction(text);

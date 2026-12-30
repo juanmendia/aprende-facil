@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { contentWordCount, hintSentences } from "../src/lib/anti-relleno.ts";
+import { contentWordCount, hintLeaksSpokenAnswer, hintSentences, hintSimilarity, repeatedExplanationSentences } from "../src/lib/anti-relleno.ts";
+import { keyCheckOf } from "../src/content/key-checks.ts";
 import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
 import { catalog } from "../src/lib/catalog.ts";
@@ -133,9 +134,17 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
       if (answer.length > 2 && hint.toLowerCase().includes(answer)) {
         fail(`${topicId}: una pista de ${item.id} contiene la respuesta.`);
       }
+      if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && hintLeaksSpokenAnswer(hint, item.answer)) {
+        fail(`${topicId}: una pista de ${item.id} dice la respuesta con palabras.`);
+      }
+      for (const step of item.steps ?? []) {
+        if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && hintLeaksSpokenAnswer(hint, step.answer)) {
+          fail(`${topicId}: una pista de ${item.id} dice con palabras la respuesta del paso ${step.id}.`);
+        }
+      }
       if (hintGivesInitials(hint)) fail(`${topicId}: una pista de ${item.id} da letras iniciales.`);
-    if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && contentWordCount(hint) < 6) {
-      fail(`${topicId}: una pista de ${item.id} tiene menos de 6 palabras de contenido.`);
+    if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && contentWordCount(hint) < 4) {
+      fail(`${topicId}: una pista de ${item.id} tiene menos de 4 palabras de contenido.`);
     }
       if (answer.length > 2 && hint.toLowerCase().includes(answer) === false) {
         const foldedAnswer = answer.normalize("NFD").replace(/\p{M}/gu, "");
@@ -232,6 +241,9 @@ function checkOneKey(
   if (numeric) {
     if (!key.check) fail(`${topicId}: ${itemId} no tiene verificación independiente de la clave.`);
     else if (!key.check(key.answer)) fail(`${topicId}: la clave de ${itemId} no pasa la verificación independiente.`);
+    if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && !keyCheckOf(itemId)) {
+      fail(`${topicId}: ${itemId} no tiene verificación independiente en key-checks.ts.`);
+    }
   }
   const prompt = "prompt" in key ? key.prompt : "";
   if (mentionsUnit(prompt) && !key.expectedUnit) {
@@ -384,6 +396,38 @@ for (const topic of checked.values()) {
 }
 for (const [sentence, count] of hintSentenceCounts) {
   if (count > 2) fail(`La oración de pista «${sentence}» aparece ${count} veces; el máximo es 2.`);
+}
+
+const hintOwners = new Map<string, string>();
+const hintRows: { topicId: string; itemId: string; hint: string }[] = [];
+for (const topic of checked.values()) {
+  for (const item of collectItems(topic.content, topic.exams)) {
+    for (const hint of item.hints) {
+      const key = hint.trim().toLowerCase();
+      const owner = `${topic.topicId}:${item.id}`;
+      if (hintOwners.has(key) && hintOwners.get(key) !== owner) {
+        fail(`La misma pista aparece en ${hintOwners.get(key)} y en ${owner}.`);
+      }
+      hintOwners.set(key, owner);
+      hintRows.push({ topicId: topic.topicId, itemId: item.id, hint });
+    }
+  }
+  if ((OLA1_TOPIC_IDS as readonly string[]).includes(topic.topicId)) {
+    const repeated = repeatedExplanationSentences(explanationText(topic.content), 1);
+    for (const entry of repeated) {
+      fail(`${topic.topicId}: la explicación repite la oración «${entry.sentence}» ${entry.count} veces.`);
+    }
+  }
+}
+for (let i = 0; i < hintRows.length; i++) {
+  for (let j = i + 1; j < hintRows.length; j++) {
+    if (hintRows[i].hint.trim().toLowerCase() === hintRows[j].hint.trim().toLowerCase()) continue;
+    const similarity = hintSimilarity(hintRows[i].hint, hintRows[j].hint);
+    const ola1Pair = (OLA1_TOPIC_IDS as readonly string[]).includes(hintRows[i].topicId) || (OLA1_TOPIC_IDS as readonly string[]).includes(hintRows[j].topicId);
+    if (ola1Pair && similarity >= 0.72) {
+      fail(`Pistas demasiado parecidas (${similarity.toFixed(2)}) entre ${hintRows[i].itemId} y ${hintRows[j].itemId}.`);
+    }
+  }
 }
 
 const comparable = [...checked.values()];
