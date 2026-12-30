@@ -2,13 +2,14 @@ import { requireAuth, topicEntitled } from "@/lib/session";
 import { sql } from "@/lib/db";
 import { catalog, getTopic } from "@/lib/catalog";
 import { json } from "@/lib/http";
+import { resolveAccessWindow } from "@/lib/access-validity";
 
 export async function GET(request: Request) {
   const gate = await requireAuth(request);
   if ("error" in gate && gate.error) return gate.error;
   const auth = gate.auth!;
   if (auth.owner) {
-    const validUntil = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
+    const validUntil = resolveAccessWindow().validUntil;
     const topics = catalog.topics.map((topic) => ({
       id: topic.id,
       title: topic.title,

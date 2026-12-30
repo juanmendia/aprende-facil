@@ -6,7 +6,13 @@ import { formatArs } from "@/lib/pricing";
 import { deviceHeaders } from "@/lib/device";
 
 export default function CheckoutPage() {
-  const [quote, setQuote] = useState<{ price: number; comboName: string; seal: string } | null>(null);
+  const [quote, setQuote] = useState<{
+    price: number;
+    comboName: string;
+    seal: string;
+    previasSeason?: boolean;
+    accessLabel?: string;
+  } | null>(null);
   const [error, setError] = useState("");
   const [cart, setCart] = useState<{ subject: string; canonicalYear: number; topicIds: string[] } | null>(null);
 
@@ -57,7 +63,11 @@ export default function CheckoutPage() {
             <p>{quote.comboName}</p>
             <p className="text-3xl font-semibold">{formatArs(quote.price)}</p>
             <p className="text-sm font-semibold text-study">{quote.seal}</p>
-            <p className="text-sm text-muted">Vigencia fija: 15 días corridos por materia.</p>
+            <p className="text-sm text-muted">
+              {quote.previasSeason && quote.accessLabel
+                ? `${quote.accessLabel}. Temporada de materias pendientes / Escuela de Verano.`
+                : "Vigencia fija: 15 días corridos por materia."}
+            </p>
           </div>
         )}
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
