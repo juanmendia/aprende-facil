@@ -1,6 +1,8 @@
-import approvedJson from "@/data/approved-topics.json";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import reviewersJson from "@/data/reviewers.json";
 import { getHandwrittenTopic } from "@/content";
+import { getLenguaContent, getLenguaExam } from "@/lib/lengua";
 
 export type TopicApproval = {
   id: string;
@@ -19,13 +21,25 @@ function validIsoDate(value: string) {
 
 function topicHasCompleteContent(topicId: string) {
   const topic = getHandwrittenTopic(topicId);
-  if (!topic) return false;
-  return (
-    topic.content.practice.length >= 12 &&
-    topic.content.diagnostic.length >= 4 &&
-    topic.exams.A.items.length >= 6 &&
-    topic.exams.B.items.length >= 6
-  );
+  if (topic) {
+    return (
+      topic.content.practice.length >= 12 &&
+      topic.content.diagnostic.length >= 4 &&
+      topic.exams.A.items.length >= 6 &&
+      topic.exams.B.items.length >= 6
+    );
+  }
+  const lengua = getLenguaContent(topicId);
+  const examA = getLenguaExam(topicId, "A");
+  const examB = getLenguaExam(topicId, "B");
+  if (!lengua || !examA || !examB) return false;
+  return lengua.practice.length >= 12 && lengua.diagnostic.length >= 4 && examA.items.length >= 6 && examB.items.length >= 6;
+}
+
+function approvedJson() {
+  return JSON.parse(readFileSync(path.join(process.cwd(), "src/data/approved-topics.json"), "utf8")) as {
+    revisado_aprobado?: unknown[];
+  };
 }
 
 export function asApproval(entry: unknown): TopicApproval | null {
@@ -47,21 +61,19 @@ export function asApproval(entry: unknown): TopicApproval | null {
 }
 
 export function approvedTopicRecords(): TopicApproval[] {
-  return (approvedJson.revisado_aprobado ?? []).map(asApproval).filter((entry): entry is TopicApproval => Boolean(entry));
+  return (approvedJson().revisado_aprobado ?? []).map(asApproval).filter((entry): entry is TopicApproval => Boolean(entry));
 }
 
 export function incompleteApprovals() {
-  return (approvedJson.revisado_aprobado ?? []).filter((entry) => !asApproval(entry));
+  return (approvedJson().revisado_aprobado ?? []).filter((entry) => !asApproval(entry));
 }
 
-const approvedIds = new Set(approvedTopicRecords().map((entry) => entry.id));
-
 export function approvedTopicIds() {
-  return [...approvedIds];
+  return approvedTopicRecords().map((entry) => entry.id);
 }
 
 export function isTopicApproved(topicId: string) {
-  return approvedIds.has(topicId);
+  return approvedTopicIds().includes(topicId);
 }
 
 export function isTopicPurchasable(topic: string | { id: string }) {

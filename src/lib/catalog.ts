@@ -1,5 +1,8 @@
 import catalogJson from "@/data/catalog.json";
+import { lenguaTopics, lenguaUnits } from "@/data/lengua-tree";
 import { isTopicPurchasable } from "@/lib/approved-topics";
+
+export type SubjectId = "MAT" | "ING" | "LEN";
 
 export type Jurisdiction = {
   id: string;
@@ -19,7 +22,7 @@ export type YearMapping = {
 export type Topic = {
   id: string;
   unitId: string;
-  subject: "MAT" | "ING";
+  subject: SubjectId;
   canonicalYear: number;
   order: number;
   title: string;
@@ -39,21 +42,39 @@ export type Topic = {
 
 export type Unit = {
   id: string;
-  subject: "MAT" | "ING";
+  subject: SubjectId;
   canonicalYear: number;
   order: number;
   title: string;
 };
 
 export type Catalog = {
-  subjects: { id: "MAT" | "ING"; name: string; aliases: string[] }[];
+  subjects: { id: SubjectId; name: string; aliases: string[] }[];
   jurisdictions: Jurisdiction[];
   mappings: YearMapping[];
   units: Unit[];
   topics: Topic[];
 };
 
-export const catalog = catalogJson as Catalog;
+const baseCatalog = catalogJson as Omit<Catalog, "subjects" | "units" | "topics"> & {
+  subjects: Catalog["subjects"];
+  units: Unit[];
+  topics: Topic[];
+};
+
+export const catalog: Catalog = {
+  ...baseCatalog,
+  subjects: [
+    ...baseCatalog.subjects,
+    {
+      id: "LEN",
+      name: "Lengua y Literatura",
+      aliases: ["Lengua y Literatura", "Lengua", "Literatura", "Prácticas del Lenguaje"],
+    },
+  ],
+  units: [...baseCatalog.units, ...lenguaUnits],
+  topics: [...baseCatalog.topics, ...lenguaTopics],
+};
 
 export function getJurisdiction(id: string) {
   return catalog.jurisdictions.find((j) => j.id === id) ?? null;

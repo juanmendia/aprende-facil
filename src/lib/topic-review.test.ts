@@ -5,7 +5,8 @@ import { isTopicPurchasable, yearFullyApproved } from "./topic-review.ts";
 
 describe("sale gate", () => {
   it("keeps math and english topics visible but not purchasable while the approved list is empty", () => {
-    assert.equal(catalog.topics.length, 115);
+    assert.equal(catalog.topics.length, 178);
+    assert.equal(catalog.topics.filter((topic) => topic.subject === "LEN").length, 63);
     assert.equal(catalog.topics.every((topic) => !isTopicPurchasable(topic)), true);
     const sample = publicTopic(catalog.topics[0]);
     assert.equal(sample.selectable, false);

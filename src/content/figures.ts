@@ -2,6 +2,17 @@ function scale(value: number, min: number, max: number, start: number, size: num
   return start + ((value - min) / (max - min)) * size;
 }
 
+function spacedTicks(values: number[], pos: (value: number) => number, minGap: number) {
+  const drawn: number[] = [];
+  for (const value of values) {
+    if (value === 0) continue;
+    if (Math.abs(pos(value) - pos(0)) < minGap) continue;
+    if (drawn.some((prev) => Math.abs(pos(value) - pos(prev)) < minGap)) continue;
+    drawn.push(value);
+  }
+  return drawn;
+}
+
 function ticks(min: number, max: number) {
   const start = Math.ceil(min);
   const end = Math.floor(max);
@@ -19,7 +30,7 @@ export function parabolaSvg(options: {
   xMax?: number;
 }) {
   const width = 360;
-  const height = 260;
+  const height = 320;
   const left = 58;
   const right = width - 18;
   const top = 40;
@@ -53,8 +64,7 @@ export function parabolaSvg(options: {
         `<text x="${sx(n).toFixed(1)}" y="${bottom + 16}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`,
     )
     .join("");
-  const yTicks = ticks(yMin, yMax)
-    .filter((n) => n !== 0 && Math.abs(sy(n) - sy(0)) > 14)
+  const yTicks = spacedTicks(ticks(yMin, yMax), sy, 20)
     .map(
       (n) =>
         `<text x="${left - 8}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`,
@@ -78,7 +88,7 @@ export function linesSvg(options: {
   xMax?: number;
 }) {
   const width = 360;
-  const height = 280;
+  const height = 340;
   const left = 58;
   const right = width - 18;
   const top = 72;
@@ -102,8 +112,7 @@ export function linesSvg(options: {
     ...ticks(xMin, xMax)
       .filter((n) => n !== 0 && Math.abs(sx(n) - sx(0)) > 16)
       .map((n) => `<text x="${sx(n).toFixed(1)}" y="${bottom + 16}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
-    ...ticks(yMin, yMax)
-      .filter((n) => n !== 0 && Math.abs(sy(n) - sy(0)) > 14)
+    ...spacedTicks(ticks(yMin, yMax), sy, 20)
       .map((n) => `<text x="${left - 8}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
   ].join("");
   const paths = options.lines

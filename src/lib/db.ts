@@ -41,6 +41,14 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
   return (await (await cache.dbLocal).query<T>(text, params)).rows;
 }
 
+export async function closeLocalDb() {
+  const current = cache.dbLocal;
+  cache.dbLocal = undefined;
+  if (!current) return;
+  const db = (await current.catch(() => null)) as { close?: () => Promise<void> } | null;
+  await db?.close?.().catch(() => undefined);
+}
+
 async function startLocal() {
   const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");

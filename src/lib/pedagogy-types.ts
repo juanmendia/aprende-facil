@@ -1,5 +1,12 @@
 export type PracticeLevel = "base" | "estandar" | "desafio";
 
+export type Rubric = {
+  criteria: { name: string; description: string }[];
+  modelAnswer: string;
+  fragment?: string;
+  minWords: number;
+};
+
 export type AnswerStep = {
   id: string;
   prompt: string;
@@ -14,6 +21,12 @@ export type AnswerStep = {
   points: number;
 };
 
+export type MathSelfCheck = {
+  prompt: string;
+  rubric: string[];
+  modelAnswer: string;
+};
+
 export type PracticeItem = {
   id: string;
   level: PracticeLevel;
@@ -22,21 +35,36 @@ export type PracticeItem = {
   choices?: string[];
   answer: string;
   accepted?: string[];
-  invalid?: string[];
+  keywords?: string[];
+  elements?: { rol: string; valor: string[] }[];
+  fields?: { rol: string; valor: string[]; label?: string }[];
+  forbidden?: string[];
+  copies?: string[];
+  valid?: string[];
+  invalid?: string[] | { text: string; ratio: number }[];
+  partial?: { text: string; ratio: number }[];
+  singleAnswer?: boolean;
   expectedUnit?: string;
   requireForm?: boolean | "factored" | "canonical" | "polynomial";
   requireOrder?: boolean;
   check?: (answer: string) => boolean;
   steps?: AnswerStep[];
-  selfCheck?: {
-    prompt: string;
-    rubric: string[];
-    modelAnswer: string;
-  };
   figure?: string;
   explanation: string;
   hints: [string, string, string, string];
   errorTags: string[];
+  selfCheck?: boolean | MathSelfCheck;
+  rubric?: Rubric;
+  minWords?: number;
+  flexible?: boolean;
+};
+
+export type ReadingText = {
+  id: string;
+  title: string;
+  source: string;
+  kind: "prosa" | "poema";
+  body: string;
 };
 
 export type LessonBlock = {
@@ -57,11 +85,13 @@ export type TopicContent = {
   miniCheck: PracticeItem[];
   studyTogether: string;
   preview: string;
+  readings?: ReadingText[];
 };
 
 export type MockItem = PracticeItem & {
-  errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion";
+  errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion" | "normativa";
   points: number;
+  kind?: "comprension" | "desarrollo" | "analisis" | "produccion";
 };
 
 export type MockExam = {

@@ -36,7 +36,9 @@ export function normalizeAnswer(value: string) {
 }
 
 function passengerEquation(answer: string, total: number) {
-  const text = answer.toLowerCase().replace(/\s+/g, "").replace(/[−–—]/g, "-");
+  const compact = answer.toLowerCase().replace(/\s+/g, "").replace(/[−–—]/g, "-");
+  const piece = compact.match(/[a-z](?:[+\-][a-z])?=[0-9+\-a-z]+|[0-9]+=[a-z][+\-][a-z]|[a-z]=[0-9]+[+\-][a-z]/)?.[0] ?? compact;
+  const text = piece;
   const unique = [...new Set([...text.matchAll(/[a-z]/g)].map((match) => match[0]))];
   if (unique.length !== 2 || text.split("=").length !== 2) return false;
   const [u, v] = unique;

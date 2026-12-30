@@ -35,10 +35,12 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       statement: item.statement,
       answerType: item.answerType,
       choices: item.choices,
+      fields: item.fields?.map((field) => ({ rol: field.rol, label: field.rol })),
       errorTags: item.errorTags,
       figure: item.figure,
       steps: item.steps?.map((step) => ({ id: step.id, prompt: step.prompt, points: step.points })),
-      selfCheck: item.selfCheck ? { prompt: item.selfCheck.prompt } : undefined,
+      selfCheck: item.selfCheck === true ? true : item.selfCheck ? { prompt: item.selfCheck.prompt } : false,
+      minWords: item.minWords ?? null,
     }));
 
   return json({

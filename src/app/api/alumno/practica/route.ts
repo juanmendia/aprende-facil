@@ -1,5 +1,6 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
 import { assertTopicServable } from "@/lib/approved-topics";
+import { gradeTextAnswer } from "@/lib/grading-text";
 import { getTopicContent, gradeItemResponse, maybeAiHint } from "@/lib/pedagogy";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
@@ -40,12 +41,26 @@ export async function POST(request: Request) {
     return json({ hint: ai || localHint, revealAnswer: false });
   }
 
+  if (item.selfCheck === true) {
+    const words = (body.answer ?? "").trim() ? (body.answer ?? "").trim().split(/\s+/).length : 0;
+    return json({
+      ok: false,
+      selfCheck: true,
+      explanation: `Escribiste ${words} palabras. La extensión mínima orientativa es ${item.minWords ?? 1}. Esta producción no se corrige sola: autoevaluála con la rúbrica.`,
+      rubric: item.rubric ?? null,
+      revealAnswer: false,
+    });
+  }
+
   if (body.revealSelfCheck) {
-    if (!item.selfCheck) return bad("Este ejercicio no tiene autoevaluación.");
+    if (!item.selfCheck || typeof item.selfCheck === "boolean") return bad("Este ejercicio no tiene autoevaluación.");
     return json({ rubric: item.selfCheck.rubric, modelAnswer: item.selfCheck.modelAnswer, automatic: false });
   }
 
-  const graded = gradeItemResponse(item, body.answer ?? "", body.stepAnswers);
+  const graded = item.elements?.length || item.fields?.length
+    ? gradeTextAnswer(body.answer ?? "", item)
+    : { ...gradeItemResponse(item, body.answer ?? "", body.stepAnswers), ratio: 0 };
+  if (!item.elements?.length && !item.fields?.length) graded.ratio = graded.ok ? 1 : 0;
   const ok = graded.ok;
   await sql(
     `insert into progress (account_id, topic_id, mode, payload_json, updated_at)
@@ -62,7 +77,11 @@ export async function POST(request: Request) {
 
   return json({
     ok,
-    explanation: ok ? item.explanation : "Todavía no. Pedí una pista y volvé a intentar.",
+    explanation: ok
+      ? item.explanation
+      : graded.ratio > 0
+        ? `Todavía no está completa. Puntaje parcial: ${Math.round(graded.ratio * 100)}%. Pedí una pista y volvé a intentar.`
+        : "Todavía no. Pedí una pista y volvé a intentar.",
     revealAnswer: ok,
   });
 }

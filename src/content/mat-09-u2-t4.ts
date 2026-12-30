@@ -557,7 +557,7 @@ export const mat09u2t4: HandwrittenTopic = {
               steps: [
                 {
                   id: "A7-p",
-                  prompt: "Paso 1. Elegí dos letras para adultos y estudiantes y escribí una ecuación que diga que juntos son $30$.",
+                  prompt: "Paso 1. Elegí dos letras, aclará qué representa cada una y escribí una ecuación que diga que adultos y estudiantes juntos son $30$.",
                   answer: "a+e=30",
                   accepted: ["a+e=30", "a=30-e", "30=a+e", "a+e-30=0", "m+n=30"],
                   invalid: ["a+e=9750", "a+e=29"],

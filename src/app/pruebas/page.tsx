@@ -75,6 +75,7 @@ export default function ExamUploadPage() {
               <select name="subject" className="mt-1 w-full rounded-xl border px-3 py-3">
                 <option value="MAT">Matemática</option>
                 <option value="ING">Inglés</option>
+                <option value="LEN">Lengua y Literatura · Próximamente</option>
               </select>
             </label>
             <label className="block text-sm">Instancia<input name="instance" required placeholder="Prueba, recuperatorio o previa" className="mt-1 w-full rounded-xl border px-3 py-3" /></label>

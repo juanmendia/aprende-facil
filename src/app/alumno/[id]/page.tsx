@@ -12,11 +12,13 @@ type Item = {
   statement: string;
   answerType: string;
   choices?: string[];
+  fields?: { rol: string; label: string }[];
   hints: string[];
   level?: string;
   figure?: string;
   steps?: { id: string; prompt: string; points: number }[];
-  selfCheck?: { prompt: string };
+  selfCheck?: boolean | { prompt: string };
+  minWords?: number | null;
 };
 type Content = {
   summary60s: string;
@@ -27,6 +29,7 @@ type Content = {
   cheatSheet: string;
   miniCheck: Item[];
   diagnostic: Item[];
+  readings?: { id: string; title: string; source: string; kind: string; body: string }[];
 };
 type Exam = {
   id: string;
@@ -36,7 +39,10 @@ type Exam = {
     id: string;
     statement: string;
     choices?: string[];
-    points?: number;
+    fields?: { rol: string; label: string }[];
+    minWords?: number | null;
+    selfCheck?: boolean | { prompt: string };
+    points?: number | null;
     figure?: string;
     steps?: { id: string; prompt: string; points: number }[];
   }[];
@@ -126,15 +132,23 @@ export default function TopicStudyPage() {
   const [checkFeedback, setCheckFeedback] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
     score: number;
-    schoolGrade?: number;
-    pointsEarned: number;
-    pointsTotal: number;
-    gradeScale: { label: string; requireMinimumOne: boolean };
+    schoolGrade?: number | { value: number; scale: string; label: string };
+    schoolGradeDetail?: { value: number; scale: string; label: string };
+    pointsEarned?: number;
+    pointsTotal?: number;
+    gradeScale?: { label: string; requireMinimumOne: boolean };
     correct: number;
     total: number;
     diagnosis: Record<string, number>;
-    detail: { id: string; ok: boolean; explanation: string }[];
+    detail: {
+      id: string;
+      ok: boolean;
+      explanation: string;
+      selfCheck?: boolean;
+      rubric?: { criteria: { name: string; description: string }[]; modelAnswer: string; fragment?: string; minWords: number } | null;
+    }[];
   } | null>(null);
+  const [rubricChecks, setRubricChecks] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     fetch(`/api/alumno/tema/${params.id}`, { headers: deviceHeaders() })
@@ -188,6 +202,11 @@ export default function TopicStudyPage() {
     });
     const data = await res.json();
     setFeedback(data.ok ? `Bien. ${data.explanation}` : data.explanation);
+    if (data.rubric) {
+      setFeedback(
+        `${data.explanation} Rúbrica: ${data.rubric.criteria.map((c: { name: string; description: string }) => `${c.name}: ${c.description}`).join(" ")} Modelo: ${data.rubric.modelAnswer}`,
+      );
+    }
   }
 
   async function startExam(variant: "A" | "B") {
@@ -283,6 +302,13 @@ export default function TopicStudyPage() {
               <h2 className="text-xl">Resumen de 60 segundos</h2>
               <MathText className="mt-2" text={content.summary60s} />
             </section>
+            {content.readings?.map((reading) => (
+              <section key={reading.id} className="rounded-2xl bg-card p-4">
+                <h3 className="text-lg">{reading.title}</h3>
+                <p className="text-xs text-muted">{reading.source}</p>
+                <MathText className="mt-2 whitespace-pre-wrap" text={reading.body} />
+              </section>
+            ))}
             {content.microSteps.map((s) => (
               <section key={s.title} className="rounded-2xl bg-card p-4">
                 <h3 className="text-lg">{s.title}</h3>
@@ -369,6 +395,40 @@ export default function TopicStudyPage() {
                   </button>
                 ))}
               </div>
+            ) : practiceItem.fields?.length ? (
+              <div className="mt-3 space-y-2">
+                {practiceItem.fields.map((field) => (
+                  <label key={field.rol} className="block text-sm">
+                    {field.label}
+                    <input
+                      className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-2"
+                      value={(() => {
+                        try {
+                          return (JSON.parse(answer || "{}") as Record<string, string>)[field.rol] ?? "";
+                        } catch {
+                          return "";
+                        }
+                      })()}
+                      onChange={(e) => {
+                        let current: Record<string, string> = {};
+                        try {
+                          current = JSON.parse(answer || "{}") as Record<string, string>;
+                        } catch {
+                          current = {};
+                        }
+                        setAnswer(JSON.stringify({ ...current, [field.rol]: e.target.value }));
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            ) : practiceItem.selfCheck || (practiceItem.minWords ?? 0) > 20 ? (
+              <textarea
+                className="mt-3 min-h-40 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+                placeholder={practiceItem.minWords ? `Escribí al menos ${practiceItem.minWords} palabras` : "Tu respuesta"}
+              />
             ) : (
               <input
                 className="mt-3 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
@@ -387,7 +447,7 @@ export default function TopicStudyPage() {
             </div>
             {hint && <MathText className="mt-3 text-sm text-muted" text={hint} />}
             {feedback && <MathText className="mt-2 text-sm" text={feedback} />}
-            {practiceItem.selfCheck && (
+            {practiceItem.selfCheck && typeof practiceItem.selfCheck === "object" && (
               <SelfCheckPanel topicId={params.id} itemId={practiceItem.id} prompt={practiceItem.selfCheck.prompt} />
             )}
             <div className="mt-3 flex gap-2">
@@ -543,9 +603,32 @@ export default function TopicStudyPage() {
                           </label>
                         ))}
                       </div>
+                    ) : item.fields?.length ? (
+                      <div className="mt-2 space-y-2">
+                        {item.fields.map((field) => (
+                          <label key={field.rol} className="block text-sm">
+                            {field.label}
+                            <input
+                              className="mt-1 w-full rounded-xl border px-3 py-2"
+                              onChange={(e) =>
+                                setAnswers((prev) => {
+                                  let current: Record<string, string> = {};
+                                  try {
+                                    current = JSON.parse(prev[item.id] || "{}") as Record<string, string>;
+                                  } catch {
+                                    current = {};
+                                  }
+                                  return { ...prev, [item.id]: JSON.stringify({ ...current, [field.rol]: e.target.value }) };
+                                })
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
                     ) : (
-                      <input
-                        className="mt-2 w-full rounded-xl border px-3 py-2"
+                      <textarea
+                        className="mt-2 min-h-28 w-full rounded-xl border px-3 py-2"
+                        placeholder={item.minWords ? `Mínimo ${item.minWords} palabras` : "Tu respuesta"}
                         onChange={(e) => setAnswers((a) => ({ ...a, [item.id]: e.target.value }))}
                       />
                     )}
@@ -559,23 +642,59 @@ export default function TopicStudyPage() {
             {result && (
               <div className="rounded-2xl bg-card p-4">
                 <p className="text-2xl">
-                  Puntaje: {result.pointsEarned} / {result.pointsTotal}
+                  {result.pointsTotal != null ? `Puntaje: ${result.pointsEarned} / ${result.pointsTotal}` : `Nota automática: ${result.score} / 10`}
                 </p>
                 <p className="mt-1 text-lg">
-                  Nota escolar: {result.schoolGrade ?? result.score} ({result.gradeScale?.label ?? "Escala 0 a 10"})
+                  Nota escolar: {typeof result.schoolGrade === "number" ? result.schoolGrade : result.schoolGrade?.value ?? result.score} ({result.gradeScale?.label ?? result.schoolGradeDetail?.scale ?? "Escala 0 a 10"})
                 </p>
                 <p className="mt-1 text-sm">
-                  Resolviste bien {result.correct} de {result.total} consignas.
+                  La nota automática se calcula sobre las consignas corregibles. La producción escrita se autoevalúa con la rúbrica y no se suma a esa nota. En la prueba real, esa parte la corrige el docente.
                 </p>
                 <p className="mt-2 text-sm text-muted">
                   Errores por tipo: conceptual {result.diagnosis.conceptual}, procedimiento {result.diagnosis.procedimiento},
-                  cálculo {result.diagnosis.calculo}, justificación {result.diagnosis.justificacion}.
+                  cálculo {result.diagnosis.calculo}, justificación {result.diagnosis.justificacion}
+                  {result.diagnosis.normativa ? `, normativa ${result.diagnosis.normativa}` : ""}.
                 </p>
                 <ul className="mt-3 space-y-2 text-sm">
                   {result.detail.map((d, i) => (
                     <li key={d.id}>
-                      {i + 1}. {d.ok ? "Bien" : "A revisar"} · <MathText className="inline" text={d.explanation} />
-                    </li>
+                  {i + 1}. {d.selfCheck ? "Autoevaluación" : d.ok ? "Bien" : "A revisar"} · <MathText className="inline" text={d.explanation} />
+                  {d.rubric && (
+                    <div className="mt-2 rounded-xl bg-paper p-3">
+                      <p className="font-semibold">Rúbrica</p>
+                      <ul className="mt-1 space-y-1">
+                        {d.rubric.criteria.map((criterion) => {
+                          const key = `${d.id}-${criterion.name}`;
+                          return (
+                            <li key={criterion.name}>
+                              <label className="flex items-start gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(rubricChecks[key])}
+                                  onChange={(e) => setRubricChecks((prev) => ({ ...prev, [key]: e.target.checked }))}
+                                />
+                                <span>
+                                  {criterion.name}: {criterion.description}
+                                </span>
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <p className="mt-2 text-sm">
+                        Tu autoevaluación: {d.rubric.criteria.filter((criterion) => rubricChecks[`${d.id}-${criterion.name}`]).length}/4 criterios
+                      </p>
+                      <p className="mt-2 font-semibold">Respuesta modelo</p>
+                      <MathText text={d.rubric.modelAnswer} />
+                      {d.rubric.fragment && (
+                        <>
+                          <p className="mt-2 font-semibold">Fragmento modelo</p>
+                          <MathText text={d.rubric.fragment} />
+                        </>
+                      )}
+                    </div>
+                  )}
+                </li>
                   ))}
                 </ul>
               </div>

@@ -173,7 +173,7 @@ export default function ParentPage() {
       <h1 className="text-3xl">{owner ? "Panel del dueño" : "Tablero de la familia"}</h1>
       {owner && (
         <p className="mt-2 text-sm text-muted">
-          Acceso total: los 115 temas están habilitados para probar. El catálogo y las órdenes pendientes siguen
+          Acceso total: todos los temas publicados están habilitados para probar. El catálogo y las órdenes pendientes siguen
           disponibles para simular combos.
         </p>
       )}
