@@ -1,5 +1,5 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
-import { answersMatch, getTopicContent, maybeAiHint } from "@/lib/pedagogy";
+import { answersMatchItem, getTopicContent, maybeAiHint, wordCount } from "@/lib/pedagogy";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { sql } from "@/lib/db";
@@ -35,7 +35,21 @@ export async function POST(request: Request) {
     return json({ hint: ai || localHint, revealAnswer: false });
   }
 
-  const ok = answersMatch(body.answer ?? "", item.answer);
+  if (item.selfCheck) {
+    const words = wordCount(body.answer ?? "");
+    const ready = words >= (item.minWords ?? 1);
+    return json({
+      ok: ready,
+      selfCheck: true,
+      explanation: ready
+        ? "Tu texto alcanza la extensión. Autoevaluálo con la rúbrica y comparalo con la respuesta modelo."
+        : `Todavía no alcanza la extensión mínima de ${item.minWords ?? 1} palabras.`,
+      rubric: item.rubric ?? null,
+      revealAnswer: false,
+    });
+  }
+
+  const ok = answersMatchItem(body.answer ?? "", item);
   await sql(
     `insert into progress (account_id, topic_id, mode, payload_json, updated_at)
      values ($1,$2,$3,$4, now())

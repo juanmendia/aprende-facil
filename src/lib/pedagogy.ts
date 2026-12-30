@@ -1,6 +1,6 @@
 import { getTopic, type Topic } from "@/lib/catalog";
 import { deepContent } from "@/lib/deep-content";
-import { getLenguaContent } from "@/lib/lengua";
+import { getLenguaContent, getLenguaExam } from "@/lib/lengua";
 import { explainSubtopic, workedExample } from "@/lib/lesson-notes";
 import type { MockExam, MockItem, PracticeItem, PracticeLevel, TopicContent } from "@/lib/pedagogy-types";
 import { hashSeed, intBetween, mulberry32, pick } from "@/lib/rng";
@@ -397,8 +397,13 @@ function toMockItems(items: PracticeItem[], prefix: string): MockItem[] {
 
 export function getTopicExam(topicId: string, variant: "A" | "B"): MockExam | null {
   const topic = getTopic(topicId);
+  if (!topic) return null;
+  if (topic.subject === "LEN") {
+    const exam = getLenguaExam(topicId, variant);
+    return exam;
+  }
   const content = getTopicContent(topicId, variant === "A" ? 2 : 3);
-  if (!topic || !content) return null;
+  if (!content) return null;
   return {
     id: `${topicId}-SIM-${variant}`,
     topicIds: [topicId],
@@ -413,6 +418,12 @@ export function getIntegratedExam(topicIds: string[]): MockExam | null {
   if (topicIds.length < 3) return null;
   const items: PracticeItem[] = [];
   for (const id of topicIds.slice(0, 6)) {
+    const topic = getTopic(id);
+    if (topic?.subject === "LEN") {
+      const exam = getLenguaExam(id, "A");
+      if (exam) items.push(...exam.items.filter((item) => !item.selfCheck).slice(0, 2));
+      continue;
+    }
     const content = getTopicContent(id, 4);
     if (content) items.push(...content.practice.slice(0, 2));
   }
@@ -428,14 +439,43 @@ export function getIntegratedExam(topicIds: string[]): MockExam | null {
 
 export function gradeExam(exam: MockExam, answers: Record<string, string>) {
   let correct = 0;
-  const diagnosis = { conceptual: 0, procedimiento: 0, calculo: 0, justificacion: 0 };
+  let earned = 0;
+  let possible = 0;
+  const diagnosis = { conceptual: 0, procedimiento: 0, calculo: 0, justificacion: 0, normativa: 0 };
   const detail = exam.items.map((it) => {
-    const ok = answersMatch(answers[it.id] ?? "", it.answer);
-    if (ok) correct += 1;
-    else diagnosis[it.errorType] += 1;
-    return { id: it.id, ok, expected: it.answer, explanation: it.explanation, errorType: it.errorType };
+    const given = answers[it.id] ?? "";
+    const points = it.points ?? 1;
+    possible += points;
+    if (it.selfCheck) {
+      const words = wordCount(given);
+      const ready = words >= (it.minWords ?? 1);
+      if (ready) {
+        correct += 1;
+        earned += points;
+      }
+      return {
+        id: it.id,
+        ok: ready,
+        selfCheck: true,
+        expected: it.rubric?.modelAnswer ?? it.answer,
+        explanation: ready
+          ? "Producción para autoevaluación guiada. Compará tu texto con la rúbrica y la respuesta modelo."
+          : `Todavía no alcanza la extensión mínima de ${it.minWords ?? 1} palabras. No se cuenta como error de contenido.`,
+        errorType: it.errorType,
+        rubric: it.rubric ?? null,
+        words,
+      };
+    }
+    const ok = answersMatchItem(given, { ...it, flexible: Boolean(it.accepted?.length || it.keywords?.length) });
+    if (ok) {
+      correct += 1;
+      earned += points;
+    } else if (it.errorType in diagnosis) {
+      diagnosis[it.errorType] += 1;
+    }
+    return { id: it.id, ok, expected: it.answer, explanation: it.explanation, errorType: it.errorType, selfCheck: false };
   });
-  const score = Math.max(1, Math.round((correct / exam.items.length) * 10));
+  const score = Math.max(1, Math.round((earned / Math.max(possible, 1)) * 10));
   return { score, correct, total: exam.items.length, diagnosis, detail };
 }
 
@@ -448,13 +488,61 @@ function numericValue(value: string) {
 }
 
 export function answersMatch(given: string, expected: string) {
-  const a = normalizeAnswer(given);
-  const b = normalizeAnswer(expected);
-  if (a === b) return true;
-  if ((a === "sí" || a === "si") && (b === "sí" || b === "si")) return true;
-  const na = numericValue(given);
-  const nb = numericValue(expected);
-  return na != null && nb != null && Math.abs(na - nb) < 1e-9;
+  return answersMatchItem(given, { answer: expected, answerType: "text" });
+}
+
+export function answersMatchItem(
+  given: string,
+  item: { answer: string; answerType?: string; accepted?: string[]; keywords?: string[]; flexible?: boolean },
+) {
+  if (item.answerType === "mc" || item.answerType === "numeric" || item.answerType === "expression") {
+    const a = normalizeAnswer(given);
+    const b = normalizeAnswer(item.answer);
+    if (a === b) return true;
+    const na = numericValue(given);
+    const nb = numericValue(item.answer);
+    return na != null && nb != null && Math.abs(na - nb) < 1e-9;
+  }
+  const flexible = item.flexible || Boolean(item.accepted?.length || item.keywords?.length);
+  if (!flexible) {
+    const a = normalizeAnswer(given);
+    const b = normalizeAnswer(item.answer);
+    if (a === b) return true;
+    if ((a === "sí" || a === "si") && (b === "sí" || b === "si")) return true;
+    const na = numericValue(given);
+    const nb = numericValue(item.answer);
+    return na != null && nb != null && Math.abs(na - nb) < 1e-9;
+  }
+  const folded = foldAnswer(given);
+  const options = [item.answer, ...(item.accepted ?? [])].map(foldAnswer);
+  if (options.includes(folded)) return true;
+  if (item.keywords?.length) {
+    const hits = item.keywords.filter((keyword) => folded.includes(foldAnswer(keyword))).length;
+    const needed = item.keywords.length === 1 ? 1 : Math.min(2, item.keywords.length);
+    if (hits >= needed) return true;
+  }
+  const expectedTokens = foldAnswer(item.answer)
+    .split(" ")
+    .filter((token) => token.length > 3);
+  if (expectedTokens.length >= 3) {
+    const hits = expectedTokens.filter((token) => folded.includes(token)).length;
+    if (hits / expectedTokens.length >= 0.7) return true;
+  }
+  return false;
+}
+
+export function foldAnswer(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function wordCount(value: string) {
+  return value.trim() ? value.trim().split(/\s+/).length : 0;
 }
 
 export function normalizeAnswer(value: string) {

@@ -1,5 +1,11 @@
 export type PracticeLevel = "base" | "estandar" | "desafio";
 
+export type Rubric = {
+  criteria: { name: string; description: string }[];
+  modelAnswer: string;
+  minWords: number;
+};
+
 export type PracticeItem = {
   id: string;
   level: PracticeLevel;
@@ -7,9 +13,23 @@ export type PracticeItem = {
   answerType: "numeric" | "expression" | "text" | "mc";
   choices?: string[];
   answer: string;
+  accepted?: string[];
+  keywords?: string[];
   explanation: string;
   hints: [string, string, string, string];
   errorTags: string[];
+  selfCheck?: boolean;
+  rubric?: Rubric;
+  minWords?: number;
+  flexible?: boolean;
+};
+
+export type ReadingText = {
+  id: string;
+  title: string;
+  source: string;
+  kind: "prosa" | "poema";
+  body: string;
 };
 
 export type LessonBlock = {
@@ -29,9 +49,14 @@ export type TopicContent = {
   miniCheck: PracticeItem[];
   studyTogether: string;
   preview: string;
+  readings?: ReadingText[];
 };
 
-export type MockItem = PracticeItem & { errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion" };
+export type MockItem = PracticeItem & {
+  errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion" | "normativa";
+  points?: number;
+  kind?: "comprension" | "desarrollo" | "analisis" | "produccion";
+};
 
 export type MockExam = {
   id: string;

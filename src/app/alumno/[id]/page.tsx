@@ -13,6 +13,8 @@ type Item = {
   choices?: string[];
   hints: string[];
   level?: string;
+  selfCheck?: boolean;
+  minWords?: number | null;
 };
 type Content = {
   summary60s: string;
@@ -23,12 +25,13 @@ type Content = {
   cheatSheet: string;
   miniCheck: Item[];
   diagnostic: Item[];
+  readings?: { id: string; title: string; source: string; kind: string; body: string }[];
 };
 type Exam = {
   id: string;
   title: string;
   suggestedMinutes: number;
-  items: { id: string; statement: string; choices?: string[] }[];
+  items: { id: string; statement: string; choices?: string[]; minWords?: number | null; selfCheck?: boolean; points?: number | null }[];
 };
 
 const MODES = [
@@ -62,7 +65,13 @@ export default function TopicStudyPage() {
     correct: number;
     total: number;
     diagnosis: Record<string, number>;
-    detail: { id: string; ok: boolean; explanation: string }[];
+    detail: {
+      id: string;
+      ok: boolean;
+      explanation: string;
+      selfCheck?: boolean;
+      rubric?: { criteria: { name: string; description: string }[]; modelAnswer: string; minWords: number } | null;
+    }[];
   } | null>(null);
 
   useEffect(() => {
@@ -111,6 +120,11 @@ export default function TopicStudyPage() {
     });
     const data = await res.json();
     setFeedback(data.ok ? `Bien. ${data.explanation}` : data.explanation);
+    if (data.rubric) {
+      setFeedback(
+        `${data.explanation} Rúbrica: ${data.rubric.criteria.map((c: { name: string; description: string }) => `${c.name}: ${c.description}`).join(" ")} Modelo: ${data.rubric.modelAnswer}`,
+      );
+    }
   }
 
   async function startExam(variant: "A" | "B") {
@@ -163,6 +177,13 @@ export default function TopicStudyPage() {
               <h2 className="text-xl">Resumen de 60 segundos</h2>
               <MathText className="mt-2" text={content.summary60s} />
             </section>
+            {content.readings?.map((reading) => (
+              <section key={reading.id} className="rounded-2xl bg-card p-4">
+                <h3 className="text-lg">{reading.title}</h3>
+                <p className="text-xs text-muted">{reading.source}</p>
+                <MathText className="mt-2 whitespace-pre-wrap" text={reading.body} />
+              </section>
+            ))}
             {content.microSteps.map((s) => (
               <section key={s.title} className="rounded-2xl bg-card p-4">
                 <h3 className="text-lg">{s.title}</h3>
@@ -243,6 +264,13 @@ export default function TopicStudyPage() {
                   </button>
                 ))}
               </div>
+            ) : practiceItem.selfCheck || (practiceItem.minWords ?? 0) > 20 ? (
+              <textarea
+                className="mt-3 min-h-40 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                value={answer}
+                onChange={(e) => setAnswer(e.target.value)}
+                placeholder={practiceItem.minWords ? `Escribí al menos ${practiceItem.minWords} palabras` : "Tu respuesta"}
+              />
             ) : (
               <input
                 className="mt-3 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
@@ -326,8 +354,9 @@ export default function TopicStudyPage() {
                         ))}
                       </div>
                     ) : (
-                      <input
-                        className="mt-2 w-full rounded-xl border px-3 py-2"
+                      <textarea
+                        className="mt-2 min-h-28 w-full rounded-xl border px-3 py-2"
+                        placeholder={item.minWords ? `Mínimo ${item.minWords} palabras` : "Tu respuesta"}
                         onChange={(e) => setAnswers((a) => ({ ...a, [item.id]: e.target.value }))}
                       />
                     )}
@@ -346,13 +375,28 @@ export default function TopicStudyPage() {
                 </p>
                 <p className="mt-2 text-sm text-muted">
                   Errores por tipo: conceptual {result.diagnosis.conceptual}, procedimiento {result.diagnosis.procedimiento},
-                  cálculo {result.diagnosis.calculo}, justificación {result.diagnosis.justificacion}.
+                  cálculo {result.diagnosis.calculo}, justificación {result.diagnosis.justificacion}
+                  {result.diagnosis.normativa ? `, normativa ${result.diagnosis.normativa}` : ""}.
                 </p>
                 <ul className="mt-3 space-y-2 text-sm">
                   {result.detail.map((d, i) => (
                     <li key={d.id}>
-                      {i + 1}. {d.ok ? "Bien" : "A revisar"} · <MathText className="inline" text={d.explanation} />
-                    </li>
+                  {i + 1}. {d.selfCheck ? "Autoevaluación" : d.ok ? "Bien" : "A revisar"} · <MathText className="inline" text={d.explanation} />
+                  {d.rubric && (
+                    <div className="mt-2 rounded-xl bg-paper p-3">
+                      <p className="font-semibold">Rúbrica</p>
+                      <ul className="mt-1 list-disc pl-5">
+                        {d.rubric.criteria.map((criterion) => (
+                          <li key={criterion.name}>
+                            {criterion.name}: {criterion.description}
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 font-semibold">Respuesta modelo</p>
+                      <MathText text={d.rubric.modelAnswer} />
+                    </div>
+                  )}
+                </li>
                   ))}
                 </ul>
               </div>

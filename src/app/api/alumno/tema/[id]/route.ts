@@ -37,6 +37,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       answerType: item.answerType,
       choices: item.choices,
       errorTags: item.errorTags,
+      selfCheck: item.selfCheck ?? false,
+      minWords: item.minWords ?? null,
     }));
 
   return json({

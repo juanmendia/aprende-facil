@@ -15,7 +15,8 @@ function render(text: string) {
       return part
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        .replace(/>/g, "&gt;")
+        .replace(/\n/g, "<br />");
     })
     .join("");
 }
