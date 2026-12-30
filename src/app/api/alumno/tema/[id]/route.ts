@@ -1,4 +1,5 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
+import { assertTopicServable } from "@/lib/approved-topics";
 import { getTopic } from "@/lib/catalog";
 import { getTopicContent, getTopicExam } from "@/lib/pedagogy";
 import { bad, json } from "@/lib/http";
@@ -15,13 +16,11 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const { id } = await context.params;
   const topic = getTopic(id);
   if (!topic) return bad("Tema no encontrado.", 404);
-  if (!(await topicEntitled(auth.accountId, id))) {
+  if (!assertTopicServable(id, auth) || !(await topicEntitled(auth.accountId, id))) {
     return bad("Este tema no está habilitado o la vigencia ya venció.", 403);
   }
 
-  const url = new URL(request.url);
-  const variant = Number(url.searchParams.get("variant") || "1");
-  const content = getTopicContent(id, Number.isFinite(variant) ? variant : 1);
+  const content = getTopicContent(id);
   if (!content) return bad("No hay contenido para este tema.", 404);
 
   const attempts = await sql<{ exam_id: string; submitted_at: string | null; score: number | null }>(
@@ -38,7 +37,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       choices: item.choices,
       fields: item.fields?.map((field) => ({ rol: field.rol, label: field.rol })),
       errorTags: item.errorTags,
-      selfCheck: item.selfCheck ?? false,
+      figure: item.figure,
+      steps: item.steps?.map((step) => ({ id: step.id, prompt: step.prompt, points: step.points })),
+      selfCheck: item.selfCheck === true ? true : item.selfCheck ? { prompt: item.selfCheck.prompt } : false,
       minWords: item.minWords ?? null,
     }));
 

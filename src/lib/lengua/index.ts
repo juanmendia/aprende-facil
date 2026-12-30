@@ -56,7 +56,7 @@ export function getLenguaExam(topicId: string, variant: "A" | "B"): MockExam | n
     id: `${topicId}-SIM-${variant}-${index}`,
     statement: `${exam.reading.title}\n${exam.reading.source}\n\n${exam.reading.body}\n\n${item.statement}`,
     errorType: item.errorType ?? "conceptual",
-    points: item.points,
+    points: item.points ?? 1,
     kind: item.kind,
   }));
   return {
@@ -65,6 +65,7 @@ export function getLenguaExam(topicId: string, variant: "A" | "B"): MockExam | n
     variant,
     title: `Simulacro ${variant} · ${topicId}`,
     suggestedMinutes: 40,
+    maxPoints: items.reduce((sum, item) => sum + (item.selfCheck === true ? 0 : item.points), 0),
     items,
   };
 }

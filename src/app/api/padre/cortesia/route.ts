@@ -5,6 +5,8 @@ import { sameSiteWrite } from "@/lib/rate-limit";
 import { creditOrder } from "@/lib/orders";
 import { normalizeEmail } from "@/lib/owner";
 import { getTopic } from "@/lib/catalog";
+import { isTopicPurchasable } from "@/lib/topic-review";
+import { assertTopicServable } from "@/lib/approved-topics";
 import { randomId } from "@/lib/crypto";
 import { isStillValid, resolveAccessWindow, toIso } from "@/lib/access-validity";
 
@@ -64,7 +66,7 @@ export async function POST(request: Request) {
   let lastValidUntil: string | null = null;
   for (const topicId of topicIds) {
     const topic = getTopic(topicId);
-    if (!topic) continue;
+    if (!topic || !isTopicPurchasable(topic) || !assertTopicServable(topic.id, { owner: false })) continue;
     const subjectKey = `${topic.subject}:${topic.canonicalYear}`;
     let validUntil = validUntilBySubject.get(subjectKey);
     if (!validUntil) {

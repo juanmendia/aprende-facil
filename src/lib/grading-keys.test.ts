@@ -80,13 +80,14 @@ for (const topicId of topics) {
 
   test(`${topicId}: cada ítem abierto servido declara inválidas y parciales con sentido`, () => {
     for (const item of servedOpenItems(topicId)) {
-      assert.ok(item.invalid?.some((entry) => !/^no se\b/.test(entry.text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase())), item.statement);
+      assert.ok(item.invalid?.some((entry) => typeof entry !== "string" && !/^no se\b/.test(entry.text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase())), item.statement);
       if (item.singleAnswer) {
         assert.equal(item.partial?.length ?? 0, 0, item.statement);
       } else {
         assert.ok(item.partial?.length, item.statement);
       }
       for (const invalid of item.invalid ?? []) {
+        if (typeof invalid === "string") continue;
         assert.equal(gradeTextAnswer(invalid.text, item).ratio, invalid.ratio, invalid.text);
       }
       for (const partial of item.partial ?? []) {

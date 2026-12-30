@@ -7,6 +7,26 @@ export type Rubric = {
   minWords: number;
 };
 
+export type AnswerStep = {
+  id: string;
+  prompt: string;
+  answer: string;
+  accepted?: string[];
+  invalid?: string[];
+  answerType?: "numeric" | "expression" | "text" | "mc";
+  expectedUnit?: string;
+  requireForm?: boolean | "factored" | "canonical" | "polynomial";
+  requireOrder?: boolean;
+  check?: (answer: string) => boolean;
+  points: number;
+};
+
+export type MathSelfCheck = {
+  prompt: string;
+  rubric: string[];
+  modelAnswer: string;
+};
+
 export type PracticeItem = {
   id: string;
   level: PracticeLevel;
@@ -21,13 +41,19 @@ export type PracticeItem = {
   forbidden?: string[];
   copies?: string[];
   valid?: string[];
-  invalid?: { text: string; ratio: number }[];
+  invalid?: string[] | { text: string; ratio: number }[];
   partial?: { text: string; ratio: number }[];
   singleAnswer?: boolean;
+  expectedUnit?: string;
+  requireForm?: boolean | "factored" | "canonical" | "polynomial";
+  requireOrder?: boolean;
+  check?: (answer: string) => boolean;
+  steps?: AnswerStep[];
+  figure?: string;
   explanation: string;
   hints: [string, string, string, string];
   errorTags: string[];
-  selfCheck?: boolean;
+  selfCheck?: boolean | MathSelfCheck;
   rubric?: Rubric;
   minWords?: number;
   flexible?: boolean;
@@ -44,6 +70,7 @@ export type ReadingText = {
 export type LessonBlock = {
   title: string;
   body: string;
+  figure?: string;
 };
 
 export type TopicContent = {
@@ -63,7 +90,7 @@ export type TopicContent = {
 
 export type MockItem = PracticeItem & {
   errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion" | "normativa";
-  points?: number;
+  points: number;
   kind?: "comprension" | "desarrollo" | "analisis" | "produccion";
 };
 
@@ -73,5 +100,11 @@ export type MockExam = {
   variant: "A" | "B" | "I";
   title: string;
   suggestedMinutes: number;
+  maxPoints: number;
   items: MockItem[];
+};
+
+export type HandwrittenTopic = {
+  content: TopicContent;
+  exams: { A: MockExam; B: MockExam };
 };

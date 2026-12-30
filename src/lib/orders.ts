@@ -2,6 +2,7 @@ import { sql } from "@/lib/db";
 import { randomId } from "@/lib/crypto";
 import { isStillValid, resolveAccessWindow, toIso } from "@/lib/access-validity";
 import { getTopic } from "@/lib/catalog";
+import { isTopicPurchasable } from "@/lib/topic-review";
 
 export async function creditOrder(orderId: string, accountId: string) {
   const order = (
@@ -29,6 +30,13 @@ export async function creditOrder(orderId: string, accountId: string) {
     ? toIso(existing.valid_until)
     : resolveAccessWindow().validUntil;
 
+  const credited: string[] = [];
+  const servable = quote.topicIds.filter((topicId) => {
+    const topic = getTopic(topicId);
+    return Boolean(topic && isTopicPurchasable(topic));
+  });
+  if (!servable.length) return { alreadyPaid: false, credited, validUntil: null };
+
   await sql(
     `insert into subject_access (account_id, subject, canonical_year, valid_until)
      values ($1,$2,$3,$4)
@@ -39,7 +47,8 @@ export async function creditOrder(orderId: string, accountId: string) {
 
   for (const topicId of quote.topicIds) {
     const topic = getTopic(topicId);
-    if (!topic) continue;
+    if (!topic || !isTopicPurchasable(topic)) continue;
+    credited.push(topicId);
     await sql(
       `insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id)
        values ($1,$2,$3,$4,$5,$6,$7)
@@ -49,8 +58,9 @@ export async function creditOrder(orderId: string, accountId: string) {
     );
   }
 
+  if (!credited.length) return { alreadyPaid: false, credited, validUntil: null };
   await sql("update orders set status = 'paid', paid_at = now() where id = $1", [order.id]);
-  return { alreadyPaid: false, credited: quote.topicIds, validUntil };
+  return { alreadyPaid: false, credited, validUntil };
 }
 
 export async function mercadoPagoApproved(orderId: string, amount: number) {

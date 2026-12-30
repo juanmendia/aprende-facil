@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { Shell } from "@/components/Shell";
+import { Figure } from "@/components/Figure";
 import { MathText } from "@/components/MathText";
 import { deviceHeaders } from "@/lib/device";
 
@@ -14,13 +15,15 @@ type Item = {
   fields?: { rol: string; label: string }[];
   hints: string[];
   level?: string;
-  selfCheck?: boolean;
+  figure?: string;
+  steps?: { id: string; prompt: string; points: number }[];
+  selfCheck?: boolean | { prompt: string };
   minWords?: number | null;
 };
 type Content = {
   summary60s: string;
-  microSteps: { title: string; body: string }[];
-  workedExamples: { title: string; body: string }[];
+  microSteps: { title: string; body: string; figure?: string }[];
+  workedExamples: { title: string; body: string; figure?: string }[];
   typicalErrors: string[];
   practice: Item[];
   cheatSheet: string;
@@ -32,16 +35,79 @@ type Exam = {
   id: string;
   title: string;
   suggestedMinutes: number;
-  items: { id: string; statement: string; choices?: string[]; fields?: { rol: string; label: string }[]; minWords?: number | null; selfCheck?: boolean; points?: number | null }[];
+  items: {
+    id: string;
+    statement: string;
+    choices?: string[];
+    fields?: { rol: string; label: string }[];
+    minWords?: number | null;
+    selfCheck?: boolean | { prompt: string };
+    points?: number | null;
+    figure?: string;
+    steps?: { id: string; prompt: string; points: number }[];
+  }[];
 };
 
 const MODES = [
+  ["diagnostico", "Diagnóstico"],
   ["explicame", "Explicame paso a paso"],
   ["pistas", "Guiame con pistas"],
   ["practica", "Práctica guiada"],
   ["repaso", "Repaso exprés"],
   ["simulacro", "Simulacro"],
 ] as const;
+
+function SelfCheckPanel({ topicId, itemId, prompt }: { topicId: string; itemId: string; prompt: string }) {
+  const [text, setText] = useState("");
+  const [rubric, setRubric] = useState<string[] | null>(null);
+  const [model, setModel] = useState("");
+  const [marks, setMarks] = useState<Record<number, boolean>>({});
+  return (
+    <section className="mt-4 rounded-xl border border-[#e6e0d4] bg-paper p-3">
+      <p className="text-sm font-semibold">Justificación escrita · autoevaluación</p>
+      <MathText className="mt-2 text-sm" text={prompt} />
+      <textarea
+        className="mt-2 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+        rows={4}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Escribí tu justificación"
+      />
+      <button
+        className="mt-2 rounded-xl bg-ink px-4 py-2 text-white disabled:opacity-50"
+        disabled={!text.trim()}
+        onClick={async () => {
+          const res = await fetch("/api/alumno/practica", {
+            method: "POST",
+            headers: deviceHeaders(),
+            body: JSON.stringify({ topicId, itemId, revealSelfCheck: true }),
+          });
+          const data = await res.json();
+          setRubric(data.rubric ?? []);
+          setModel(data.modelAnswer ?? "");
+        }}
+      >
+        Ver rúbrica y respuesta modelo
+      </button>
+      {rubric && (
+        <div className="mt-3 text-sm">
+          <p className="text-muted">Esta autoevaluación no suma puntos a la nota automática.</p>
+          {rubric.map((line, index) => (
+            <label key={line} className="mt-2 flex gap-2">
+              <input
+                type="checkbox"
+                checked={Boolean(marks[index])}
+                onChange={(e) => setMarks((prev) => ({ ...prev, [index]: e.target.checked }))}
+              />
+              <MathText text={line} />
+            </label>
+          ))}
+          <MathText className="mt-3" text={model} />
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default function TopicStudyPage() {
   const params = useParams<{ id: string }>();
@@ -56,14 +122,21 @@ export default function TopicStudyPage() {
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState("");
   const [level, setLevel] = useState("base");
-  const [variant, setVariant] = useState(1);
+  const [itemIndex, setItemIndex] = useState(0);
   const [exam, setExam] = useState<Exam | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [clock, setClock] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  const [stepAnswers, setStepAnswers] = useState<Record<string, string>>({});
+  const [checkAnswers, setCheckAnswers] = useState<Record<string, string>>({});
+  const [checkFeedback, setCheckFeedback] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
     score: number;
-    schoolGrade?: { value: number; scale: string; label: string };
+    schoolGrade?: number | { value: number; scale: string; label: string };
+    schoolGradeDetail?: { value: number; scale: string; label: string };
+    pointsEarned?: number;
+    pointsTotal?: number;
+    gradeScale?: { label: string; requireMinimumOne: boolean };
     correct: number;
     total: number;
     diagnosis: Record<string, number>;
@@ -96,10 +169,11 @@ export default function TopicStudyPage() {
     return () => clearInterval(t);
   }, [clock, exam, result]);
 
-  const practiceItem = useMemo(() => {
-    if (!content) return null;
-    return content.practice.find((p) => p.level === level) ?? content.practice[0];
+  const practiceItems = useMemo(() => {
+    if (!content) return [];
+    return content.practice.filter((p) => p.level === level);
   }, [content, level]);
+  const practiceItem = practiceItems[itemIndex] ?? practiceItems[0] ?? null;
 
   async function askHint() {
     if (!practiceItem) return;
@@ -107,7 +181,7 @@ export default function TopicStudyPage() {
     const res = await fetch("/api/alumno/practica", {
       method: "POST",
       headers: deviceHeaders(),
-      body: JSON.stringify({ topicId: params.id, itemId: practiceItem.id, hintLevel: next, variant }),
+      body: JSON.stringify({ topicId: params.id, itemId: practiceItem.id, hintLevel: next }),
     });
     const data = await res.json();
     setHintLevel(next);
@@ -119,7 +193,12 @@ export default function TopicStudyPage() {
     const res = await fetch("/api/alumno/practica", {
       method: "POST",
       headers: deviceHeaders(),
-      body: JSON.stringify({ topicId: params.id, itemId: practiceItem.id, answer, variant }),
+      body: JSON.stringify({
+        topicId: params.id,
+        itemId: practiceItem.id,
+        answer,
+        stepAnswers: Object.fromEntries((practiceItem.steps ?? []).map((step) => [step.id, stepAnswers[step.id] ?? ""])),
+      }),
     });
     const data = await res.json();
     setFeedback(data.ok ? `Bien. ${data.explanation}` : data.explanation);
@@ -174,6 +253,49 @@ export default function TopicStudyPage() {
           ))}
         </div>
 
+        {content && content.practice.length === 0 && (
+          <p className="mt-4 rounded-2xl bg-card p-4 text-sm text-muted">
+            Este tema está en revisión pedagógica. Todavía no hay explicación, práctica ni simulacros aprobados.
+          </p>
+        )}
+
+        {content && mode === "diagnostico" && (
+          <div className="mt-4 space-y-3">
+            {content.diagnostic.length === 0 && <p className="text-sm text-muted">Este tema todavía no tiene diagnóstico.</p>}
+            {content.diagnostic.map((item, index) => (
+              <section key={item.id} className="rounded-2xl bg-card p-4">
+                <p className="mb-1 text-xs text-muted">Ítem {index + 1} de {content.diagnostic.length}</p>
+                <MathText text={item.statement} />
+                <Figure svg={item.figure} />
+                <input
+                  className="mt-3 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                  value={checkAnswers[item.id] ?? ""}
+                  onChange={(e) => setCheckAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                  placeholder="Tu respuesta"
+                />
+                <button
+                  className="mt-3 rounded-xl bg-ink px-4 py-2 text-white"
+                  onClick={async () => {
+                    const res = await fetch("/api/alumno/practica", {
+                      method: "POST",
+                      headers: deviceHeaders(),
+                      body: JSON.stringify({ topicId: params.id, itemId: item.id, answer: checkAnswers[item.id] ?? "" }),
+                    });
+                    const data = await res.json();
+                    setCheckFeedback((prev) => ({
+                      ...prev,
+                      [item.id]: data.ok ? `Bien. ${data.explanation}` : data.explanation,
+                    }));
+                  }}
+                >
+                  Comprobar
+                </button>
+                {checkFeedback[item.id] && <MathText className="mt-2 text-sm" text={checkFeedback[item.id]} />}
+              </section>
+            ))}
+          </div>
+        )}
+
         {content && mode === "explicame" && (
           <div className="mt-4 space-y-4">
             <section className="rounded-2xl bg-card p-4">
@@ -191,12 +313,14 @@ export default function TopicStudyPage() {
               <section key={s.title} className="rounded-2xl bg-card p-4">
                 <h3 className="text-lg">{s.title}</h3>
                 <MathText className="mt-2" text={s.body} />
+                <Figure svg={s.figure} />
               </section>
             ))}
             {content.workedExamples.map((s) => (
               <section key={s.title} className="rounded-2xl bg-card p-4">
                 <h3 className="text-lg">{s.title}</h3>
                 <MathText className="mt-2" text={s.body} />
+                <Figure svg={s.figure} />
               </section>
             ))}
             <section className="rounded-2xl bg-card p-4">
@@ -228,34 +352,38 @@ export default function TopicStudyPage() {
                     ].map(([lv, label]) => (
                   <button
                     key={lv}
+                    className={`rounded-full px-3 py-1 text-sm ${level === lv ? "bg-study text-white" : "bg-paper"}`}
                     onClick={() => {
                       setLevel(lv);
+                      setItemIndex(0);
                       setHint("");
                       setHintLevel(0);
                       setFeedback("");
                       setAnswer("");
                     }}
-                    className={`rounded-full px-3 py-1 text-sm ${level === lv ? "bg-study text-white" : "bg-paper"}`}
                   >
                     {label}
                   </button>
                 ))}
-                <button
-                  className="rounded-full bg-paper px-3 py-1 text-sm"
-                  onClick={() => {
-                    const next = variant + 1;
-                    setVariant(next);
-                    fetch(`/api/alumno/tema/${params.id}?variant=${next}`, { headers: deviceHeaders() })
-                      .then((r) => r.json())
-                      .then((d) => setContent(d.content));
-                  }}
-                >
-                  Nueva variante
-                </button>
               </div>
             )}
+            <p className="mb-2 text-xs text-muted">
+              Ejercicio {Math.min(itemIndex + 1, practiceItems.length)} de {practiceItems.length} en este nivel
+            </p>
             <MathText text={practiceItem.statement} />
-            {practiceItem.choices ? (
+            <Figure svg={practiceItem.figure} />
+            {practiceItem.steps?.length ? (
+              practiceItem.steps.map((step) => (
+                <label key={step.id} className="mt-3 block text-sm">
+                  <MathText text={step.prompt} />
+                  <input
+                    className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                    value={stepAnswers[step.id] ?? ""}
+                    onChange={(e) => setStepAnswers((prev) => ({ ...prev, [step.id]: e.target.value }))}
+                  />
+                </label>
+              ))
+            ) : practiceItem.choices ? (
               <div className="mt-3 space-y-2">
                 {practiceItem.choices.map((c) => (
                   <button
@@ -319,6 +447,37 @@ export default function TopicStudyPage() {
             </div>
             {hint && <MathText className="mt-3 text-sm text-muted" text={hint} />}
             {feedback && <MathText className="mt-2 text-sm" text={feedback} />}
+            {practiceItem.selfCheck && typeof practiceItem.selfCheck === "object" && (
+              <SelfCheckPanel topicId={params.id} itemId={practiceItem.id} prompt={practiceItem.selfCheck.prompt} />
+            )}
+            <div className="mt-3 flex gap-2">
+              <button
+                className="rounded-xl bg-paper px-4 py-2 disabled:opacity-50"
+                disabled={itemIndex <= 0}
+                onClick={() => {
+                  setItemIndex((n) => Math.max(0, n - 1));
+                  setHint("");
+                  setHintLevel(0);
+                  setFeedback("");
+                  setAnswer("");
+                }}
+              >
+                Anterior
+              </button>
+              <button
+                className="rounded-xl bg-paper px-4 py-2 disabled:opacity-50"
+                disabled={itemIndex >= practiceItems.length - 1}
+                onClick={() => {
+                  setItemIndex((n) => Math.min(practiceItems.length - 1, n + 1));
+                  setHint("");
+                  setHintLevel(0);
+                  setFeedback("");
+                  setAnswer("");
+                }}
+              >
+                Siguiente
+              </button>
+            </div>
           </div>
         )}
 
@@ -330,6 +489,53 @@ export default function TopicStudyPage() {
             {content.miniCheck.map((item) => (
               <section key={item.id} className="rounded-2xl bg-card p-4">
                 <MathText text={item.statement} />
+                <Figure svg={item.figure} />
+                {item.steps?.length ? (
+                  item.steps.map((step) => (
+                    <label key={step.id} className="mt-3 block text-sm">
+                      <MathText text={step.prompt} />
+                      <input
+                        className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                        value={checkAnswers[`${item.id}::${step.id}`] ?? ""}
+                        onChange={(e) =>
+                          setCheckAnswers((prev) => ({ ...prev, [`${item.id}::${step.id}`]: e.target.value }))
+                        }
+                      />
+                    </label>
+                  ))
+                ) : (
+                  <input
+                    className="mt-3 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                    value={checkAnswers[item.id] ?? ""}
+                    onChange={(e) => setCheckAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                    placeholder="Tu respuesta"
+                  />
+                )}
+                <button
+                  className="mt-3 rounded-xl bg-ink px-4 py-2 text-white"
+                  onClick={async () => {
+                    const res = await fetch("/api/alumno/practica", {
+                      method: "POST",
+                      headers: deviceHeaders(),
+                      body: JSON.stringify({
+                        topicId: params.id,
+                        itemId: item.id,
+                        answer: checkAnswers[item.id] ?? "",
+                        stepAnswers: Object.fromEntries(
+                          (item.steps ?? []).map((step) => [step.id, checkAnswers[`${item.id}::${step.id}`] ?? ""]),
+                        ),
+                      }),
+                    });
+                    const data = await res.json();
+                    setCheckFeedback((prev) => ({
+                      ...prev,
+                      [item.id]: data.ok ? `Bien. ${data.explanation}` : data.explanation,
+                    }));
+                  }}
+                >
+                  Comprobar
+                </button>
+                {checkFeedback[item.id] && <MathText className="mt-2 text-sm" text={checkFeedback[item.id]} />}
               </section>
             ))}
           </div>
@@ -368,9 +574,23 @@ export default function TopicStudyPage() {
                 <p className="text-sm font-semibold">{exam.title}</p>
                 {exam.items.map((item, index) => (
                   <section key={item.id} className="rounded-2xl bg-card p-4">
-                    <p className="mb-1 text-xs text-muted">Pregunta {index + 1} de {exam.items.length}</p>
+                    <p className="mb-1 text-xs text-muted">
+                      Pregunta {index + 1} de {exam.items.length}
+                      {item.points != null ? ` · ${item.points} punto${item.points === 1 ? "" : "s"}` : ""}
+                    </p>
                     <MathText text={item.statement} />
-                    {item.choices ? (
+                    <Figure svg={item.figure} />
+                    {item.steps?.length ? (
+                      item.steps.map((step) => (
+                        <label key={step.id} className="mt-2 block text-sm">
+                          <MathText text={step.prompt} /> · {String(step.points).replace(".", ",")} punto{step.points === 1 ? "" : "s"}
+                          <input
+                            className="mt-1 w-full rounded-xl border px-3 py-2"
+                            onChange={(e) => setAnswers((a) => ({ ...a, [`${item.id}::${step.id}`]: e.target.value }))}
+                          />
+                        </label>
+                      ))
+                    ) : item.choices ? (
                       <div className="mt-2 space-y-1">
                         {item.choices.map((c) => (
                           <label key={c} className="flex gap-2 text-sm">
@@ -421,9 +641,12 @@ export default function TopicStudyPage() {
             )}
             {result && (
               <div className="rounded-2xl bg-card p-4">
-                <p className="text-2xl">Nota automática: {result.score} / 10</p>
-                <p className="mt-1 text-sm">{result.schoolGrade?.label ?? `Nota escolar: ${result.score} / 10`}</p>
-                <p className="mt-1 text-sm text-muted">Escala escolar: {result.schoolGrade?.scale ?? "0 a 10"}.</p>
+                <p className="text-2xl">
+                  {result.pointsTotal != null ? `Puntaje: ${result.pointsEarned} / ${result.pointsTotal}` : `Nota automática: ${result.score} / 10`}
+                </p>
+                <p className="mt-1 text-lg">
+                  Nota escolar: {typeof result.schoolGrade === "number" ? result.schoolGrade : result.schoolGrade?.value ?? result.score} ({result.gradeScale?.label ?? result.schoolGradeDetail?.scale ?? "Escala 0 a 10"})
+                </p>
                 <p className="mt-1 text-sm">
                   La nota automática se calcula sobre las consignas corregibles. La producción escrita se autoevalúa con la rúbrica y no se suma a esa nota. En la prueba real, esa parte la corrige el docente.
                 </p>

@@ -1,6 +1,8 @@
 import { catalog, publicTopic, topicsFor, unitsFor, yearsFor } from "@/lib/catalog";
 import { getPublicPreview } from "@/lib/pedagogy";
 import { json, bad } from "@/lib/http";
+import { yearFullyApproved } from "@/lib/topic-review";
+import { isTopicPurchasable } from "@/lib/approved-topics";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -26,9 +28,16 @@ export async function GET(request: Request) {
   if (!subject) return json({ mapping, subjects: catalog.subjects });
 
   if (topicId) {
-    const preview = getPublicPreview(topicId);
     const topic = topicsFor(subject, canonicalYear).find((t) => t.id === topicId);
-    if (!topic || !preview) return bad("Tema no encontrado.", 404);
+    if (!topic) return bad("Tema no encontrado.", 404);
+    if (!isTopicPurchasable(topicId)) {
+      return json({
+        topic: publicTopic(topic, jurisdiction),
+        preview: { topicId, preview: "Próximamente", summaryHint: "Este tema todavía no está aprobado." },
+      });
+    }
+    const preview = getPublicPreview(topicId);
+    if (!preview) return bad("Tema no encontrado.", 404);
     return json({ topic: publicTopic(topic, jurisdiction), preview });
   }
 
@@ -39,8 +48,9 @@ export async function GET(request: Request) {
     topics,
     coverage: {
       total: topics.length,
-      published: topics.filter((t) => t.status === "publicado_completo").length,
-      complete: topics.every((t) => t.status === "publicado_completo"),
+      published: topics.filter((t) => t.selectable).length,
+      complete: yearFullyApproved(subject, canonicalYear),
+      materiaCompletaAvailable: yearFullyApproved(subject, canonicalYear),
     },
   });
 }

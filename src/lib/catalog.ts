@@ -1,5 +1,6 @@
 import catalogJson from "@/data/catalog.json";
 import { lenguaTopics, lenguaUnits } from "@/data/lengua-tree";
+import { isTopicPurchasable } from "@/lib/approved-topics";
 
 export type SubjectId = "MAT" | "ING" | "LEN";
 
@@ -120,7 +121,9 @@ export function publicTopic(topic: Topic, jurisdictionId?: string) {
     estMinutesMin: topic.estMinutesMin,
     estMinutesMax: topic.estMinutesMax,
     status: topic.status,
-    selectable: topic.status === "publicado_completo",
+    reviewStatus: isTopicPurchasable(topic.id) ? "revisado_aprobado" : "proximamente",
+    saleLabel: isTopicPurchasable(topic.id) ? "Disponible" : "Próximamente",
+    selectable: isTopicPurchasable(topic.id),
     includes: [
       "Diagnóstico",
       "Explicación",

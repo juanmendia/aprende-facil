@@ -16,7 +16,6 @@ export type TextGradeItem = {
   forbidden?: string[];
   copies?: string[];
   valid?: string[];
-  invalid?: InvalidCase[];
   partial?: InvalidCase[];
 };
 

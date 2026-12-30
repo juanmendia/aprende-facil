@@ -1,6 +1,7 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
+import { assertTopicServable } from "@/lib/approved-topics";
 import { gradeTextAnswer } from "@/lib/grading-text";
-import { answersMatchItem, getTopicContent, maybeAiHint, wordCount } from "@/lib/pedagogy";
+import { getTopicContent, gradeItemResponse, maybeAiHint } from "@/lib/pedagogy";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { sql } from "@/lib/db";
@@ -14,16 +15,20 @@ export async function POST(request: Request) {
     topicId?: string;
     itemId?: string;
     answer?: string;
+    stepAnswers?: Record<string, string>;
     hintLevel?: number;
+    revealSelfCheck?: boolean;
     variant?: number;
   }>(request);
   if (!body?.topicId || !body.itemId) return bad("Faltan el tema o el ejercicio.");
-  if (!(await topicEntitled(auth.accountId, body.topicId))) return bad("Tema no habilitado.", 403);
+  if (!assertTopicServable(body.topicId, auth) || !(await topicEntitled(auth.accountId, body.topicId))) {
+    return bad("Tema no habilitado.", 403);
+  }
 
   const practiceLimit = await rateLimit(`practica:${auth.accountId}`, 80, 60_000);
   if (!practiceLimit.ok) return bad("Estás practicando demasiado rápido. Esperá un momento.", 429);
 
-  const content = getTopicContent(body.topicId, body.variant ?? 1);
+  const content = getTopicContent(body.topicId);
   if (!content) return bad("Tema no encontrado.", 404);
   const item = [...content.practice, ...content.diagnostic, ...content.miniCheck].find((p) => p.id === body.itemId);
   if (!item) return bad("Ejercicio no encontrado.", 404);
@@ -36,8 +41,8 @@ export async function POST(request: Request) {
     return json({ hint: ai || localHint, revealAnswer: false });
   }
 
-  if (item.selfCheck) {
-    const words = wordCount(body.answer ?? "");
+  if (item.selfCheck === true) {
+    const words = (body.answer ?? "").trim() ? (body.answer ?? "").trim().split(/\s+/).length : 0;
     return json({
       ok: false,
       selfCheck: true,
@@ -47,7 +52,15 @@ export async function POST(request: Request) {
     });
   }
 
-  const graded = item.elements?.length || item.fields?.length ? gradeTextAnswer(body.answer ?? "", item) : { ok: answersMatchItem(body.answer ?? "", item), ratio: 0, missing: [] as string[] };
+  if (body.revealSelfCheck) {
+    if (!item.selfCheck || typeof item.selfCheck === "boolean") return bad("Este ejercicio no tiene autoevaluación.");
+    return json({ rubric: item.selfCheck.rubric, modelAnswer: item.selfCheck.modelAnswer, automatic: false });
+  }
+
+  const graded = item.elements?.length || item.fields?.length
+    ? gradeTextAnswer(body.answer ?? "", item)
+    : { ...gradeItemResponse(item, body.answer ?? "", body.stepAnswers), ratio: 0 };
+  if (!item.elements?.length && !item.fields?.length) graded.ratio = graded.ok ? 1 : 0;
   const ok = graded.ok;
   await sql(
     `insert into progress (account_id, topic_id, mode, payload_json, updated_at)

@@ -26,5 +26,6 @@ export async function POST(request: Request) {
 
   const credited = await creditOrder(order.id, auth.accountId);
   if (!credited) return bad("Orden no encontrada.", 404);
+  if (!credited.credited.length) return bad("Ningún tema de esa orden sigue aprobado. No se acreditó el acceso.", 409);
   return json({ ok: true, validUntil: credited.validUntil, credited: credited.credited });
 }
