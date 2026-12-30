@@ -302,7 +302,7 @@ export const ola1RestChecks: Record<string, (answer: string) => boolean> = {
   "MAT-12-U4-T2-p3": (answer) => sameDerivative(answer, (x) => x * x + 3 * x),
   "MAT-12-U4-T2-p4": (answer) => sameNumber(answer, derivativeAt((x) => x * x, 4)),
   "MAT-12-U4-T2-p5": (answer) => sameDerivative(answer, (x) => (3 * x + 1) ** 2),
-  "MAT-12-U4-T2-p6": (answer) => sameInequality(answer, "x>0") && derivativeAt((x) => x * x, 1) > 0 && derivativeAt((x) => x * x, -1) < 0,
+  "MAT-12-U4-T2-p6": (answer) => (sameInequality(answer, "x>0") || sameInequality(answer, "0<x")) && derivativeAt((x) => x * x, 1) > 0 && derivativeAt((x) => x * x, -1) < 0,
   "MAT-12-U4-T2-p7": (answer) => {
     const x = valueOf(answer);
     return x != null && close(derivativeAt((t) => t * t - 6 * t + 5, x), 0);

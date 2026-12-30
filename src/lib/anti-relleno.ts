@@ -62,12 +62,31 @@ export function contentWords(hint: string) {
     .filter((token) => token.length > 1 && !STOPWORDS.has(token));
 }
 
+function similarityWords(hint: string) {
+  return fold(hint)
+    .replace(/\$([^$]*)\$/g, " $1 ")
+    .replace(/[^a-zñ0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((token) => token.length > 0 && !STOPWORDS.has(token));
+}
+
+export function hintTokenCount(hint: string) {
+  const prose = contentWords(hint);
+  const math = [...hint.matchAll(/\$([^$]*)\$/g)].flatMap((match) =>
+    fold(match[1])
+      .replace(/[^a-zñ0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean),
+  );
+  return prose.length + math.length;
+}
+
 export function contentWordCount(hint: string) {
   return contentWords(hint).length;
 }
 
 function trigrams(hint: string) {
-  const words = contentWords(hint);
+  const words = similarityWords(hint);
   const grams = new Set<string>();
   for (let i = 0; i <= words.length - 3; i++) grams.add(words.slice(i, i + 3).join(" "));
   return grams;

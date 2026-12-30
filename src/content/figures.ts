@@ -161,11 +161,11 @@ export function linesSvg(options: {
   const xMin = options.xMin ?? -1;
   const xMax = options.xMax ?? 6;
   const ys = options.lines.flatMap((line) => [line.m * xMin + line.b, line.m * xMax + line.b]);
-  const yMin = Math.min(-2, ...ys, 0);
+  const independent = Boolean(options.independentAxes);
+  const yMin = independent && Math.min(...ys) >= 0 ? 0 : Math.min(-2, ...ys, 0);
   const yMax = Math.max(2, ...ys, 0);
   const plotW = right - left;
   const plotH = bottom - top;
-  const independent = Boolean(options.independentAxes);
   const unit = Math.min(plotW / (xMax - xMin), plotH / (yMax - yMin));
   const usedW = independent ? plotW : unit * (xMax - xMin);
   const usedH = independent ? plotH : unit * (yMax - yMin);

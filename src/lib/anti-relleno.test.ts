@@ -43,6 +43,55 @@ describe("anti-relleno", () => {
     assert.ok(contentWordCount("Esto es lo que hay que hacer.") < 4);
   });
 
+  function finalPhrase(hint: string) {
+    const sentences = hint.split(/(?<=[.!?])\s+/).map((part) => part.trim()).filter(Boolean);
+    const last = sentences.at(-1) ?? hint;
+    const comma = last.lastIndexOf(",");
+    return (comma >= 0 ? last.slice(comma + 1) : last).trim().toLowerCase();
+  }
+
+  function repeatedTailProblem(hints: string[], limit = 8) {
+    const endings = new Map<string, number>();
+    for (const hint of hints) {
+      const phrase = finalPhrase(hint);
+      if (!phrase) continue;
+      endings.set(phrase, (endings.get(phrase) ?? 0) + 1);
+    }
+    if ([...endings.values()].some((count) => count > limit)) return true;
+    const normalized = hints.map((hint) => hint.trim().toLowerCase());
+    for (let length = 24; length <= 80; length += 8) {
+      const prefixes = new Map<string, number>();
+      const suffixes = new Map<string, number>();
+      for (const hint of normalized) {
+        if (hint.length < length) continue;
+        const prefix = hint.slice(0, length);
+        const suffix = hint.slice(-length);
+        prefixes.set(prefix, (prefixes.get(prefix) ?? 0) + 1);
+        suffixes.set(suffix, (suffixes.get(suffix) ?? 0) + 1);
+      }
+      if ([...prefixes.values(), ...suffixes.values()].some((count) => count > limit)) return true;
+    }
+    return false;
+  }
+
+  it("rechaza una cola final, un prefijo o un sufijo repetido en muchas pistas", () => {
+    const topicIds = ["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"];
+    const tails = [
+      "empezá ubicando esos datos.",
+      "seguí el orden de la cuenta.",
+      "relacioná esos datos entre sí.",
+      "comprobá que el resultado tenga sentido.",
+    ];
+    for (const topicId of topicIds) {
+      const topic = handwrittenTopics[topicId];
+      const items = [...topic.content.diagnostic, ...topic.content.practice, ...topic.content.miniCheck, ...topic.exams.A.items, ...topic.exams.B.items];
+      const hints = items.flatMap((item) => item.hints);
+      assert.equal(repeatedTailProblem(hints), false, topicId);
+      const restored = hints.map((hint, index) => `${hint.replace(/\.*$/, "")} En el ejercicio de datos, ${tails[index % tails.length]}`);
+      assert.equal(repeatedTailProblem(restored), true, topicId);
+    }
+  });
+
   it("rechaza moldes y pistas duplicadas en los 7 temas restantes de la Ola 1", () => {
     const topicIds = ["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"];
     const mold = /(?:^|\s)(?:planteo|avance|cierre|control)\s*:|situaci[oó]n|\bcaso[a-záéíóúñ]{2,}/i;
