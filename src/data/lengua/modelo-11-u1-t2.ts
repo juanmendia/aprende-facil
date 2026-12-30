@@ -8,7 +8,7 @@ Las pobres mujeres salían sin aliento, anonadadas del templo, echando, como era
 
 Lo que hace principalmente a mi historia es que por causa de la inundación estuvo quince días el matadero de la Convalecencia sin ver una sola cabeza vacuna, y que en uno o dos, todos los bueyes de quinteros y aguateros se consumieron en el abasto de la ciudad. […]
 
-El matadero de la Convalecencia o del Alto, sito en las quintas al Sud de la ciudad, es una gran playa en forma rectangular colocada al extremo de dos calles, una de las cuales allí se termina y la otra se prolonga hacia el Este. […] En la casilla se hace la recaudación del impuesto de corrales, se cobran las multas por violación de reglamentos y se sienta el juez del matadero, personaje importante, caudillo de los carniceros y que ejerce la suma del poder en aquella pequeña república por delegación del Restaurador. […] a no resaltar sobre su blanca pintura los siguientes letreros rojos: "Viva la Federación", "Viva el Restaurador y la heroína doña Encarnación Ezcurra", "Mueran los salvajes unitarios". Letreros muy significativos, símbolo de la fe política y religiosa de la gente del matadero. […]
+El matadero de la Convalecencia o del Alto, sito en las quintas al Sud de la ciudad, es una gran playa en forma rectangular colocada al extremo de dos calles, una de las cuales allí se termina y la otra se prolonga hacia el Este. […] En la casilla se hace la recaudación del impuesto de corrales, se cobran las multas por violación de reglamentos y se sienta el juez del matadero, personaje importante, caudillo de los carniceros y que ejerce la suma del poder en aquella pequeña república por delegación del Restaurador. […] La casilla, por otra parte, es un edificio tan ruin y pequeño que nadie lo notaría en los corrales a no estar asociado su nombre al del terrible juez y a no resaltar sobre su blanca pintura los siguientes letreros rojos: "Viva la Federación", "Viva el Restaurador y la heroína doña Encarnación Ezcurra", "Mueran los salvajes unitarios". Letreros muy significativos, símbolo de la fe política y religiosa de la gente del matadero. […]
 
 Mas de repente la ronca voz de un carnicero gritó:
 
@@ -28,9 +28,11 @@ Mas de repente la ronca voz de un carnicero gritó:
 
 —Es preciso sobarlo.`;
 
-const FACUNDO = `La inmensa extensión de país que está en sus extremos, es enteramente despoblada, y ríos navegables posee que no ha surcado aún el frágil barquichuelo. […] El mal que aqueja a la República Argentina es la extensión: el desierto la rodea por todas partes y se le insinúa en las entrañas; la soledad, el despoblado sin una habitación humana, son, por lo general, los límites incuestionables entre unas y otras provincias. Allí la inmensidad por todas partes: inmensa la llanura, inmensos los bosques, inmensos los ríos, el horizonte siempre incierto, siempre confundiéndose con la tierra, entre celajes y vapores tenues, que no dejan, en la lejana perspectiva, señalar el punto en que el mundo acaba y principia el cielo. Al sud y al norte acéchanla los salvajes, que aguardan las noches de luna para caer, cual enjambre de hienas, sobre los ganados que pacen en los campos y sobre las indefensas poblaciones. En la solitaria caravana de carretas que atraviesa pesadamente las Pampas, y que se detiene a reposar por momentos, la tripulación reunida en torno del escaso fuego vuelve maquinalmente la vista hacia el sud al más ligero susurro del viento que agita las yerbas secas, para hundir sus miradas en las tinieblas profundas de la noche, en busca de los bultos siniestros de la horda salvaje que puede de un momento a otro sorprenderla desapercibida. […] Esta inseguridad de la vida, que es habitual y permanente en las campañas, imprime, a mi parecer, en el carácter argentino cierta resignación estoica para la muerte violenta, que hace de ella uno de los percances inseparables de la vida, una manera de morir como cualquiera otra; y puede quizá explicar en parte la indiferencia con que dan y reciben la muerte, sin dejar en los que sobreviven impresiones profundas y duraderas. […]
+const FACUNDO = `El mal que aqueja a la República Argentina es la extensión: el desierto la rodea por todas partes y se le insinúa en las entrañas; la soledad, el despoblado sin una habitación humana, son, por lo general, los límites incuestionables entre unas y otras provincias. Allí la inmensidad por todas partes: inmensa la llanura, inmensos los bosques, inmensos los ríos, el horizonte siempre incierto, siempre confundiéndose con la tierra, entre celajes y vapores tenues, que no dejan, en la lejana perspectiva, señalar el punto en que el mundo acaba y principia el cielo. Al sud y al norte acéchanla los salvajes, que aguardan las noches de luna para caer, cual enjambre de hienas, sobre los ganados que pacen en los campos y sobre las indefensas poblaciones. En la solitaria caravana de carretas que atraviesa pesadamente las Pampas, y que se detiene a reposar por momentos, la tripulación reunida en torno del escaso fuego vuelve maquinalmente la vista hacia el sud al más ligero susurro del viento que agita las yerbas secas, para hundir sus miradas en las tinieblas profundas de la noche, en busca de los bultos siniestros de la horda salvaje que puede de un momento a otro sorprenderla desapercibida. […] Esta inseguridad de la vida, que es habitual y permanente en las campañas, imprime, a mi parecer, en el carácter argentino cierta resignación estoica para la muerte violenta, que hace de ella uno de los percances inseparables de la vida, una manera de morir como cualquiera otra; y puede quizá explicar en parte la indiferencia con que dan y reciben la muerte, sin dejar en los que sobreviven impresiones profundas y duraderas. […]
 
 Pero las provincias se vengaron, mandándole en Rosas mucho y demasiado de la barbarie que a ellas les sobraba. […] Buenos Aires, en lugar de mandar ahora luces, riqueza y prosperidad al interior, mándale sólo cadenas, hordas exterminadoras y tiranuelos subalternos. […]
+
+[…]
 
 Facundo, porque así lo llamaron largo tiempo los pueblos del interior; el general D. Facundo Quiroga, el Exmo. Brigadier general D. Juan Facundo Quiroga, todo eso vino después, cuando la sociedad lo recibió en su seno y la victoria lo hubo coronado de laureles: Facundo, pues, era de estatura baja y fornida; sus anchas espaldas sostenían sobre un cuello corto una cabeza bien formada, cubierta de pelo espesísimo, negro y ensortijado. Su cara un poco ovalada estaba hundida en medio de un bosque de pelo, a que correspondía una barba igualmente crespa y negra, que subía hasta los juanetes, bastante pronunciados para descubrir una voluntad firme y tenaz. Sus ojos negros, llenos de fuego y sombreados por pobladas cejas, causaban una sensación involuntaria de terror en aquellos sobre quienes alguna vez llegaban a fijarse; porque Facundo no miraba nunca de frente, y por hábito, por arte, por deseo de hacerse siempre temible, tenía de ordinario la cabeza inclinada, y miraba por entre las cejas, como el Alí-Bajá de Monvoisin. […] La estructura de su cabeza revelaba, sin embargo, bajo esta cubierta selvática, la organización privilegiada de los hombres nacidos para mandar.`;
 
@@ -109,7 +111,42 @@ Y torazo en rodeo ajeno;
 Siempre me tuve por güeno
 Y si me quieren probar,
 Salgan otros a cantar
-Y veremos quién es menos.`;
+Y veremos quién es menos.
+
+No me hago al lao de la güeya
+Aunque vengan degollando,
+Con los blandos yo soy blando
+Y soy duro con los duros,
+Y ninguno en un apuro
+Me ha visto andar tutubiando.
+
+En el peligro, ¡qué Cristos!
+El corazón se me enancha,
+Pues toda la tierra es cancha,
+Y de eso naides se asombre:
+El que se tiene por hombre
+Ande quiere hace pata ancha.
+
+Soy gaucho, y entiendaló
+Como mi lengua lo esplica:
+Para mí la tierra es chica
+Y pudiera ser mayor;
+Ni la víbora me pica
+Ni quema mi frente el sol
+
+Nací como nace el peje
+En el fondo de la mar;
+Naides me puede quitar
+Aquello que Dios me dio
+Lo que al mundo truje yo
+Del mundo lo he de llevar.
+
+Mi gloria es vivir tan libre
+Como el pájaro del cielo:
+No hago nido en este suelo
+Ande hay tanto que sufrir,
+Y naides me ha de seguir
+Cuando yo remuento el vuelo.`;
 
 export const modelo11U1T2: ModeloPack = {
   id: "LEN-11-U1-T2",
@@ -154,7 +191,7 @@ export const modelo11U1T2: ModeloPack = {
       },
       {
         title: "Romanticismo y cruce entre literatura e historia",
-        body: "El romanticismo rioplatense mira el paisaje, la política y el sujeto local, y discute qué país se está formando. Echeverría usa el relato y la ironía. Sarmiento usa el ensayo y la oposición entre civilización y barbarie, una tesis discutible que hay que leer como postura del autor, no como verdad neutra. Hernández usa el verso gauchesco para hacer oír una denuncia desde la voz del gaucho. Cruzar literatura e historia no significa reemplazar el texto por el dato histórico. Significa leer cómo cada obra toma posición frente a Rosas, frente al conflicto entre unitarios y federales y frente al lugar del gaucho. La cita fiel, con los cortes marcados, es la base de ese cruce.",
+        body: "El romanticismo rioplatense mira el paisaje, la política y el sujeto local, y discute qué país se está formando. Echeverría usa el relato y la ironía. Sarmiento usa el ensayo y la oposición entre civilización y barbarie, una tesis discutible que hay que leer como postura del autor, no como verdad neutra. Hernández usa el verso gauchesco para hacer oír una denuncia desde la voz del gaucho. Cruzar literatura e historia no significa reemplazar el texto por el dato histórico. Significa leer cómo cada obra toma posición frente a Rosas, frente al conflicto entre unitarios y federales y frente al lugar del gaucho. Contraejemplo: decir que las tres obras «hablan de Rosas» y no citar ningún fragmento. La cita fiel, con los cortes marcados, es la base de ese cruce.",
       },
     ],
     examples: [
@@ -257,6 +294,11 @@ export const modelo11U1T2: ModeloPack = {
       answer: "porque no miraba de frente y miraba por entre las cejas para hacerse temible",
       accepted: ["no miraba nunca de frente", "miraba por entre las cejas"],
       keywords: ["frente", "cejas", "temible"],
+      elements: [
+        { rol: "mirada", valor: ["no miraba nunca de frente", "no miraba de frente"] },
+        { rol: "cejas", valor: ["por entre las cejas", "entre las cejas"] },
+      ],
+      forbidden: ["miraba de frente", "por encima de las cejas"],
       explanation: "El texto dice que no miraba de frente y que miraba por entre las cejas para hacerse temible.",
       hints: [
         "Buscá la oración sobre los ojos negros.",
@@ -353,8 +395,13 @@ export const modelo11U1T2: ModeloPack = {
       level: "desafio",
       statement: "Compará, con una cita de cada obra, cómo El Matadero, Facundo y Martín Fierro toman posición frente al mundo rosista o frente al lugar del gaucho.",
       answer: "echeverria ironiza el matadero sarmiento acusa la barbarie y hernandez hace oir la voz del gaucho",
-      accepted: ["ironia de echeverria", "tesis de sarmiento", "voz de hernandez"],
+      accepted: ["echeverria usa la ironia sarmiento sostiene la tesis de la barbarie y hernandez construye la voz del gaucho"],
       keywords: ["ironia", "barbarie", "gaucho"],
+      elements: [
+        { rol: "matadero", valor: ["echeverria", "ironia", "ironiza"] },
+        { rol: "facundo", valor: ["sarmiento", "barbarie"] },
+        { rol: "fierro", valor: ["hernandez", "voz del gaucho", "voz gauchesca"] },
+      ],
       explanation: "Cada obra toma posición con un procedimiento distinto: ironía narrativa, tesis ensayística y voz gauchesca.",
       hints: [
         "Elegí una cita breve de cada fragmento.",
@@ -369,143 +416,156 @@ export const modelo11U1T2: ModeloPack = {
     title: "Simulacro A",
     reading: {
       id: "LEN-11-U1-T2-A",
-      title: "El Matadero: la casilla y el unitario",
-      source: "Esteban Echeverría, El Matadero. Wikisource. Cortes marcados con […].",
+      title: "El Matadero: Matasiete y el joven unitario",
+      source: "Esteban Echeverría, El Matadero. Wikisource. El fragmento empieza después del grito trabajado en la lectura de práctica.",
       kind: "prosa",
-      body: `El matadero de la Convalecencia o del Alto, sito en las quintas al Sud de la ciudad, es una gran playa en forma rectangular colocada al extremo de dos calles, una de las cuales allí se termina y la otra se prolonga hacia el Este. Esta playa con declive al Sud, está cortada por un zanjón labrado por la corriente de las aguas pluviales en cuyos bordes laterales se muestran innumerables cuevas de ratones y cuyo cauce, recoge en tiempo de lluvia, toda la sangraza seca o reciente del matadero. En la junción del ángulo recto hacia el Oeste está lo que llaman la casilla, edificio bajo, de tres piezas de media agua con corredor al frente que da a la calle y palenque para atar caballos, a cuya espalda se notan varios corrales de palo a pique de ñandubay con sus fornidas puertas para encerrar el ganado.
+      body: `—Trae pistoleras por pintar.
 
-Estos corrales son en tiempo de invierno un verdadero lodazal en el cual los animales apeñuscados se hunden hasta el encuentro y quedan como pegados y casi sin movimiento. En la casilla se hace la recaudación del impuesto de corrales, se cobran las multas por violación de reglamentos y se sienta el juez del matadero, personaje importante, caudillo de los carniceros y que ejerce la suma del poder en aquella pequeña república por delegación del Restaurador. Fácil es calcular qué clase de hombre se requiere para el desempeño de semejante cargo. La casilla, por otra parte, es un edificio tan ruin y pequeño que nadie lo notaría en los corrales a no estar asociado su nombre al del terrible juez y a no resaltar sobre su blanca pintura los siguientes letreros rojos: "Viva la Federación", "Viva el Restaurador y la heroína doña Encarnación Ezcurra", "Mueran los salvajes unitarios". Letreros muy significativos, símbolo de la fe política y religiosa de la gente del matadero. […]
+—Todos estos cajetillas unitarios son pintores como el diablo.
 
-La perspectiva del matadero a la distancia era grotesca, llena de animación. Cuarenta y nueve reses estaban tendidas sobre sus cueros y cerca de doscientas personas hollaban aquel suelo de lodo regado con la sangre de sus arterias. En torno de cada res resaltaba un grupo de figuras humanas de tez y raza distinta. La figura más prominente de cada grupo era el carnicero con el cuchillo en mano, brazo y pecho desnudos, cabello largo y revuelto, camisa y chiripá y rostro embadurnado de sangre. […]
+—¿A que no te le animás, Matasiete?
 
-Mas de repente la ronca voz de un carnicero gritó:
+—¿A qué no?
 
-—¡Allí viene un unitario! —y al oír tan significativa palabra toda aquella chusma se detuvo como herida de una impresión subitánea.
+—A que sí.
 
-—¿No le ven la patilla en forma de U? No trae divisa en el fraque ni luto en el sombrero.
+Matasiete era hombre de pocas palabras y de mucha acción. Tratándose de violencia, de agilidad, de destreza en el hacha, el cuchillo o el caballo, no hablaba y obraba. Lo habían picado: prendió la espuela a su caballo y se lanzó a brida suelta al encuentro del unitario.
 
-—Perro unitario.
+Era éste un joven como de veinticinco años de gallarda y bien apuesta persona que mientras salían en borbotón de aquellas desaforadas bocas las anteriores exclamaciones trotaba hacia Barracas, muy ajeno de temer peligro alguno. Notando empero, las significativas miradas de aquel grupo de dogos de matadero, echa maquinalmente la diestra sobre las pistoleras de su silla inglesa, cuando una pechada al sesgo del caballo de Matasiete lo arroja de los lomos del suyo tendiéndolo a la distancia boca arriba y sin movimiento alguno.
 
-—Es un cajetilla.
+—¡Viva Matasiete! —exclamó toda aquella chusma cayendo en tropel sobre la víctima como los caranchos rapaces sobre la osamenta de un buey devorado por el tigre.
 
-—Monta en silla como los gringos.
+Atolondrado todavía el joven, fue, lanzando una mirada de fuego sobre aquellos hombres feroces, hacia su caballo que permanecía inmóvil no muy distante a buscar en sus pistolas el desagravio y la venganza. Matasiete dando un salto le salió al encuentro y con fornido brazo asiéndolo de la corbata lo tendió en el suelo tirando al mismo tiempo la daga de la cintura y llevándola a su garganta.
 
-—La mazorca con él
+Una tremenda carcajada y un nuevo viva estentóreo volvió a vitorearlo.
 
-—¡La tijera!
+¡Qué nobleza de alma! ¡Qué bravura en los federales! siempre en pandillas cayendo como buitres sobre la víctima inerte.
 
-—Es preciso sobarlo.`,
+—Degüéllalo, Matasiete: quiso sacar las pistolas. Degüéllalo como al toro.
+
+—Pícaro unitario. Es preciso tusarlo.
+
+—Tiene buen pescuezo para el violín.
+
+—Tocale el violín
+
+—Mejor es la resbalosa.
+
+—Probemos, dijo Matasiete y empezó sonriendo a pasar el filo de su daga por la garganta del caído, mientras con la rodilla izquierda le comprimía el pecho y con la siniestra mano le sujetaba por los cabellos.
+
+—No, no lo degüellen, exclamó de lejos la voz imponente del Juez del Matadero que se acercaba a caballo.
+
+—A la casilla con él, a la casilla. Preparen la mazorca y las tijeras. ¡Mueran los salvajes unitarios! ¡Viva el Restaurador de las leyes!
+
+—¡Viva Matasiete!
+
+¡Mueran! ¡Vivan! repitieron en coro los espectadores y atándolo codo con codo, entre moquetes y tirones, entre vociferaciones e injurias, arrastraron al infeliz joven al banco del tormento como los sayones al Cristo.
+
+La sala de la casilla tenía en su centro una grande y fornida mesa de la cual no salían los vasos de bebida y los naipes sino para dar lugar a las ejecuciones y torturas de los sayones federales del Matadero. Notábase además en un rincón otra mesa chica con recado de escribir y un cuaderno de apuntes y porción de sillas entre las que resaltaba un sillón de brazos destinado para el Juez. Un hombre, soldado en apariencia, sentado en una de ellas cantaba al son de la guitarra la resbalosa, tonada de inmensa popularidad entre los federales, cuando la chusma llegando en tropel al corredor de la casilla lanzó a empellones al joven unitario hacia el centro de la sala.`,
     },
     items: [
       {
         kind: "comprension",
         points: 1.5,
-        statement: "Según el fragmento, ¿quién ejerce el poder en la casilla y de quién lo recibe?",
-        answer: "el juez del matadero por delegacion del restaurador",
-        accepted: ["el juez del matadero", "por delegacion del restaurador"],
-        keywords: ["juez", "restaurador"],
-        explanation: "El juez del matadero ejerce el poder por delegación del Restaurador.",
+        statement: "¿Quién se lanza a caballo contra el joven y cómo lo presenta el narrador?",
+        answer: "Matasiete hombre de pocas palabras y de mucha accion",
+        accepted: ["Matasiete", "hombre de pocas palabras y de mucha accion"],
+        explanation: "El narrador dice que Matasiete era hombre de pocas palabras y de mucha acción, y que se lanzó contra el unitario.",
         hints: [
-          "Buscá el párrafo donde se nombra al juez.",
-          "El texto dice de quién recibe ese poder.",
-          "No respondas solo con el nombre del Restaurador.",
-          "La respuesta tiene que unir al juez con esa delegación.",
+          "Buscá el nombre que la chusma desafía antes del ataque.",
+          "Después leé la oración que presenta a ese hombre.",
+          "El narrador contrasta su modo de hablar con su modo de actuar.",
+          "La respuesta nombra a esa persona y el rasgo con que se la presenta.",
         ],
         errorType: "conceptual",
       },
       {
         kind: "comprension",
         points: 1.5,
-        statement: "¿Qué tres letreros resaltan sobre la pintura de la casilla?",
-        answer: "viva la federacion viva el restaurador y mueran los salvajes unitarios",
-        accepted: ["viva la federacion", "mueran los salvajes unitarios"],
-        keywords: ["federacion", "restaurador", "unitarios"],
-        explanation: "Los letreros son «Viva la Federación», «Viva el Restaurador y la heroína doña Encarnación Ezcurra» y «Mueran los salvajes unitarios».",
+        statement: "¿Hacia dónde trotaba el joven cuando lo atacan?",
+        answer: "hacia Barracas",
+        accepted: ["Barracas", "trotaba hacia Barracas"],
+        explanation: "El texto dice que el joven trotaba hacia Barracas.",
         hints: [
-          "Buscá la oración que presenta los letreros rojos.",
-          "Copiá las fórmulas, no las parafrasees.",
-          "Son tres consignas, no una sola.",
-          "La respuesta tiene que incluir las tres ideas.",
+          "Buscá la presentación del joven.",
+          "El dato de lugar aparece antes de la caída.",
+          "No confundas ese destino con la casilla, adonde lo llevan después.",
+          "Respondé con el lugar que nombra el fragmento.",
         ],
         errorType: "conceptual",
       },
       {
         kind: "comprension",
         points: 1,
-        statement: "¿Qué detalle de la patilla menciona la chusma para reconocer al unitario?",
-        answer: "la patilla en forma de u",
-        accepted: ["patilla en forma de u", "forma de u"],
-        keywords: ["patilla"],
-        explanation: "Una voz pregunta: «¿No le ven la patilla en forma de U?».",
+        statement: "¿Qué ordena el Juez del Matadero cuando llega a caballo?",
+        answer: "que no lo degüellen y que lo lleven a la casilla",
+        accepted: ["no lo deguellen y a la casilla", "llevarlo a la casilla"],
+        explanation: "El juez dice «No, no lo degüellen» y ordena llevarlo a la casilla.",
         hints: [
-        "Releé las voces del simulacro que siguen al grito.",
-        "El detalle está formulado como pregunta.",
-          "No respondas con la divisa: ese es otro signo.",
-          "Copiá la forma que el texto nombra.",
+          "Buscá la intervención del juez.",
+          "Primero detiene una acción que ya estaba empezando.",
+          "Después indica adónde hay que llevar al joven.",
+          "La respuesta incluye las dos partes de esa orden.",
         ],
         errorType: "conceptual",
       },
       {
         kind: "desarrollo",
         points: 2,
-        statement: "Explicá por qué el narrador llama a los letreros «símbolo de la fe política y religiosa». Justificá con el fragmento.",
-        answer: "porque unen la adhesion federal el culto al restaurador y la condena de los unitarios",
-        accepted: ["fe politica y religiosa", "adhesion federal"],
-        keywords: ["politica", "religiosa", "unitarios"],
-        explanation: "Los letreros mezclan consigna política, culto al Restaurador y condena religiosa de los unitarios.",
+        statement: "Explicá la ironía de «¡Qué nobleza de alma! ¡Qué bravura en los federales!». Justificá con lo que el narrador dice a continuación.",
+        answer: "el elogio es ironico porque despues dice que caen en pandillas como buitres sobre la victima inerte",
+        accepted: ["elogio ironico porque caen como buitres", "la bravura es falsa porque atacan en pandilla a una victima inerte"],
+        explanation: "El narrador finge elogiar a los federales y enseguida muestra que atacan en grupo a una víctima caída.",
         hints: [
-          "No te quedes en la palabra «símbolo».",
-          "Relacioná cada letrero con una adhesión o una condena.",
-          "El narrador une lo político y lo religioso en la misma frase.",
-          "Justificá con los letreros citados.",
+          "No tomes el elogio al pie de la letra.",
+          "Leé la continuación inmediata de esa exclamación.",
+          "Fijate si el grupo enfrenta a un rival en igualdad o a alguien ya caído.",
+          "Explicá el contraste entre el elogio y la escena.",
         ],
         errorType: "justificacion",
       },
       {
         kind: "analisis",
         points: 2,
-        statement: "Analizá el procedimiento descriptivo del comienzo del fragmento: ¿qué elementos del lugar selecciona el narrador y qué efecto produce esa selección?",
-        answer: "selecciona el zanjon la sangraza los corrales y el lodazal y produce un efecto de degradacion",
-        accepted: ["sangraza", "lodazal", "degradacion"],
-        keywords: ["sangraza", "lodazal"],
-        explanation: "La descripción selecciona zanjón, sangraza, corrales y lodazal, y construye un espacio degradado antes de la escena política.",
+        statement: "Analizá la comparación «como los caranchos rapaces sobre la osamenta de un buey». ¿Qué imagen construye sobre la chusma?",
+        answer: "presenta a la chusma como aves de rapina que caen sobre una victima",
+        accepted: ["aves de rapina", "caen sobre la victima como caranchos"],
+        explanation: "La comparación animaliza a la chusma y la muestra cayendo en grupo sobre la víctima.",
         hints: [
-          "Anotá los elementos concretos del lugar.",
-          "Preguntate si esa selección embellece o degrada el espacio.",
-          "Después relacioná ese efecto con lo que ocurre en la casilla.",
-          "La respuesta tiene que nombrar elementos y efecto.",
+          "Identificá el animal de la comparación.",
+          "Preguntate qué hace ese animal con la osamenta.",
+          "Después trasladá esa acción al grupo que ataca al joven.",
+          "Nombrá la imagen y el efecto, sin cambiar las palabras de la cita.",
         ],
         errorType: "procedimiento",
       },
       {
         kind: "desarrollo",
         points: 1,
-        statement: "¿Por qué la falta de divisa funciona, en esta escena, como una prueba para la chusma?",
-        answer: "porque la divisa era una marca de adhesion federal y su ausencia se lee como oposicion",
-        accepted: ["marca de adhesion federal", "ausencia de divisa"],
-        keywords: ["divisa", "federal"],
-        explanation: "En el contexto rosista, la divisa marcaba adhesión. La chusma lee su ausencia como signo de unitario.",
+        statement: "¿Qué muestra la llegada del juez sobre el poder en el matadero?",
+        answer: "el juez detiene el degüello y decide el tormento en la casilla",
+        accepted: ["el juez decide que hacer con el joven", "su voz detiene a Matasiete"],
+        explanation: "La voz del juez detiene el degüello y ordena el traslado a la casilla. El poder no desaparece: cambia de manos.",
         hints: [
-          "Buscá la voz que dice que el hombre no trae divisa.",
-          "Relacioná ese detalle con el conflicto entre unitarios y federales.",
-          "La chusma no pide otra prueba.",
-          "Explicá qué valor político tenía ese signo.",
+          "Compará lo que estaba haciendo Matasiete con lo que ocurre cuando llega el juez.",
+          "El juez no libera al joven.",
+          "Fijate qué orden da después de impedir el degüello.",
+          "Explicá qué poder ejerce esa voz.",
         ],
         errorType: "justificacion",
       },
       {
         kind: "analisis",
         points: 1,
-        statement: "¿Qué efecto produce la acumulación de voces después del grito «¡Allí viene un unitario!»?",
-        answer: "muestra una condena colectiva que se arma antes de cualquier juicio",
-        accepted: ["condena colectiva", "voces de la chusma"],
-        keywords: ["colectiva", "voces"],
-        explanation: "La acumulación de voces muestra que la condena se arma en grupo y de inmediato.",
+        statement: "¿Qué función cumple la comparación final «como los sayones al Cristo»?",
+        answer: "presenta el traslado como un tormento y a la victima como un condenado",
+        accepted: ["tormento", "victima como condenado"],
+        explanation: "La comparación eleva el traslado a la casilla a una escena de tormento.",
         hints: [
-          "Contá cuántas voces intervienen.",
-          "Fijate si alguna voz pide pruebas o si todas condenan.",
-          "El efecto no es de diálogo ordenado.",
-          "Nombrá el efecto de esa acumulación.",
+          "Ubicá la comparación al final del traslado.",
+          "Preguntate qué escena religiosa evoca.",
+          "No es una comparación festiva.",
+          "Nombrá el efecto sobre la víctima y sobre el grupo.",
         ],
         errorType: "procedimiento",
       },
@@ -514,25 +574,27 @@ Mas de repente la ronca voz de un carnicero gritó:
         points: 0,
         selfCheck: true,
         minWords: 250,
-        statement: "Escribí un texto de al menos 250 palabras que interprete este fragmento de El Matadero. Incluí dos citas fieles, el papel del Restaurador y la escena del unitario.",
+        statement: "Escribí un texto de al menos 250 palabras que interprete este fragmento de El Matadero. Incluí dos citas fieles, la acción de Matasiete y la intervención del juez.",
         answer: "produccion sobre el matadero",
         explanation: "Esta producción se autoevalúa con la rúbrica.",
         hints: [
-          "Empezá por una idea sobre el espacio del matadero.",
-          "Citá un letrero sin cambiar las palabras.",
-          "Después pasá a la escena del unitario y citá el grito o un signo de ropa.",
-          "Cerrá relacionando descripción, poder y violencia política.",
+          "Empezá por la situación del joven antes del ataque.",
+          "Citá una frase del narrador sin cambiar las palabras.",
+          "Después explicá la ironía o la comparación con los caranchos.",
+          "Cerrá con la llegada del juez y el traslado a la casilla.",
         ],
         errorType: "justificacion",
         rubric: {
           minWords: 250,
+          fragment:
+            "El narrador finge elogiar a los federales y enseguida muestra que atacan en grupo a una víctima caída.",
           modelAnswer:
-            "En este fragmento, El Matadero convierte un espacio de faena en una escena política. El narrador describe el zanjón, la sangraza y el lodazal, y después presenta la casilla, donde el juez «ejerce la suma del poder en aquella pequeña república por delegación del Restaurador». Los letreros «Viva la Federación» y «Mueran los salvajes unitarios» no decoran el edificio: el narrador los llama «símbolo de la fe política y religiosa de la gente del matadero». Cuando la matanza termina, el grito «¡Allí viene un unitario!» desplaza la violencia hacia un hombre leído por la patilla, la falta de divisa y el modo de montar. La descripción prepara esa condena: el lugar ya estaba organizado por el poder rosista antes de que apareciera la víctima.",
+            "En este fragmento, El Matadero ya no describe solo el lugar de la matanza: muestra cómo la violencia política cae sobre un hombre concreto. El joven «trotaba hacia Barracas, muy ajeno de temer peligro alguno», y esa inocencia dura poco. Matasiete, «hombre de pocas palabras y de mucha acción», lo derriba de una pechada. La chusma no interviene para frenar el ataque: «cayendo en tropel sobre la víctima como los caranchos rapaces sobre la osamenta de un buey devorado por el tigre». La comparación no embellece la escena. Animaliza al grupo y lo muestra como una bandada que se arroja sobre un cuerpo ya vencido.\n\nLa ironía del narrador confirma esa lectura. Después de la carcajada, escribe: «¡Qué nobleza de alma! ¡Qué bravura en los federales! siempre en pandillas cayendo como buitres sobre la víctima inerte». El elogio y la escena se contradicen. No hay bravura individual: hay un grupo que actúa cuando la víctima está en el suelo. Matasiete llega a pasar «el filo de su daga por la garganta del caído», y el relato no presenta ese gesto como justicia, sino como un juego cruel.\n\nLa llegada del juez no corrige esa violencia. Su voz «imponente» detiene el degüello, pero no libera al joven. Ordena llevarlo a la casilla y preparar «la mazorca y las tijeras». El poder cambia de ejecutor y conserva el mismo sentido: el unitario sigue siendo un cuerpo disponible para el castigo. El traslado final, «como los sayones al Cristo», convierte la caminata hacia la casilla en una escena de tormento. Por eso el fragmento no se entiende solo como una pelea. Es una acusación: la Federación aparece aquí como una fuerza que humilla, se ríe y entrega a la víctima al juez del matadero.",
           criteria: [
-            { name: "Contenido", description: "Interpreta el fragmento con citas fieles, el poder del Restaurador y la escena del unitario." },
-            { name: "Organización", description: "Ordena descripción, casilla, letreros y escena final." },
-            { name: "Cohesión", description: "Relaciona las citas con la interpretación y no las deja sueltas." },
-            { name: "Normativa", description: "Copia las citas sin alterarlas y cuida la escritura del comentario." },
+            { name: "Contenido", description: "Interpreta el fragmento con dos citas fieles, la acción de Matasiete y la intervención del juez." },
+            { name: "Organización", description: "Ordena el ataque, la ironía y la llegada del juez." },
+            { name: "Cohesión", description: "Relaciona cada cita con la interpretación." },
+            { name: "Normativa", description: "Copia las citas sin alterarlas y cuida la escritura." },
           ],
         },
       },
@@ -542,125 +604,238 @@ Mas de repente la ronca voz de un carnicero gritó:
     title: "Simulacro B",
     reading: {
       id: "LEN-11-U1-T2-B",
-      title: "Facundo: la extensión y el retrato",
-      source: "Domingo Faustino Sarmiento, Facundo (1874), capítulos I y V. Wikisource. Cortes marcados con […].",
-      kind: "prosa",
-      body: `El mal que aqueja a la República Argentina es la extensión: el desierto la rodea por todas partes y se le insinúa en las entrañas; la soledad, el despoblado sin una habitación humana, son, por lo general, los límites incuestionables entre unas y otras provincias. Allí la inmensidad por todas partes: inmensa la llanura, inmensos los bosques, inmensos los ríos, el horizonte siempre incierto, siempre confundiéndose con la tierra, entre celajes y vapores tenues, que no dejan, en la lejana perspectiva, señalar el punto en que el mundo acaba y principia el cielo. Al sud y al norte acéchanla los salvajes, que aguardan las noches de luna para caer, cual enjambre de hienas, sobre los ganados que pacen en los campos y sobre las indefensas poblaciones. […] Esta inseguridad de la vida, que es habitual y permanente en las campañas, imprime, a mi parecer, en el carácter argentino cierta resignación estoica para la muerte violenta, que hace de ella uno de los percances inseparables de la vida, una manera de morir como cualquiera otra; y puede quizá explicar en parte la indiferencia con que dan y reciben la muerte, sin dejar en los que sobreviven impresiones profundas y duraderas. […]
+      title: "Martín Fierro, canto II",
+      source: "José Hernández, El gaucho Martín Fierro, canto II, sextinas 20 a 37. Project Gutenberg, eBook #14765. Este pasaje no forma parte de la lectura de práctica.",
+      kind: "poema",
+      body: `Ninguno me hable de penas,
+porque yo penado vivo,
+y naides se muestre altivo
+aunque en el estribo esté:
+que suele quedarse a pie
+el gaucho mas alvertido.
 
-Pero las provincias se vengaron, mandándole en Rosas mucho y demasiado de la barbarie que a ellas les sobraba. Harto caro la han pagado los que decían: "la República Argentina acaba en el Arroyo del Medio." Ahora llega desde los Andes hasta el mar: la barbarie y la violencia bajaron a Buenos Aires más allá del nivel de las provincias. […] Buenos Aires, en lugar de mandar ahora luces, riqueza y prosperidad al interior, mándale sólo cadenas, hordas exterminadoras y tiranuelos subalternos. ¡También se venga del mal que las provincias le hicieron con prepararle a Rosas!
+Junta esperencia en la vida
+hasta pa dar y prestar
+quien la tiene que pasar
+entre sufrimiento y llanto,
+porque nada enseña tanto
+como el sufrir y el llorar.
 
-Facundo, porque así lo llamaron largo tiempo los pueblos del interior; el general D. Facundo Quiroga, el Exmo. Brigadier general D. Juan Facundo Quiroga, todo eso vino después, cuando la sociedad lo recibió en su seno y la victoria lo hubo coronado de laureles: Facundo, pues, era de estatura baja y fornida; sus anchas espaldas sostenían sobre un cuello corto una cabeza bien formada, cubierta de pelo espesísimo, negro y ensortijado. Su cara un poco ovalada estaba hundida en medio de un bosque de pelo, a que correspondía una barba igualmente crespa y negra, que subía hasta los juanetes, bastante pronunciados para descubrir una voluntad firme y tenaz. Sus ojos negros, llenos de fuego y sombreados por pobladas cejas, causaban una sensación involuntaria de terror en aquellos sobre quienes alguna vez llegaban a fijarse; porque Facundo no miraba nunca de frente, y por hábito, por arte, por deseo de hacerse siempre temible, tenía de ordinario la cabeza inclinada, y miraba por entre las cejas, como el Alí-Bajá de Monvoisin. […] La estructura de su cabeza revelaba, sin embargo, bajo esta cubierta selvática, la organización privilegiada de los hombres nacidos para mandar.`,
+Viene el hombre ciego al mundo,
+cuartiándolo la esperanza,
+y a poco andar ya lo alcanzan
+las desgracias a empujones,
+¡la pucha, que trae liciones
+el tiempo con sus mudanzas!
+
+Yo he conocido esta tierra
+en que el paisano vivía
+y su ranchito tenía
+y sus hijos y mujer...
+era una delicia el ver
+como pasaba sus días.
+
+Entonces... cuando el lucero
+brillaba en el cielo santo,
+y los gallos con su canto
+nos decían que el día llegaba,
+a la cocina rumbiaba
+el gaucho... que un encanto.
+
+Y sentao junto al jogón
+a esperar que venga el día,
+al cimarrón le prendía
+hasta ponerse rechoncho,
+mientras su china dormía
+tapadita con su poncho.
+
+Y apenas la madrugada
+empezaba coloriar,
+los pájaros a cantar,
+y las gallinas a apiarse,
+era cosa de largarse
+cada cual a trabajar.
+
+Este se ata las espuelas,
+se sale el otro cantando,
+uno busca un pellón blando,
+este un lazo, otro un rebenque,
+y los pingos relinchando
+los llaman dende el palenque.
+
+El que era pion domador
+enderezaba al corral,
+ande estaba el animal
+bufidos que se las pela...
+y más malo que su agüela,
+se hacia astillas el bagual.
+
+Y allí el gaucho inteligente,
+en cuanto el potro enriendó,
+los cueros le acomodó
+y se le sentó en seguida,
+que el hombre muestra en la vida
+la astucia que Dios le dio.
+
+Y en las playas corcoviando
+pedazos se hacía el sotreta
+mientras él por las paletas
+le jugaba las lloronas,
+y al ruido de las caronas
+salía haciendo gambetas.
+
+¡Ah, tiempos!... ¡Si era un orgullo
+ver jinetear un paisano!
+Cuando era gaucho baquiano,
+aunque el potro se boliase,
+no había uno que no parese
+con el cabresto en la mano.
+
+Y mientras domaban unos,
+otros al campo salían
+y la hacienda recogían,
+las manadas repuntaban,
+y ansí sin sentir pasaban
+entretenidos el día.
+
+Y verlos al cair la tarde
+en la cocina riunidos,
+con el juego bien prendido
+y mil cosas que contar,
+platicar muy divertidos
+hasta después de cenar.
+
+Y con el buche bien lleno
+era cosa superior
+irse en brazos del amor
+a dormir como la gente,
+pa empezar el día siguiente
+las fainas del día anterior.
+
+Ricuerdo ¡qué maravilla!
+Cómo andaba la gauchada
+siempre alegre y bien montada
+y dispuesta pa el trabajo...
+pero hoy en día... ¡barajo!
+No se la ve de aporriada.
+
+El gaucho más infeliz
+tenía tropilla de un pelo,
+no le faltaba un consuelo
+y andaba la gente lista...
+teniendo al campo la vista,
+sólo vía hacienda y cielo.
+
+Cuando llegaban las yerras,
+¡cosa que daba calor!
+Tanto gaucho pialador
+y tironiador sin yel.
+¡Ah, tiempos... pero si en él
+se ha visto tanto primor!`,
     },
     items: [
       {
         kind: "comprension",
         points: 1.5,
-        statement: "Según el fragmento de Facundo, ¿qué mal aqueja a la República Argentina?",
-        answer: "la extension",
-        accepted: ["la extensión"],
-        keywords: ["extension"],
-        explanation: "Sarmiento afirma que el mal es la extensión.",
+        statement: "Según la primera sextina de este fragmento, ¿por qué el hablante pide que nadie le hable de penas?",
+        answer: "porque el ya vive penado",
+        accepted: ["porque yo penado vivo", "porque el vive penado"],
+        explanation: "El hablante dice: «porque yo penado vivo».",
         hints: [
-          "Leé la primera oración del fragmento.",
-          "La tesis nombra un mal, no un caudillo.",
-          "Esa palabra vuelve a explicarse con el desierto y la soledad.",
-          "Respondé con la palabra de la tesis.",
+          "Leé la primera sextina del fragmento.",
+          "La razón está en el segundo verso.",
+          "No respondas con la idea general del canto anterior.",
+          "Explicá la causa con las palabras del poema o con una paráfrasis fiel.",
         ],
         errorType: "conceptual",
       },
       {
         kind: "comprension",
         points: 1.5,
-        statement: "¿Qué efecto, según Sarmiento, imprime en el carácter argentino la inseguridad de la vida en las campañas?",
-        answer: "cierta resignacion estoica para la muerte violenta",
-        accepted: ["resignacion estoica", "muerte violenta"],
-        keywords: ["resignacion", "muerte"],
-        explanation: "El texto habla de «cierta resignación estoica para la muerte violenta».",
+        statement: "¿Qué dice el hablante que enseña más que cualquier otra cosa?",
+        answer: "el sufrir y el llorar",
+        accepted: ["sufrir y llorar", "nada enseña tanto como el sufrir y el llorar"],
+        explanation: "La sextina dice: «porque nada enseña tanto / como el sufrir y el llorar».",
         hints: [
-          "Buscá el párrafo de la inseguridad de la vida.",
-          "El efecto no es solo el miedo.",
-          "El texto nombra una resignación.",
-          "Copiá la fórmula del fragmento.",
+          "Buscá la sextina que habla de la experiencia.",
+          "El verso final de esa sextina nombra lo que enseña.",
+          "No respondas solo con la palabra «esperencia».",
+          "Copiá o parafraseá esa enseñanza.",
         ],
         errorType: "conceptual",
       },
       {
         kind: "comprension",
         points: 1,
-        statement: "¿Cómo miraba Facundo, según el retrato?",
-        answer: "no miraba nunca de frente y miraba por entre las cejas",
-        accepted: ["por entre las cejas", "no miraba de frente"],
-        keywords: ["frente", "cejas"],
-        explanation: "El retrato dice que no miraba de frente y que miraba por entre las cejas.",
+        statement: "¿Qué tenía el paisano en el tiempo que el hablante recuerda?",
+        answer: "su ranchito sus hijos y mujer",
+        accepted: ["ranchito hijos y mujer", "su ranchito"],
+        explanation: "El poema dice que el paisano «su ranchito tenía / y sus hijos y mujer».",
         hints: [
-          "Buscá la oración de los ojos negros.",
-          "El texto explica el hábito de la mirada.",
-          "No respondas solo con el color de los ojos.",
-          "Copiá el modo de mirar que describe Sarmiento.",
+          "Buscá la sextina que empieza recordando esta tierra.",
+          "El hablante enumera lo que el paisano tenía.",
+          "No respondas con el trabajo de la mañana.",
+          "Nombrá esos bienes del recuerdo.",
         ],
         errorType: "conceptual",
       },
       {
         kind: "desarrollo",
         points: 2,
-        statement: "Explicá cómo el retrato de Quiroga pasa de los rasgos físicos a una interpretación del mando. Justificá con el fragmento.",
-        answer: "los rasgos fisicos se leen como voluntad de mando y como deseo de hacerse temible",
-        accepted: ["voluntad firme y tenaz", "hacerse siempre temible"],
-        keywords: ["voluntad", "temible", "mandar"],
-        explanation: "Sarmiento lee en los juanetes una voluntad tenaz, en la mirada un deseo de hacerse temible y en la cabeza una organización para mandar.",
+        statement: "Explicá el contraste entre el recuerdo de la gauchada y el presente, a partir de la sextina que empieza con «Ricuerdo».",
+        answer: "antes la gauchada andaba alegre y bien montada y hoy no se la ve de aporriada",
+        accepted: ["antes alegre y hoy aporriada", "el recuerdo es de alegria y el presente de maltrato"],
+        explanation: "El hablante recuerda a la gauchada alegre y bien montada, y dice que hoy no se la ve de aporriada.",
         hints: [
-          "Anotá primero dos rasgos físicos.",
-          "Después buscá qué interpretación agrega el narrador a cada rasgo.",
-          "El cierre del retrato habla de hombres nacidos para mandar.",
-          "La justificación tiene que mostrar ese paso.",
+          "Leé la sextina del recuerdo.",
+          "Separá lo que el hablante dice del pasado y lo que dice del presente.",
+          "La palabra final de esa sextina nombra el estado actual.",
+          "Explicá el contraste, no solo copies un verso.",
         ],
         errorType: "justificacion",
       },
       {
         kind: "analisis",
         points: 2,
-        statement: "Analizá la enumeración «inmensa la llanura, inmensos los bosques, inmensos los ríos». ¿Qué efecto produce la repetición?",
-        answer: "la repeticion amplifica la idea de inmensidad y sostiene la tesis de la extension",
-        accepted: ["amplifica la inmensidad", "refuerza la tesis"],
-        keywords: ["inmensidad", "repeticion"],
-        explanation: "La repetición de «inmensa» e «inmensos» amplifica el desierto y sostiene la tesis de la extensión.",
+        statement: "Elegí dos formas de la voz gauchesca en este fragmento, como «naides», «jogón» o «dende», y explicá qué efecto producen.",
+        answer: "formas como naides y dende marcan la oralidad de la voz gauchesca",
+        accepted: ["marcan la oralidad", "construyen la voz del gaucho"],
+        explanation: "Esas formas no son descuidos: construyen una voz oral, distinta de la lengua escrita estándar.",
         hints: [
-          "Fijate qué palabra se repite con variaciones de género y número.",
-          "Preguntate si la enumeración informa o intensifica.",
-          "Relacioná ese efecto con la tesis del comienzo.",
-          "Nombrá el recurso y su efecto.",
+          "Buscá palabras que no coinciden con la forma escolar.",
+          "No las corrijas: preguntate quién habla así.",
+          "Compará esa forma con la que usarías en un texto formal.",
+          "Nombrá dos formas y el efecto de oralidad.",
         ],
         errorType: "procedimiento",
       },
       {
         kind: "desarrollo",
         points: 1,
-        statement: "¿Por qué la frase sobre Rosas y la barbarie debe leerse como tesis y no como dato neutral?",
-        answer: "porque sarmiento interpreta el conflicto y toma posicion contra esa barbarie",
-        accepted: ["toma posicion", "interpreta el conflicto"],
-        keywords: ["posicion", "barbarie"],
-        explanation: "Sarmiento no solo informa: acusa a las provincias de haber mandado barbarie en Rosas.",
+        statement: "¿Qué imagen del trabajo aparece en las sextinas de la madrugada y la doma?",
+        answer: "un trabajo compartido de campo en el que cada uno sale a su tarea",
+        accepted: ["trabajo de campo", "cada cual a trabajar"],
+        explanation: "Al amanecer cada uno sale a trabajar, y el domador enfrenta al bagual con destreza.",
         hints: [
-          "Leé la oración que nombra a Rosas.",
-          "Fijate si el tono es descriptivo o acusatorio.",
-          "La palabra «barbarie» ya es una valoración.",
-          "Explicá por qué esa valoración es una postura.",
+          "Leé las sextinas que empiezan con la madrugada.",
+          "Fijate si el trabajo es de una sola persona o de varios.",
+          "Después mirá la escena del domador.",
+          "Resumí esa imagen del trabajo.",
         ],
         errorType: "justificacion",
       },
       {
         kind: "analisis",
         points: 1,
-        statement: "¿Qué función cumple la comparación de la mirada de Quiroga con el Alí-Bajá de Monvoisin?",
-        answer: "vuelve visible el efecto de terror de esa mirada",
-        accepted: ["efecto de terror", "comparacion"],
-        keywords: ["terror", "mirada"],
-        explanation: "La comparación acerca la mirada de Quiroga a una imagen conocida de amenaza.",
+        statement: "¿Qué función cumple la exclamación «¡Ah, tiempos!» en este fragmento?",
+        answer: "marca la nostalgia por un tiempo pasado que el hablante valora",
+        accepted: ["nostalgia", "valora el tiempo pasado"],
+        explanation: "La exclamación abre el recuerdo valorado y prepara el contraste con el presente.",
         hints: [
-          "Ubicá la comparación al final de la oración de la mirada.",
-          "Preguntate qué agrega esa referencia que el dato físico solo no muestra.",
-          "La comparación no describe el paisaje.",
-          "Nombrá el efecto sobre el lector.",
+          "Ubicá la exclamación en el fragmento.",
+          "Fijate si celebra el presente o evoca otro tiempo.",
+          "Después mirá qué dice de la gauchada.",
+          "Nombrá la función de esa exclamación.",
         ],
         errorType: "procedimiento",
       },
@@ -669,24 +844,26 @@ Facundo, porque así lo llamaron largo tiempo los pueblos del interior; el gener
         points: 0,
         selfCheck: true,
         minWords: 250,
-        statement: "Escribí un texto de al menos 250 palabras que relacione la tesis de la extensión con el retrato de Quiroga. Incluí dos citas fieles de Facundo y una comparación con la voz de Martín Fierro.",
-        answer: "produccion sobre facundo",
+        statement: "Escribí un texto de al menos 250 palabras sobre este fragmento de Martín Fierro. Incluí dos citas fieles, el contraste entre pasado y presente, y una comparación con el procedimiento de Facundo o de El Matadero.",
+        answer: "produccion sobre martin fierro",
         explanation: "Esta producción se autoevalúa con la rúbrica.",
         hints: [
-          "Empezá por la tesis de la extensión y citala sin cambiar palabras.",
-          "Después pasá al retrato y citá la mirada de Quiroga.",
-          "Explicá cómo el ensayo interpreta esos rasgos.",
-          "Cerrá comparando ese procedimiento con la voz gauchesca de Martín Fierro.",
+          "Empezá por la voz que habla en el fragmento.",
+          "Citá un verso sin cambiar las palabras.",
+          "Después explicá el contraste entre el recuerdo y el presente.",
+          "Cerrá comparando esa voz con la tesis de Facundo o con la ironía de El Matadero.",
         ],
         errorType: "justificacion",
         rubric: {
           minWords: 250,
+          fragment:
+            "El hablante recuerda a la gauchada alegre y bien montada, y dice que hoy no se la ve de aporriada.",
           modelAnswer:
-            "Sarmiento abre su interpretación con una tesis: «El mal que aqueja a la República Argentina es la extensión». Esa frase no describe solo un mapa. El ensayo deriva de la extensión, el desierto y la inseguridad de la campaña ciertos hábitos, entre ellos «cierta resignación estoica para la muerte violenta». El retrato de Quiroga continúa esa operación. Los rasgos físicos no quedan sueltos: la barba y los juanetes se leen como «una voluntad firme y tenaz», y la mirada «por entre las cejas» se explica por el «deseo de hacerse siempre temible». Así, el caudillo aparece como figura de un mundo que el ensayo asocia con la barbarie. Martín Fierro trabaja de otro modo: no interpreta al gaucho desde afuera, sino que construye su voz. Cuando el hablante dice «Yo no soy cantor letrao», la denuncia y la identidad pasan por el canto. Facundo argumenta con tesis y retrato; el poema gauchesco hace oír una voz.",
+            "En este fragmento del canto II, Martín Fierro no se presenta solo como cantor: recuerda una forma de vida y denuncia lo que vino después. La voz es oral desde el comienzo. Dice «naides», «jogón» y «dende», y esas formas no deben corregirse como si fueran errores. Construyen a un hablante que cuenta desde adentro de la experiencia gauchesca. Cuando afirma «porque yo penado vivo», no pide compasión abstracta: dice que su conocimiento sale del padecimiento. Por eso puede sostener que «nada enseña tanto / como el sufrir y el llorar».\n\nEl recuerdo organiza el contraste. El paisano «su ranchito tenía / y sus hijos y mujer», y el día empezaba con el trabajo compartido: uno se ata las espuelas, otro sale cantando, el domador enfrenta al bagual. Esa escena no es solo costumbrista. Muestra una comunidad con tareas, destreza y orgullo. La exclamación «¡Ah, tiempos!» marca la nostalgia, y la sextina del recuerdo la vuelve denuncia: «Cómo andaba la gauchada / siempre alegre y bien montada / y dispuesta pa el trabajo... / pero hoy en día... ¡barajo! / No se la ve de aporriada». El pasado aparece como plenitud; el presente, como maltrato.\n\nEse procedimiento se distingue del de las otras obras del tema. Facundo interpreta la campaña desde una tesis, «El mal que aqueja a la República Argentina es la extensión», y lee en el paisaje y en el caudillo una explicación del país. El Matadero usa la ironía y la escena violenta para acusar al rosismo. Martín Fierro, en cambio, hace oír la voz del gaucho y convierte el recuerdo en una queja. Las tres obras miran el mismo mundo rural y político, pero no lo dicen del mismo modo. Aquí la denuncia no llega como ensayo ni como relato irónico: llega como canto de alguien que dice haber vivido lo que cuenta.",
           criteria: [
-            { name: "Contenido", description: "Relaciona la tesis de la extensión con el retrato y compara ese procedimiento con Martín Fierro." },
-            { name: "Organización", description: "Ordena tesis, derivaciones, retrato y comparación final." },
-            { name: "Cohesión", description: "Integra las citas en la argumentación." },
+            { name: "Contenido", description: "Interpreta el fragmento con dos citas fieles, el contraste temporal y una comparación con otra obra." },
+            { name: "Organización", description: "Ordena voz, recuerdo, denuncia y comparación final." },
+            { name: "Cohesión", description: "Integra las citas en el comentario." },
             { name: "Normativa", description: "Mantiene las citas fieles y una escritura clara." },
           ],
         },

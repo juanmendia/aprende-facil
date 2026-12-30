@@ -6,6 +6,8 @@ export type ModeloItem = {
   answer: string;
   accepted?: string[];
   keywords?: string[];
+  elements?: { rol: string; valor: string[] }[];
+  forbidden?: string[];
   explanation: string;
   hints: [string, string, string, string];
   choices?: string[];

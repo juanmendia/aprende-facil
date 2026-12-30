@@ -3,6 +3,7 @@ export type PracticeLevel = "base" | "estandar" | "desafio";
 export type Rubric = {
   criteria: { name: string; description: string }[];
   modelAnswer: string;
+  fragment?: string;
   minWords: number;
 };
 
@@ -15,6 +16,8 @@ export type PracticeItem = {
   answer: string;
   accepted?: string[];
   keywords?: string[];
+  elements?: { rol: string; valor: string[] }[];
+  forbidden?: string[];
   explanation: string;
   hints: [string, string, string, string];
   errorTags: string[];

@@ -37,11 +37,11 @@ export const modelo09U3T3: ModeloPack = {
       },
       {
         title: "Contraargumento y refutación",
-        body: "El contraargumento presenta una objeción posible: «el celular también sirve para aprender». Si el texto la ignora, la tesis queda más débil, porque el lector puede pensar que el autor no escuchó la otra postura. La refutación no consiste en burlarse de esa objeción. Consiste en reconocer lo que tiene de cierto y mostrar su límite. En el texto, se acepta que el celular puede ser una herramienta y se concluye que, justamente por eso, su uso tiene que estar ligado a una tarea. Conceder no es rendirse. Es discutir con precisión.",
+        body: "El contraargumento presenta una objeción posible: «el celular también sirve para aprender». Si el texto la ignora, la tesis queda más débil, porque el lector puede pensar que el autor no escuchó la otra postura. La refutación responde a esa objeción. A veces concede lo que tiene de cierto y muestra su límite; otras veces la niega por completo, si la objeción no se sostiene. En el texto del celular, se acepta que el aparato puede ser una herramienta y se concluye que su uso tiene que estar ligado a una tarea. Contraejemplo: repetir la objeción sin responderla no es refutar. Tampoco lo es burlarse de quien la formula. Conceder puede ayudar, pero no es obligatorio.",
       },
       {
         title: "Conectores y párrafo argumentativo",
-        body: "Los conectores dicen qué relación hay entre las ideas. «Porque» introduce una causa. «Además» suma un argumento. «Sin embargo» marca un contraste. «Por eso» presenta una consecuencia. Si usás «sin embargo» donde no hay contraste, el párrafo se vuelve confuso. Para escribir un párrafo argumentativo, empezá por la tesis, seguí con un argumento y un recurso, incluí una objeción breve con su refutación y cerrá volviendo a la postura con otras palabras. Un párrafo que solo repite «yo pienso que» no argumenta.",
+        body: "Los conectores dicen qué relación hay entre las ideas. «Porque» introduce una causa. «Además» suma un argumento. «Sin embargo» marca un contraste. «Por eso» presenta una consecuencia. Si usás «sin embargo» donde no hay contraste, el párrafo se vuelve confuso. Para escribir un párrafo argumentativo, empezá por la tesis, seguí con un argumento y un recurso, incluí una objeción breve con su refutación y cerrá volviendo a la postura con otras palabras. Contraejemplo: «El recreo es corto. Sin embargo, la fila del kiosco es larga» no marca un contraste real si las dos ideas solo se suman. Un párrafo que solo repite «yo pienso que» tampoco argumenta.",
       },
     ],
     examples: [
@@ -97,8 +97,9 @@ export const modelo09U3T3: ModeloPack = {
       level: "base",
       statement: "Nombrá el primer argumento del texto y decí qué razón aporta.",
       answer: "el argumento practico dice que el celular interrumpe la atencion",
-      accepted: ["interrumpe la atencion", "argumento practico sobre la atencion"],
+      accepted: ["interrumpe la atencion", "corta la atencion", "distrae a los estudiantes", "el telefono corta la atencion de los estudiantes"],
       keywords: ["atencion", "interrupcion"],
+      elements: [{ rol: "razon", valor: ["interrumpe la atencion", "corta la atencion", "distrae a los estudiantes", "el telefono corta la atencion"] }],
       explanation: "El primer argumento es práctico: el celular corta la atención durante la clase.",
       hints: [
         "Buscá el párrafo que empieza con «El primer argumento».",
@@ -127,7 +128,7 @@ export const modelo09U3T3: ModeloPack = {
       level: "estandar",
       statement: "Identificá un ejemplo del texto y explicá qué argumento sostiene.",
       answer: "responder un mensaje y perder el hilo sostiene el argumento de la atencion",
-      accepted: ["responder un mensaje", "el ejemplo del mensaje sostiene la atencion"],
+      accepted: ["responder un mensaje sostiene el argumento de la atencion", "consultar un mapa aparece como uso posible, pero el ejemplo del mensaje sostiene la atencion"],
       keywords: ["mensaje", "atencion"],
       explanation: "El ejemplo de responder un mensaje muestra cómo se corta la atención y sostiene el argumento práctico.",
       hints: [
@@ -189,7 +190,7 @@ export const modelo09U3T3: ModeloPack = {
     },
     {
       level: "desafio",
-      statement: "La segunda objeción dice que regular el celular trata a los adolescentes como si no pudieran decidir. ¿Cómo la responde el texto?",
+      statement: "La segunda objeción dice que prohibir el celular trata a los adolescentes como si no pudieran decidir. ¿Cómo la responde el texto?",
       answer: "dice que regular el uso en clase cuida el trabajo comun y no niega la capacidad de decidir",
       accepted: ["cuida el trabajo comun", "no niega la capacidad de decidir"],
       keywords: ["decidir", "comun"],
@@ -198,13 +199,13 @@ export const modelo09U3T3: ModeloPack = {
         "Buscá la objeción que habla de decidir.",
         "La respuesta del texto distingue la clase de otros momentos.",
         "No alcanza con decir que el autor no está de acuerdo.",
-        "Explicá qué concede y qué límite pone.",
+        "Explicá qué responde el texto a esa objeción.",
       ],
       errorTags: ["justificacion"],
     },
     {
       level: "desafio",
-      statement: "¿Por qué la pregunta «¿quién vuelve tarde a la lectura?» funcionaría como pregunta retórica y no como pedido de información?",
+      statement: "En el texto, después de explicar que una interrupción hace perder el hilo, el autor podría preguntar «¿hace falta esperar a que alguien pida que se repita todo?». ¿Por qué esa pregunta, dentro de ese párrafo, funciona como pregunta retórica?",
       answer: "porque no espera un dato sino que orienta al lector hacia la tesis",
       accepted: ["no espera una respuesta", "orienta al lector"],
       keywords: ["retorica", "lector"],
@@ -319,7 +320,7 @@ En síntesis, ampliar el recreo de la mañana no es un premio ni una concesión 
       {
         kind: "desarrollo",
         points: 2,
-        statement: "Explicá la objeción del texto y la forma en que se la refuta.",
+        statement: "Explicá la primera objeción del texto, la que dice que se pierde tiempo de clase, y la forma en que se la refuta. Si respondés la segunda objeción, la de organizar mejor el kiosco, también tiene que estar completa.",
         answer: "la objecion dice que se pierde tiempo de clase y la refutacion propone revisar el horario sin sacar lengua",
         accepted: ["se pierde tiempo de clase", "revisar el horario"],
         keywords: ["objecion", "horario", "clase"],
@@ -352,10 +353,10 @@ En síntesis, ampliar el recreo de la mañana no es un premio ni una concesión 
         kind: "desarrollo",
         points: 1,
         statement: "¿Por qué el cierre no se limita a repetir la tesis?",
-        answer: "porque reformula la discusion como una pregunta por las condiciones de trabajo",
-        accepted: ["reformula la discusion", "pregunta por las condiciones"],
-        keywords: ["condiciones", "reformula"],
-        explanation: "El cierre desplaza la discusión hacia las condiciones para volver a clase y no solo repite la tesis.",
+        answer: "porque presenta ampliar el recreo como una decision sobre el horario discutida con razones",
+        accepted: ["decision sobre el horario", "discutida con razones ejemplos y objeciones"],
+        keywords: ["horario", "razones"],
+        explanation: "El último párrafo no repite la tesis: dice que ampliar el recreo es una decisión sobre el horario, discutida con razones, ejemplos y objeciones.",
         hints: [
           "Leé el último párrafo.",
           "Fijate si repite la misma oración del comienzo.",
@@ -397,8 +398,10 @@ En síntesis, ampliar el recreo de la mañana no es un premio ni una concesión 
         errorType: "justificacion",
         rubric: {
           minWords: 180,
+          fragment:
+            "La tesis propone ampliar el recreo sin quitarle tiempo a Lengua, y la objeción del horario se responde revisando dónde se ubica el descanso.",
           modelAnswer:
-            "Sostengo que el recreo de la mañana debería durar diez minutos más, sin sacar ese tiempo de Lengua. Un descanso demasiado corto produce apuro y no atención. Por ejemplo, la fila del kiosco ya consume varios minutos y después cuesta retomar una lectura. Es cierto que el horario es limitado; sin embargo, la respuesta no es negar el problema, sino revisar dónde se ubica el descanso. Por eso, la discusión útil no es solo «más» o «menos», sino qué condiciones necesita el curso para volver a trabajar.",
+            "Sostengo que el recreo de la mañana debería durar diez minutos más, siempre que ese tiempo no se saque de la clase de Lengua. No lo pido como premio ni como una queja sin razones. Lo pido porque un descanso demasiado corto no alcanza para comer, ir al baño y volver con atención. El primer argumento es práctico. Si la fila del kiosco ya ocupa varios minutos, el tiempo que queda para comer es mínimo. Después, en la clase siguiente, cuesta retomar una lectura o una explicación. El recreo corto no produce descanso: produce apuro, y ese apuro se paga en el trabajo que viene después.\n\nHay una objeción atendible: si se alarga el recreo, se pierde tiempo de clase. Es cierto que el horario no es infinito. Sin embargo, esa objeción no obliga a dejar el recreo como está. Se puede revisar el horario para que el descanso no se coma el aprendizaje y el aprendizaje no se coma el descanso. También se puede organizar mejor la fila del kiosco. Esa mejora ayuda, pero no reemplaza un tiempo que hoy no alcanza. Las dos medidas pueden convivir.\n\nAdemás, el perjuicio no cae igual sobre todos. Quien trae la comida resuelta pierde menos tiempo que quien hace fila o necesita ir al baño del otro pabellón. Por eso la discusión útil no es solo «más recreo» o «menos recreo». Es qué condiciones necesita un curso para volver a clase en condiciones de trabajar. Un recreo un poco más largo, bien ubicado en el horario y discutido con razones, puede ser una de esas condiciones.",
           criteria: [
             { name: "Contenido", description: "Incluye tesis, argumento, objeción y refutación relacionados entre sí." },
             { name: "Organización", description: "Ordena el párrafo desde la postura hasta el cierre." },
@@ -460,7 +463,7 @@ En síntesis, la discusión útil no enfrenta a quienes quieren leer con quienes
       {
         kind: "comprension",
         points: 1,
-        statement: "¿Qué objeción reconoce el texto?",
+        statement: "¿Cuál es la objeción de organización, la que habla del personal para cubrir la tarde?",
         answer: "no siempre hay personal para cubrir la tarde",
         accepted: ["falta personal", "no hay personal para la tarde"],
         keywords: ["personal", "tarde"],
@@ -494,7 +497,7 @@ En síntesis, la discusión útil no enfrenta a quienes quieren leer con quienes
         points: 2,
         statement: "¿Qué relación marca «además» en el párrafo de la objeción?",
         answer: "suma un argumento a la refutacion",
-        accepted: ["suma", "agrega"],
+        accepted: ["suma", "agrega", "añade información", "anade informacion"],
         keywords: ["suma"],
         explanation: "«Además» agrega que el pedido no exige abrir todos los días.",
         hints: [
@@ -524,13 +527,13 @@ En síntesis, la discusión útil no enfrenta a quienes quieren leer con quienes
       {
         kind: "analisis",
         points: 1,
-        statement: "¿El cierre «biblioteca sí o biblioteca no» funciona como tesis o como formulación que el texto rechaza?",
+        statement: "¿La fórmula «biblioteca sí o biblioteca no» funciona como tesis o como formulación que el texto rechaza?",
         answer: "es una formulacion que el texto rechaza",
         accepted: ["el texto la rechaza", "no es la tesis"],
         keywords: ["rechaza"],
         explanation: "El texto rechaza esa oposición simple y propone discutir el horario.",
         hints: [
-          "Leé la oración que empieza con «Por eso».",
+          "Buscá la oración donde aparece esa fórmula.",
           "Fijate si el texto adopta esa fórmula o la descarta.",
           "La tesis verdadera habla de horario.",
           "Respondé si esa fórmula es la tesis o una formulación rechazada.",
@@ -554,8 +557,10 @@ En síntesis, la discusión útil no enfrenta a quienes quieren leer con quienes
         errorType: "justificacion",
         rubric: {
           minWords: 180,
+          fragment:
+            "La tesis pide dos tardes hasta las seis, y la objeción del personal se responde con un comienzo acotado.",
           modelAnswer:
-            "Sostengo que la biblioteca escolar debería abrir dos veces por semana hasta las seis de la tarde. El primer argumento es de acceso: quien sale de taller a las cinco hoy encuentra la puerta cerrada. El segundo es de uso: los libros cumplen su función cuando pueden consultarse. Es cierto que no siempre hay personal para la tarde; sin embargo, se puede empezar con dos días y evaluar la demanda. Por eso, el problema no es abrir siempre, sino acordar un horario que vuelva usable un espacio que ya existe.",
+            "Sostengo que la biblioteca escolar debería abrir dos veces por semana hasta las seis de la tarde. No pido una apertura permanente. Pido un horario que alcance a quienes salen de taller cuando la puerta ya está cerrada. El primer argumento es de acceso. Si el único horario coincide con la cursada, la biblioteca queda disponible sobre todo para quien tiene un hueco en ese momento. Quien termina el taller a las cinco encuentra la puerta cerrada y pierde la posibilidad de consultar un libro o terminar un trabajo. El acceso, entonces, no depende solo de las ganas de leer. Depende del horario.\n\nEl segundo argumento es de uso real. Una biblioteca no cumple su función solo por tener libros. La cumple cuando esos libros pueden consultarse. Dejarla cerrada justo cuando algunos estudiantes quedan libres es cuidar el edificio y descuidar la tarea. Pedirle voluntad a quien no puede entrar es confundir responsabilidad con horario.\n\nLa objeción más fuerte es de organización: no siempre hay personal para cubrir la tarde. Es una objeción seria y no conviene descartarla. Sin embargo, reconocer el problema de personal no obliga a mantener el cierre. Se puede empezar con dos días, evaluar la demanda y ajustar. Además, el pedido no exige abrir todos los días. Si alguien dice que dos tardes no alcanzan, esa objeción pide más de lo que la tesis propone. Un comienzo acotado permite medir si hay uso real y corregir después.\n\nPor eso, la discusión no es «biblioteca sí o biblioteca no». Es qué horario vuelve usable un espacio que ya existe. Dos tardes por semana pueden ser un comienzo razonable, si se acuerdan con quienes sostienen el lugar y se revisan con datos.",
           criteria: [
             { name: "Contenido", description: "Presenta una tesis sobre el horario, dos argumentos y una objeción respondida." },
             { name: "Organización", description: "Ordena tesis, argumentos, objeción y cierre." },

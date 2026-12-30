@@ -1,4 +1,5 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
+import { gradeTextAnswer } from "@/lib/grading-text";
 import { answersMatchItem, getTopicContent, maybeAiHint, wordCount } from "@/lib/pedagogy";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
@@ -46,7 +47,8 @@ export async function POST(request: Request) {
     });
   }
 
-  const ok = answersMatchItem(body.answer ?? "", item);
+  const graded = item.elements?.length ? gradeTextAnswer(body.answer ?? "", item) : { ok: answersMatchItem(body.answer ?? "", item), ratio: 0, missing: [] as string[] };
+  const ok = graded.ok;
   await sql(
     `insert into progress (account_id, topic_id, mode, payload_json, updated_at)
      values ($1,$2,$3,$4, now())
@@ -62,7 +64,11 @@ export async function POST(request: Request) {
 
   return json({
     ok,
-    explanation: ok ? item.explanation : "Todavía no. Pedí una pista y volvé a intentar.",
+    explanation: ok
+      ? item.explanation
+      : graded.ratio > 0
+        ? `Todavía no está completa. Puntaje parcial: ${Math.round(graded.ratio * 100)}%. Pedí una pista y volvé a intentar.`
+        : "Todavía no. Pedí una pista y volvé a intentar.",
     revealAnswer: ok,
   });
 }

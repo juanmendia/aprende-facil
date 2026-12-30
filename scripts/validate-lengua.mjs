@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { orderChoices } from "../src/lib/choice-order.ts";
 
 function fail(message) {
   console.error(message);
@@ -92,8 +93,12 @@ for (const id of PUBLISHED) {
   }
   if (id === "LEN-11-U1-T2" && pack.readings.length < 2) fail(`${id}: literatura sin dos textos`);
   if (!pack.readings?.length) fail(`${id}: sin texto de lectura`);
-  const longEnough = pack.readings.some((reading) => reading.kind === "prosa" && words(reading.body) >= minText(year));
-  if (!longEnough) fail(`${id}: ningún texto de prosa llega a ${minText(year)} palabras`);
+  const longEnough = pack.readings.some((reading) => words(reading.body.replaceAll("[…]", " ")) >= minText(year));
+  if (!longEnough) fail(`${id}: ningún texto llega a ${minText(year)} palabras`);
+  if (id === "LEN-11-U1-T2") {
+    const fierro = pack.readings.find((reading) => reading.title.includes("Martín Fierro"));
+    if (!fierro || words(fierro.body) < 450) fail(`${id}: Martín Fierro tiene ${fierro ? words(fierro.body) : 0} palabras`);
+  }
   if (id === "LEN-11-U1-T2") {
     const text = pack.readings.map((reading) => `${reading.title} ${reading.body}`).join(" ");
     if (!/Matadero/.test(text) || !/Facundo/.test(text) || !/Fierro/.test(text)) fail(`${id}: faltan obras canónicas`);
@@ -118,6 +123,7 @@ for (const id of PUBLISHED) {
   let longestCorrect = 0;
   let shortestCorrect = 0;
   let mcCount = 0;
+  const correctPositions = new Set();
   const hintSet = new Set();
   for (const item of [...pack.practice, ...pack.examA.items, ...pack.examB.items]) {
     if (!item.hints || item.hints.length !== 4) fail(`${id}: pistas incompletas`);
@@ -132,9 +138,11 @@ for (const id of PUBLISHED) {
     }
     if ((item.errorTags ?? []).includes("calculo") || item.errorType === "calculo") fail(`${id}: etiqueta calculo en Lengua`);
   }
-  for (const item of pack.practice) {
+  for (const [index, item] of pack.practice.entries()) {
     if (item.choices) {
       mcCount += 1;
+      const ordered = orderChoices(`${id}-p-v1-${index}`, item.choices);
+      correctPositions.add(ordered.indexOf(item.answer));
       const lengths = item.choices.map((choice) => choice.length);
       const longest = Math.max(...lengths);
       const shortest = Math.min(...lengths);
@@ -147,12 +155,14 @@ for (const id of PUBLISHED) {
   }
   if (mcCount && longestCorrect / mcCount > 0.5) fail(`${id}: la opción correcta es la más larga en demasiados ítems`);
   if (mcCount && shortestCorrect / mcCount > 0.5) fail(`${id}: la opción correcta es la más corta en demasiados ítems`);
+  if (mcCount && correctPositions.size < 2) fail(`${id}: la opción correcta queda siempre en la misma posición`);
+  if (mcCount && [...correctPositions].every((position) => position === 0)) fail(`${id}: la opción correcta queda siempre primera`);
 
   const practiceStatements = new Set(pack.practice.map((item) => item.statement));
   for (const variant of ["examA", "examB"]) {
     const exam = pack[variant];
     if (!exam || exam.items.length < 8) fail(`${id}: ${variant} incompleto`);
-    if (words(exam.reading.body) < minText(year) && exam.reading.kind !== "poema") fail(`${id}: texto de ${variant} corto (${words(exam.reading.body)})`);
+    if (words(exam.reading.body.replaceAll("[…]", " ")) < minText(year)) fail(`${id}: texto de ${variant} corto (${words(exam.reading.body)})`);
     const kinds = exam.items.map((item) => item.kind);
     if (kinds.filter((kind) => kind === "comprension").length < 3) fail(`${id}: ${variant} sin comprensión`);
     if (kinds.filter((kind) => kind === "desarrollo").length < 2) fail(`${id}: ${variant} sin desarrollo`);
@@ -163,6 +173,9 @@ for (const id of PUBLISHED) {
     if (!production[0].selfCheck) fail(`${id}: la producción no está marcada para autoevaluación`);
     if ((production[0].points ?? 0) !== 0) fail(`${id}: la producción no debe sumar puntos automáticos`);
     if (!production[0].rubric?.modelAnswer || production[0].rubric.criteria?.length < 4) fail(`${id}: falta rúbrica de producción`);
+    if (words(production[0].rubric.modelAnswer) < minProd(year)) {
+      fail(`${id}: la respuesta modelo de ${variant} tiene ${words(production[0].rubric.modelAnswer)} palabras`);
+    }
     const points = exam.items.reduce((sum, item) => sum + (item.selfCheck ? 0 : item.points ?? 0), 0);
     if (Math.abs(points - 10) > 0.01) fail(`${id}: ${variant} no suma 10 en las consignas corregibles`);
     for (const item of exam.items) {
@@ -174,6 +187,23 @@ for (const id of PUBLISHED) {
     if (examA.has(item.statement)) fail(`${id}: A y B comparten una consigna`);
   }
   if (pack.examA.reading.body === pack.examB.reading.body) fail(`${id}: A y B usan el mismo texto`);
+  if (id === "LEN-11-U1-T2") {
+    const practiceText = pack.readings.map((reading) => reading.body).join(" ");
+    for (const variant of ["examA", "examB"]) {
+      const examText = pack[variant].reading.body;
+      const grams = (text) => {
+        const tokens = fold(text).split(" ").filter(Boolean);
+        const set = new Set();
+        for (let i = 0; i < tokens.length - 4; i += 1) set.add(tokens.slice(i, i + 5).join(" "));
+        return set;
+      };
+      const examGrams = grams(examText);
+      const practiceGrams = grams(practiceText);
+      const shared = [...examGrams].filter((gram) => practiceGrams.has(gram)).length;
+      const ratio = examGrams.size ? shared / examGrams.size : 0;
+      if (ratio > 0.2) fail(`${id}: ${variant} repite ${(ratio * 100).toFixed(1)}% del texto de práctica`);
+    }
+  }
 
   const visible = blob(pack);
   if (/(?<!\p{L})a el(?!\p{L})/u.test(visible) || /(?<!\p{L})de el(?!\p{L})/u.test(visible)) {

@@ -2,6 +2,7 @@ import { getTopic, type Topic } from "@/lib/catalog";
 import { deepContent } from "@/lib/deep-content";
 import { getLenguaContent, getLenguaExam } from "@/lib/lengua";
 import { explainSubtopic, workedExample } from "@/lib/lesson-notes";
+import { gradeTextAnswer, schoolGrade } from "@/lib/grading-text";
 import type { MockExam, MockItem, PracticeItem, PracticeLevel, TopicContent } from "@/lib/pedagogy-types";
 import { hashSeed, intBetween, mulberry32, pick } from "@/lib/rng";
 
@@ -460,17 +461,38 @@ export function gradeExam(exam: MockExam, answers: Record<string, string>) {
         words,
       };
     }
-    const ok = answersMatchItem(given, { ...it, flexible: Boolean(it.accepted?.length || it.keywords?.length) });
-    if (ok) {
+    const graded = gradeExamItem(given, it);
+    earned += points * graded.ratio;
+    if (graded.ok) {
       correct += 1;
-      earned += points;
     } else if (it.errorType in diagnosis) {
       diagnosis[it.errorType] += 1;
     }
-    return { id: it.id, ok, expected: it.answer, explanation: it.explanation, errorType: it.errorType, selfCheck: false };
+    return {
+      id: it.id,
+      ok: graded.ok,
+      ratio: graded.ratio,
+      expected: it.answer,
+      explanation: graded.ok ? it.explanation : `${it.explanation} Puntaje parcial: ${Math.round(graded.ratio * 100)}%.`,
+      errorType: it.errorType,
+      selfCheck: false,
+    };
   });
-  const score = Math.max(1, Math.round((earned / Math.max(possible, 1)) * 10));
-  return { score, correct, total: exam.items.length, diagnosis, detail };
+  const score = possible <= 0 ? 0 : Math.round((earned / possible) * 10);
+  return { score, schoolGrade: schoolGrade(score), correct, total: exam.items.length, diagnosis, detail };
+}
+
+function gradeExamItem(given: string, item: MockItem) {
+  if (item.answerType === "mc" || item.answerType === "numeric" || item.answerType === "expression") {
+    const ok = answersMatchItem(given, item);
+    return { ok, ratio: ok ? 1 : 0 };
+  }
+  if (item.elements?.length) {
+    const graded = gradeTextAnswer(given, item);
+    return { ok: graded.ok, ratio: graded.ratio };
+  }
+  const ok = answersMatchItem(given, item);
+  return { ok, ratio: ok ? 1 : 0 };
 }
 
 function numericValue(value: string) {
@@ -487,7 +509,15 @@ export function answersMatch(given: string, expected: string) {
 
 export function answersMatchItem(
   given: string,
-  item: { answer: string; answerType?: string; accepted?: string[]; keywords?: string[]; flexible?: boolean },
+  item: {
+    answer: string;
+    answerType?: string;
+    accepted?: string[];
+    keywords?: string[];
+    flexible?: boolean;
+    elements?: { rol: string; valor: string[] }[];
+    forbidden?: string[];
+  },
 ) {
   if (item.answerType === "mc" || item.answerType === "numeric" || item.answerType === "expression") {
     const a = normalizeAnswer(given);
@@ -497,32 +527,20 @@ export function answersMatchItem(
     const nb = numericValue(item.answer);
     return na != null && nb != null && Math.abs(na - nb) < 1e-9;
   }
+  if (item.elements?.length) {
+    return gradeTextAnswer(given, item).ok;
+  }
+  if (item.answerType === "text" || item.flexible) {
+    const folded = foldAnswer(given);
+    const options = [item.answer, ...(item.accepted ?? [])].map(foldAnswer);
+    return options.includes(folded);
+  }
   const folded = foldAnswer(given);
   const options = [item.answer, ...(item.accepted ?? [])].map(foldAnswer);
   if (options.includes(folded)) return true;
-  const stop = new Set(["un", "el", "la", "de", "del", "al", "en", "y", "o", "que", "los", "las", "un", "una"]);
-  const keywords = (item.keywords ?? []).filter((keyword) => {
-    const foldedKeyword = foldAnswer(keyword);
-    return foldedKeyword.length > 3 && !stop.has(foldedKeyword);
-  });
-  if (keywords.length) {
-    const hits = keywords.filter((keyword) => folded.includes(foldAnswer(keyword))).length;
-    const needed = keywords.length === 1 ? 1 : Math.min(2, keywords.length);
-    if (hits >= needed) return true;
-  }
-  if (!item.flexible && !item.accepted?.length && !keywords.length) {
-    const na = numericValue(given);
-    const nb = numericValue(item.answer);
-    return na != null && nb != null && Math.abs(na - nb) < 1e-9;
-  }
-  const expectedTokens = foldAnswer(item.answer)
-    .split(" ")
-    .filter((token) => token.length > 3);
-  if (expectedTokens.length >= 3) {
-    const hits = expectedTokens.filter((token) => folded.includes(token)).length;
-    if (hits / expectedTokens.length >= 0.7) return true;
-  }
-  return false;
+  const na = numericValue(given);
+  const nb = numericValue(item.answer);
+  return na != null && nb != null && Math.abs(na - nb) < 1e-9;
 }
 
 export function foldAnswer(value: string) {

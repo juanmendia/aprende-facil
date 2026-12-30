@@ -62,6 +62,7 @@ export default function TopicStudyPage() {
   const [seconds, setSeconds] = useState(0);
   const [result, setResult] = useState<{
     score: number;
+    schoolGrade?: { value: number; scale: string; label: string };
     correct: number;
     total: number;
     diagnosis: Record<string, number>;
@@ -70,9 +71,10 @@ export default function TopicStudyPage() {
       ok: boolean;
       explanation: string;
       selfCheck?: boolean;
-      rubric?: { criteria: { name: string; description: string }[]; modelAnswer: string; minWords: number } | null;
+      rubric?: { criteria: { name: string; description: string }[]; modelAnswer: string; fragment?: string; minWords: number } | null;
     }[];
   } | null>(null);
+  const [rubricChecks, setRubricChecks] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     fetch(`/api/alumno/tema/${params.id}`, { headers: deviceHeaders() })
@@ -369,9 +371,11 @@ export default function TopicStudyPage() {
             )}
             {result && (
               <div className="rounded-2xl bg-card p-4">
-                <p className="text-2xl">Nota: {result.score} / 10</p>
+                <p className="text-2xl">Nota automática: {result.score} / 10</p>
+                <p className="mt-1 text-sm">{result.schoolGrade?.label ?? `Nota escolar: ${result.score} / 10`}</p>
+                <p className="mt-1 text-sm text-muted">Escala escolar: {result.schoolGrade?.scale ?? "0 a 10"}.</p>
                 <p className="mt-1 text-sm">
-                  La nota automática se calcula sobre las consignas corregibles. La producción escrita se autoevalúa con la rúbrica.
+                  La nota automática se calcula sobre las consignas corregibles. La producción escrita se autoevalúa con la rúbrica y no se suma a esa nota. En la prueba real, esa parte la corrige el docente.
                 </p>
                 <p className="mt-2 text-sm text-muted">
                   Errores por tipo: conceptual {result.diagnosis.conceptual}, procedimiento {result.diagnosis.procedimiento},
@@ -385,15 +389,36 @@ export default function TopicStudyPage() {
                   {d.rubric && (
                     <div className="mt-2 rounded-xl bg-paper p-3">
                       <p className="font-semibold">Rúbrica</p>
-                      <ul className="mt-1 list-disc pl-5">
-                        {d.rubric.criteria.map((criterion) => (
-                          <li key={criterion.name}>
-                            {criterion.name}: {criterion.description}
-                          </li>
-                        ))}
+                      <ul className="mt-1 space-y-1">
+                        {d.rubric.criteria.map((criterion) => {
+                          const key = `${d.id}-${criterion.name}`;
+                          return (
+                            <li key={criterion.name}>
+                              <label className="flex items-start gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(rubricChecks[key])}
+                                  onChange={(e) => setRubricChecks((prev) => ({ ...prev, [key]: e.target.checked }))}
+                                />
+                                <span>
+                                  {criterion.name}: {criterion.description}
+                                </span>
+                              </label>
+                            </li>
+                          );
+                        })}
                       </ul>
+                      <p className="mt-2 text-sm">
+                        Tu autoevaluación: {d.rubric.criteria.filter((criterion) => rubricChecks[`${d.id}-${criterion.name}`]).length}/4 criterios
+                      </p>
                       <p className="mt-2 font-semibold">Respuesta modelo</p>
                       <MathText text={d.rubric.modelAnswer} />
+                      {d.rubric.fragment && (
+                        <>
+                          <p className="mt-2 font-semibold">Fragmento modelo</p>
+                          <MathText text={d.rubric.fragment} />
+                        </>
+                      )}
                     </div>
                   )}
                 </li>
