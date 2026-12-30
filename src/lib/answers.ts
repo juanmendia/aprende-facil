@@ -68,17 +68,23 @@ export function answersMatch(
   options?: { accepted?: string[]; expectedUnit?: string; requireForm?: boolean | string; requireOrder?: boolean },
 ) {
   if (!given.trim()) return false;
+  if (canonicalPhrase(given) === canonicalPhrase(expected) && canonicalPhrase(expected) !== foldLite(given)) return true;
   const keys = keysOf(expected, options?.accepted);
   if (answerType === "mc") return keys.some((key) => choiceAnswersMatch(given, key));
   if (expected.replace(/\s+/g, "") === "a+e=30" || options?.accepted?.includes("a=30-e")) {
     return passengerEquation(given, 30);
   }
   if (answerType === "numeric" || answerType === "expression") {
+    const normalizedGiven = given.replace(/^\s*f\s*\(\s*x\s*\)\s*=/i, "y=");
     return keys.some((key) =>
-      numericAnswersMatch(given, key, { expectedUnit: options?.expectedUnit, requireForm: options?.requireForm }),
+      numericAnswersMatch(normalizedGiven, key, { expectedUnit: options?.expectedUnit, requireForm: options?.requireForm }),
     );
   }
   if (keys.some((key) => choiceAnswersMatch(given, key) || normalizeAnswer(given) === normalizeAnswer(key))) {
+    return true;
+  }
+  const givenExpr = given.toLowerCase().replace(/\s+/g, "").replace(/^f\(x\)=/, "y=");
+  if (keys.some((key) => key.toLowerCase().replace(/\s+/g, "") === givenExpr || key.toLowerCase().replace(/\s+/g, "") === given.toLowerCase().replace(/\s+/g, "").replace(/^y=/, "f(x)="))) {
     return true;
   }
   if (keys.some((key) => numericAnswersMatch(given, key, { expectedUnit: options?.expectedUnit, requireForm: options?.requireForm }))) {
@@ -100,16 +106,31 @@ export function answersMatch(
   return false;
 }
 
+function canonicalPhrase(value: string) {
+  const text = foldLite(value);
+  if (text === "infinitas soluciones" || text === "infinitas") return "infinitas";
+  if (text === "ninguna solucion" || text === "no tiene solucion" || text === "ninguna") return "ninguna";
+  if (text === "una solucion" || text === "una") return "una";
+  if (text === "es creciente" || text === "creciente") return "creciente";
+  if (text === "es decreciente" || text === "decreciente") return "decreciente";
+  return text;
+}
+
 export function matchItem(
   given: string,
-  item: Pick<PracticeItem, "answer" | "answerType" | "accepted" | "expectedUnit" | "requireForm" | "requireOrder">,
+  item: Pick<PracticeItem, "answer" | "answerType" | "accepted" | "expectedUnit" | "requireForm" | "requireOrder" | "check" | "openCheck">,
 ) {
+  if (item.openCheck && item.check) return item.check(given);
+  if (canonicalPhrase(given) === canonicalPhrase(item.answer) && canonicalPhrase(item.answer) !== foldLite(given)) {
+    return true;
+  }
+  const accepted = [...(item.accepted ?? [])];
   return answersMatch(given, item.answer, item.answerType, {
-    accepted: item.accepted,
+    accepted,
     expectedUnit: item.expectedUnit,
     requireForm: item.requireForm,
     requireOrder: item.requireOrder,
-  });
+  }) || accepted.some((variant) => canonicalPhrase(given) === canonicalPhrase(variant));
 }
 
 export function matchStep(given: string, step: AnswerStep) {

@@ -444,7 +444,7 @@ export const mat09u2t4: HandwrittenTopic = {
             [
               "Reemplazá $y$ en la segunda ecuación.",
               "Queda una ecuación en $x$.",
-              "Resolvé $3x=9$.",
+              "Despejá la incógnita en la ecuación $3x=9$.",
               "Después calculá $y=x+3$.",
             ],
             { errorTags: ["procedimiento"] },

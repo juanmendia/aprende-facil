@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, it } from "node:test";
 import { handwrittenTopics } from "../content/index.ts";
 import { keyCheckOf } from "../content/key-checks.ts";
@@ -10,6 +14,44 @@ describe("independent key checks", () => {
     assert.equal(item.check(item.answer), true);
     assert.equal(item.check("16"), false);
     assert.equal(keyCheckOf("MAT-08-U3-T2-p2")?.("16"), false);
+  });
+
+  it("rejects changing 2x+5 to 2x+99 in MAT-08-U2-T1", () => {
+    const check = keyCheckOf("MAT-08-U2-T1-d1");
+    assert.ok(check);
+    assert.equal(check("2x+5"), true);
+    assert.equal(check("2x+99"), false);
+    const dir = mkdtempSync(path.join(tmpdir(), "mutacion-"));
+    try {
+      cpSync("src", path.join(dir, "src"), { recursive: true });
+      cpSync("scripts", path.join(dir, "scripts"), { recursive: true });
+      cpSync("package.json", path.join(dir, "package.json"));
+      symlinkSync(path.resolve("node_modules"), path.join(dir, "node_modules"));
+      const file = path.join(dir, "src/content/mat-08-u2-t1.ts");
+      const original = readFileSync(file, "utf8");
+      const mutated = original.replace(
+        'item(`${topicId}-d1`, "base", "Traducí al lenguaje simbólico: el doble de un número, aumentado en cinco. Usá la letra $x$.", "2x+5"',
+        'item(`${topicId}-d1`, "base", "Traducí al lenguaje simbólico: el doble de un número, aumentado en cinco. Usá la letra $x$.", "2x+99"',
+      );
+      assert.notEqual(mutated, original);
+      writeFileSync(file, mutated);
+      execFileSync("npm", ["run", "validate:content"], { cwd: dir, encoding: "utf8", stdio: "pipe" });
+      assert.fail("el validador tenía que rechazar la clave mutada 2x+99");
+    } catch (error) {
+      if (error instanceof assert.AssertionError) throw error;
+      const output = `${(error as { stdout?: string }).stdout ?? ""}${(error as { stderr?: string }).stderr ?? ""}`;
+      assert.match(output, /MAT-08-U2-T1-d1|2x\+99|verificación independiente/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    assert.equal(readFileSync("src/content/mat-08-u2-t1.ts", "utf8").includes('"2x+99"'), false);
+    const division = keyCheckOf("MAT-07-U2-T2-A7::A7-c");
+    assert.ok(division);
+    for (const good of ["7/8:1/8", "7/8 : 1/8", "(7/8):(1/8)", "7/8÷1/8", "(7/8)/(1/8)"]) {
+      assert.equal(division(good), true, good);
+    }
+    assert.equal(division("7/8*1/8"), false);
+    assert.equal(division("1/8:7/8"), false);
   });
 
   it("rejects a mutated system pair and a mutated vertex", () => {

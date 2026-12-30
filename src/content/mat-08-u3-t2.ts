@@ -245,7 +245,7 @@ export const mat08u3t2: HandwrittenTopic = {
         [
           "La pantalla es un rectángulo: la diagonal es la hipotenusa.",
           "Conocés hipotenusa y un cateto.",
-          "Calculá $2500-1600$.",
+          "Restá $1600$ de $2500$ para obtener el cuadrado del cateto.",
           "La raíz de $900$ es un entero.",
         ],
         { answerType: "numeric", errorTags: ["procedimiento", "calculo"], expectedUnit: "pulgadas" },
@@ -387,7 +387,7 @@ export const mat08u3t2: HandwrittenTopic = {
         [
           "La escalera es la hipotenusa y la altura es un cateto.",
           "Falta el cateto horizontal.",
-          "Calculá $100-64$.",
+          "Restá el cuadrado $64$ del cuadrado $100$.",
           "La raíz de $36$ es un entero positivo.",
         ],
         { answerType: "numeric", errorTags: ["procedimiento"] , expectedUnit: "m"},
@@ -452,7 +452,7 @@ export const mat08u3t2: HandwrittenTopic = {
             "$c=\\sqrt{20^2+21^2}=\\sqrt{400+441}=\\sqrt{841}=29$.",
             [
               "La hipotenusa se obtiene con la suma de los cuadrados de los catetos.",
-              "Calculá $400+441$.",
+              "Sumá los cuadrados $400$ y $441$ antes de la raíz.",
               "Queda $\\sqrt{841}$.",
               "Buscá el entero cuyo cuadrado sea $841$.",
             ],
@@ -586,7 +586,7 @@ export const mat08u3t2: HandwrittenTopic = {
             "La diagonal mide $\\sqrt{16^2+12^2}=\\sqrt{256+144}=\\sqrt{400}=20$. El perímetro del triángulo es $16+12+20=48\\,\\text{cm}$.",
             [
               "La diagonal es hipotenusa de un triángulo de catetos $16$ y $12$.",
-              "Calculá $256+144$.",
+              "Sumá $256$ con $144$ y recién después sacá la raíz.",
               "La raíz de $400$ es un entero.",
               "Si te piden el perímetro, sumá los tres lados de ese triángulo.",
             ],
@@ -684,9 +684,9 @@ export const mat08u3t2: HandwrittenTopic = {
             "$\\sqrt{41^2-9^2}=\\sqrt{1681-81}=\\sqrt{1600}=40$.",
             [
               "Estás buscando un cateto, así que hay que restar cuadrados.",
-              "Calculá $1681-81$.",
+              "Restá $81$ de $1681$ para hallar el otro cuadrado.",
               "Queda $\\sqrt{1600}$.",
-              "La raíz de $1600$ es un entero.",
+              "El radicando $1600$ tiene una raíz cuadrada entera.",
             ],
             { answerType: "numeric", errorTags: ["calculo"] , expectedUnit: "cm"},
           ),
@@ -818,8 +818,8 @@ export const mat08u3t2: HandwrittenTopic = {
             [
               "Este y norte forman un ángulo recto.",
               "La línea recta es la hipotenusa.",
-              "Calculá $324+576$.",
-              "Sacá la raíz de $900$.",
+              "Sumá los cuadrados $324$ y $576$ de los dos catetos.",
+              "Calculá la raíz cuadrada del radicando $900$.",
             ],
             {
               answerType: "numeric",

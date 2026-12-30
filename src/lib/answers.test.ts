@@ -15,6 +15,7 @@ describe("math answers", () => {
     assert.equal(answersMatch("7 m", "7", "numeric"), true);
     assert.equal(answersMatch("1/2", "0.5", "numeric"), true);
     assert.equal(answersMatch("0,5", "1/2", "numeric"), true);
+    assert.equal(answersMatch("1 1/2", "3/2", "numeric"), true);
     assert.equal(answersMatch("8", "7", "numeric"), false);
     assert.equal(answersMatch("", "7", "numeric"), false);
   });
@@ -24,6 +25,16 @@ describe("math answers", () => {
     assert.equal(answersMatch("7", "7", "numeric", { expectedUnit: "cm" }), true);
     assert.equal(answersMatch("7 m", "7", "numeric", { expectedUnit: "cm" }), false);
     assert.equal(answersMatch("7 km", "7", "numeric", { expectedUnit: "cm" }), false);
+  });
+});
+
+describe("intervalo de racionales", () => {
+  it("acepta cualquier racional estrictamente entre un quinto y un cuarto", async () => {
+    const { handwrittenTopics } = await import("../content/index.ts");
+    const item = handwrittenTopics["MAT-08-U1-T2"].content.practice.find((entry) => entry.id.endsWith("-p10"));
+    assert.ok(item);
+    for (const good of ["7/30", "2/9", "0,21"]) assert.equal(matchItem(good, item), true, good);
+    for (const bad of ["1/5", "0,3"]) assert.equal(matchItem(bad, item), false, bad);
   });
 });
 
@@ -38,6 +49,10 @@ describe("text and equivalents", () => {
     assert.equal(answersMatch("verdadero", "sí"), true);
     assert.equal(answersMatch("no tiene solución", "incompatible", "text", { accepted: ["no tiene solución"] }), true);
     assert.equal(answersMatch("infinitas soluciones", "infinitas", "text", { accepted: ["infinitas soluciones"] }), true);
+    assert.equal(answersMatch("ninguna solución", "ninguna"), true);
+    assert.equal(answersMatch("no tiene solución", "ninguna"), true);
+    assert.equal(answersMatch("es creciente", "creciente"), true);
+    assert.equal(answersMatch("f(x)=3x-1", "y=3x-1", "expression"), true);
     assert.equal(answersMatch("2 y 3", "2, 3", "text", { accepted: ["2 y 3"] }), true);
     assert.equal(answersMatch("escaleno y rectángulo", "escaleno rectángulo"), true);
     assert.equal(answersMatch("(x-4)(x-2)", "(x-2)(x-4)", "expression"), true);

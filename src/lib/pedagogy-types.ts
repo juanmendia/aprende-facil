@@ -48,6 +48,7 @@ export type PracticeItem = {
   requireForm?: boolean | "factored" | "canonical" | "polynomial";
   requireOrder?: boolean;
   check?: (answer: string) => boolean;
+  openCheck?: boolean;
   steps?: AnswerStep[];
   figure?: string;
   explanation: string;

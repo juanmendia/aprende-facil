@@ -22,6 +22,7 @@ export function item(
     requireForm: extra?.requireForm,
     requireOrder: extra?.requireOrder,
     check: extra?.check,
+    openCheck: extra?.openCheck,
     steps: extra?.steps,
     selfCheck: extra?.selfCheck,
     figure: extra?.figure,

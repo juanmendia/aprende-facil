@@ -31,7 +31,7 @@ describe("revoked topic", () => {
     assert.equal(asApproval({ id: "MAT-08-U3-T2", revisor: "Sofía", fecha: "ayer", commit: "8000260" }), null);
     assert.equal(asApproval({ id: "MAT-08-U3-T2", revisor: "Sofía", fecha: "2026-12-30", commit: "xyz" }), null);
     assert.equal(asApproval({ id: "MAT-08-U3-T2", revisor: "Otra", fecha: "2026-12-30", commit: "8000260" }), null);
-    assert.equal(asApproval({ id: "MAT-08-U2-T1", revisor: "Sofía", fecha: "2026-12-30", commit: "8000260" }), null);
+    assert.equal(asApproval({ id: "MAT-07-U1-T1", revisor: "Sofía", fecha: "2026-12-30", commit: "8000260" }), null);
     assert.equal(asApproval({ id: " MAT-08-U3-T2 ", revisor: "Sofía", fecha: "2026-12-30", commit: "8000260" }), null);
     assert.deepEqual(asApproval({ id: "MAT-08-U3-T2", revisor: "Sofía", fecha: "2026-12-30", commit: "8000260" }), {
       id: "MAT-08-U3-T2",
