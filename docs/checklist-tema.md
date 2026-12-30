@@ -12,7 +12,7 @@ Un tema puede pasar a publicado solo si cumple los mínimos comunes, los de su m
 - El tema no repite oraciones, consignas ni pistas de otro tema publicado por encima del umbral del validador.
 - Todas las claves y variantes completas dan 100 % en el corrector, usando el mismo dato que recibe el alumno.
 - En `accepted` solo quedan respuestas completas. Una respuesta incompleta se declara como parcial.
-- Las respuestas parciales aportan una parte real de la información: no son un prefijo trivial de la clave ni valen 0 %.
+- Las respuestas parciales aportan una parte real de la información: no son un prefijo trivial de la clave, no se limitan a repetir el enunciado y no valen 0 %.
 - Cada ítem abierto declara al menos una respuesta inválida distinta de «No sé». Un ítem de respuesta única puede no declarar parciales.
 - Las respuestas parciales e inválidas declaradas dan el puntaje esperado.
 - Un examen vacío da 0. La nota escolar se muestra aparte.

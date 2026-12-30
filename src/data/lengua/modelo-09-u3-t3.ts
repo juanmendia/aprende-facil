@@ -125,7 +125,7 @@ export const modelo09U3T3: ModeloPack = {
       accepted: ["por eso"],
       keywords: ["consecuencia"],
       invalid: [{ text: "No sé", ratio: 0 }, { text: "sin embargo", ratio: 0 }],
-      partial: [{ text: "un conector de consecuencia", ratio: 0.5 }],
+      partial: [{ text: "aparece cerca del cierre", ratio: 0.5 }],
       explanation: "«Por eso» introduce la propuesta final como consecuencia de lo argumentado.",
       hints: [
         "Buscá el conector que aparece cerca del cierre.",
@@ -159,7 +159,7 @@ export const modelo09U3T3: ModeloPack = {
       accepted: ["sirve para aprender", "el celular puede ser una herramienta"],
       keywords: ["aprender", "herramienta"],
       invalid: [{ text: "No sé", ratio: 0 }, { text: "el celular no deberia usarse durante la clase", ratio: 0 }],
-      partial: [{ text: "hay una objecion sobre el celular", ratio: 0.5 }],
+      partial: [{ text: "el celular puede servir para estudiar", ratio: 0.5 }],
       explanation: "La primera objeción dice que el celular también sirve para aprender.",
       hints: [
         "Buscá el párrafo que empieza reconociendo una objeción seria.",
@@ -364,7 +364,7 @@ En síntesis, ampliar el recreo de la mañana no es un premio ni una concesión 
         ],
         keywords: ["objecion", "horario", "clase"],
         invalid: [{ text: "No sé", ratio: 0 }, { text: "la objecion dice que se pierde tiempo y el texto la acepta sin responder", ratio: 0 }],
-      partial: [{ text: "se pierde tiempo de clase", ratio: 0.5 }],
+      partial: [{ text: "la refutacion propone revisar el horario", ratio: 0.5 }],
       explanation: "La objeción dice que se pierde tiempo de clase. La refutación propone revisar el horario sin quitarle tiempo a Lengua.",
         hints: [
           "Buscá el párrafo que presenta la objeción atendible.",
@@ -521,7 +521,7 @@ En síntesis, la discusión útil no enfrenta a quienes quieren leer con quienes
         accepted: ["falta personal", "no hay personal para la tarde"],
         keywords: ["personal", "tarde"],
         invalid: [{ text: "No sé", ratio: 0 }, { text: "faltan libros en la biblioteca", ratio: 0 }],
-      partial: [{ text: "hay un problema de organizacion", ratio: 0.5 }],
+      partial: [{ text: "no alcanza el personal de la tarde", ratio: 0.5 }],
       explanation: "La objeción es que no siempre hay personal para cubrir la tarde.",
         hints: [
           "Buscá el párrafo que presenta la objeción más fuerte.",
@@ -591,7 +591,7 @@ En síntesis, la discusión útil no enfrenta a quienes quieren leer con quienes
         statement: "¿La fórmula «biblioteca sí o biblioteca no» funciona como tesis o como formulación que el texto rechaza?",
         answer: "es una formulacion que el texto rechaza",
         accepted: ["el texto la rechaza"],
-      partial: [{ text: "no es la tesis", ratio: 0.5 }],
+      partial: [{ text: "el texto descarta esa oposicion simple", ratio: 0.5 }],
         keywords: ["rechaza"],
         invalid: [{ text: "No sé", ratio: 0 }, { text: "es la tesis del texto", ratio: 0 }],
       explanation: "El texto rechaza esa oposición simple y propone discutir el horario.",

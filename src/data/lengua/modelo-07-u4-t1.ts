@@ -526,7 +526,7 @@ export const modelo07U4T1: ModeloPack = {
         accepted: ["la caja es el lugar", "no es el sujeto porque indica lugar"],
         keywords: ["lugar", "sujeto"],
         invalid: [{ text: "No sé", ratio: 0 }, { text: "la caja es el sujeto porque esta al final", ratio: 0 }],
-      partial: [{ text: "la caja no es el sujeto", ratio: 0.5 }],
+      partial: [{ text: "los marcadores estaban en ese lugar", ratio: 0.5 }],
       explanation: "La caja indica dónde estaban los marcadores. No es el sujeto.",
         hints: [
           "Preguntá qué estaba en la caja.",

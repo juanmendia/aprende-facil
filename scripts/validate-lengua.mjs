@@ -45,6 +45,14 @@ function trivialPartial(text, answer) {
   if (key.startsWith(`${partial} `) && tokens.length === 1 && tokens[0].length <= 3) return true;
   return false;
 }
+
+function repeatsStatement(text, statement, answers) {
+  const content = fold(text).split(" ").filter((token) => token.length > 3 && !STOP.has(token));
+  if (!content.length) return false;
+  const prompt = ` ${fold(statement)} `;
+  const key = ` ${answers.map(fold).join(" ")} `;
+  return content.every((token) => prompt.includes(` ${token} `)) && content.every((token) => !key.includes(` ${token} `));
+}
 const PUBLISHED = ["LEN-07-U4-T1", "LEN-09-U3-T3", "LEN-11-U1-T2"];
 
 const tree = await readFile(path.join(process.cwd(), "src/data/lengua-tree.ts"), "utf8");
@@ -260,6 +268,10 @@ for (const id of PUBLISHED) {
     for (const partial of item.partial ?? []) {
       if (partial.ratio <= 0) fail(`${id}: hay una parcial de 0 %: ${partial.text}`);
       if (trivialPartial(partial.text, item.answer)) fail(`${id}: la parcial es un prefijo trivial de la clave: ${partial.text}`);
+      const question = item.statement.split("\n\n").at(-1) ?? item.statement;
+      if (repeatsStatement(partial.text, question, [item.answer, ...(item.accepted ?? []), ...(item.valid ?? [])])) {
+        fail(`${id}: la parcial solo repite el enunciado: ${partial.text}`);
+      }
       const ratio = gradeTextAnswer(partial.text, item).ratio;
       if (ratio !== partial.ratio) fail(`${id}: la respuesta parcial dio ${ratio} y se esperaba ${partial.ratio}: ${partial.text}`);
       if (ratio >= 1) fail(`${id}: una respuesta parcial dio 100 %: ${partial.text}`);

@@ -98,6 +98,17 @@ for (const topicId of topics) {
   });
 }
 
+test("prepareModeloItem acepta una variante envuelta si el ítem no trae elements", () => {
+  const source = modelo07U4T1.practice[0];
+  assert.equal(source.elements, undefined);
+  assert.equal(source.fields, undefined);
+  const prepared = prepareModeloItem("LEN-07-U4-T1", "p", source, 0);
+  assert.ok(prepared.elements?.some((element) => element.rol === "respuesta" && element.valor.includes("sustantivo")));
+  assert.equal(gradeTextAnswer("Creo que es un sustantivo", prepared).ratio, 1);
+  const served = servedItem("LEN-07-U4-T1", "practica", "qué clase de palabra es «preceptora»");
+  assert.equal(gradeTextAnswer("Creo que es un sustantivo", served).ratio, 1);
+});
+
 test("07 EJ10 da crédito parcial a «ustedes»", () => {
   const item = servedItem("LEN-07-U4-T1", "practica", "Traigan una cartulina");
   assert.equal(gradeTextAnswer("ustedes", item).ratio, 0.5);
@@ -130,8 +141,10 @@ test("07 B7 acepta las denominaciones de «dos» y rechaza «marcadores» solo",
 test("11 EJ9 y EJ10 no dan 100 % a la respuesta incompleta", () => {
   const clothes = servedItem("LEN-11-U1-T2", "practica", "signos de ropa y de cuerpo");
   const geography = servedItem("LEN-11-U1-T2", "practica", "solo como una descripción geográfica");
-  assert.equal(gradeTextAnswer("signos de ropa", clothes).ratio, 0.5);
-  assert.equal(gradeTextAnswer("no es solo geografia", geography).ratio, 0.5);
+  assert.equal(gradeTextAnswer("el fraque sin la divisa", clothes).ratio, 0.5);
+  assert.equal(gradeTextAnswer("deriva costumbres de ese mal", geography).ratio, 0.5);
+  assert.ok(gradeTextAnswer("signos de ropa", clothes).ratio < 1);
+  assert.ok(gradeTextAnswer("no es solo geografia", geography).ratio < 1);
 });
 
 test("11 B4 acepta la clave aunque contenga «no se la ve»", () => {
