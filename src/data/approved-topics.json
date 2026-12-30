@@ -1,0 +1,4 @@
+{
+  "comment": "Única lista de temas habilitados para la venta, para Matemática, Inglés y Lengua. Cada aprobación registra id, revisor, fecha y commit. Un tema solo se compra si su ID figura acá y pasa el validador completo. Mientras la lista esté vacía, ningún tema es comprable.",
+  "revisado_aprobado": []
+}

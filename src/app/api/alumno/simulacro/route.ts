@@ -1,4 +1,5 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
+import { assertTopicServable } from "@/lib/approved-topics";
 import { catalog } from "@/lib/catalog";
 import { getIntegratedExam, getTopicExam, gradeExam } from "@/lib/pedagogy";
 import { sql } from "@/lib/db";
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
         "select topic_id from entitlements where account_id = $1 and valid_until > now()",
         [auth.accountId],
       );
-  const ownedIds = owned.map((r) => r.topic_id);
+  const ownedIds = owned.map((r) => r.topic_id).filter((id) => assertTopicServable(id, auth));
 
   if (body?.action === "start") {
     let exam = null;
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
       }
       exam = getTopicExam(body.topicId, body.variant === "B" ? "B" : "A");
     }
-    if (!exam) return bad("No se pudo armar el simulacro.");
+    if (!exam) return bad("Este tema todavía no tiene simulacros aprobados.");
 
     const existing = (
       await sql<{ id: string; submitted_at: string | null }>(
@@ -63,6 +64,9 @@ export async function POST(request: Request) {
           statement: it.statement,
           answerType: it.answerType,
           choices: it.choices,
+          points: it.points,
+          figure: it.figure,
+          steps: it.steps?.map((step) => ({ id: step.id, prompt: step.prompt, points: step.points })),
         })),
       },
     });
@@ -80,6 +84,14 @@ export async function POST(request: Request) {
     if (attempt.submitted_at) return bad("Este simulacro ya fue entregado.");
 
     const topicIds = JSON.parse(attempt.topic_ids) as string[];
+    if (topicIds.some((id) => !assertTopicServable(id, auth))) {
+      return bad("Este simulacro incluye un tema que ya no está aprobado.", 403);
+    }
+    if (!auth.owner) {
+      for (const id of topicIds) {
+        if (!(await topicEntitled(auth.accountId, id))) return bad("Tema no habilitado.", 403);
+      }
+    }
     const exam =
       attempt.variant === "I"
         ? getIntegratedExam(topicIds)

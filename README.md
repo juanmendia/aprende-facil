@@ -4,6 +4,8 @@ Apoyo escolar online para primaria y secundaria en Argentina. Matemática e Ingl
 
 El catálogo tiene 24 jurisdicciones y 115 temas. Las familias entran con correo y contraseña. Cada cuenta admite como máximo 2 dispositivos. El alumno se vincula con un código o QR generado por el adulto.
 
+Un tema solo se puede comprar si su ID figura en `src/data/approved-topics.json`, dentro de `revisado_aprobado`. Mientras esa lista esté vacía, Matemática e Inglés se ven en el catálogo como Próximamente. Materia completa de un año solo se habilita cuando todos los temas de esa materia y año están aprobados. Los tres temas modelo de Matemática están escritos a mano en `src/content/`.
+
 ## Desarrollo local
 
 ```bash
@@ -52,5 +54,6 @@ npm run dev
 npm run lint
 npm run build
 npm test
+npm run validate:content
 npm run db:migrate
 ```

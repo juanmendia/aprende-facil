@@ -1,5 +1,19 @@
 export type PracticeLevel = "base" | "estandar" | "desafio";
 
+export type AnswerStep = {
+  id: string;
+  prompt: string;
+  answer: string;
+  accepted?: string[];
+  invalid?: string[];
+  answerType?: "numeric" | "expression" | "text" | "mc";
+  expectedUnit?: string;
+  requireForm?: boolean | "factored" | "canonical" | "polynomial";
+  requireOrder?: boolean;
+  check?: (answer: string) => boolean;
+  points: number;
+};
+
 export type PracticeItem = {
   id: string;
   level: PracticeLevel;
@@ -7,6 +21,19 @@ export type PracticeItem = {
   answerType: "numeric" | "expression" | "text" | "mc";
   choices?: string[];
   answer: string;
+  accepted?: string[];
+  invalid?: string[];
+  expectedUnit?: string;
+  requireForm?: boolean | "factored" | "canonical" | "polynomial";
+  requireOrder?: boolean;
+  check?: (answer: string) => boolean;
+  steps?: AnswerStep[];
+  selfCheck?: {
+    prompt: string;
+    rubric: string[];
+    modelAnswer: string;
+  };
+  figure?: string;
   explanation: string;
   hints: [string, string, string, string];
   errorTags: string[];
@@ -15,6 +42,7 @@ export type PracticeItem = {
 export type LessonBlock = {
   title: string;
   body: string;
+  figure?: string;
 };
 
 export type TopicContent = {
@@ -31,7 +59,10 @@ export type TopicContent = {
   preview: string;
 };
 
-export type MockItem = PracticeItem & { errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion" };
+export type MockItem = PracticeItem & {
+  errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion";
+  points: number;
+};
 
 export type MockExam = {
   id: string;
@@ -39,5 +70,11 @@ export type MockExam = {
   variant: "A" | "B" | "I";
   title: string;
   suggestedMinutes: number;
+  maxPoints: number;
   items: MockItem[];
+};
+
+export type HandwrittenTopic = {
+  content: TopicContent;
+  exams: { A: MockExam; B: MockExam };
 };

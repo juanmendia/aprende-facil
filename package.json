@@ -7,7 +7,9 @@
     "build": "next build --turbopack && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/access-validity.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --import ./scripts/alias-register.mjs --test src/lib/access-validity.test.ts src/lib/answers.test.ts src/lib/topic-review.test.ts src/lib/validate-content.test.ts src/lib/serve-guard.test.ts",
+    "validate:content": "node --experimental-strip-types --import ./scripts/alias-register.mjs scripts/validate-content.ts",
     "db:migrate": "node scripts/migrate.mjs",
     "catalog": "node scripts/build-catalog.mjs"
   },

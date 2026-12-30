@@ -2,6 +2,7 @@ import { requireAuth } from "@/lib/session";
 import { sql } from "@/lib/db";
 import { catalog, getTopic } from "@/lib/catalog";
 import { getTopicContent } from "@/lib/pedagogy";
+import { assertTopicServable } from "@/lib/approved-topics";
 import { json } from "@/lib/http";
 import { resolveAccessWindow } from "@/lib/access-validity";
 
@@ -31,7 +32,7 @@ export async function GET(request: Request) {
     [auth.accountId],
   );
 
-  const topics = entitlements.map((row) => {
+  const topics = entitlements.filter((row) => assertTopicServable(row.topic_id, auth)).map((row) => {
     const topic = getTopic(row.topic_id);
     const topicAttempts = attempts.filter((a) => a.topic_ids.includes(row.topic_id) && a.score != null);
     const lastScore = topicAttempts[0]?.score ?? null;
@@ -62,11 +63,16 @@ export async function GET(request: Request) {
     },
     topics,
     weakTopics: topics.filter((t) => t.weak),
-    attempts: attempts.map((a) => ({
-      examId: a.exam_id,
-      score: a.score,
-      submittedAt: a.submitted_at,
-      diagnosis: a.diagnosis_json ? JSON.parse(a.diagnosis_json) : null,
-    })),
+    attempts: attempts
+      .filter((a) => {
+        const ids = JSON.parse(a.topic_ids) as string[];
+        return ids.every((id) => assertTopicServable(id, auth));
+      })
+      .map((a) => ({
+        examId: a.exam_id,
+        score: a.score,
+        submittedAt: a.submitted_at,
+        diagnosis: a.diagnosis_json ? JSON.parse(a.diagnosis_json) : null,
+      })),
   });
 }

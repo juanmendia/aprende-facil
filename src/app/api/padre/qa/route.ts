@@ -2,7 +2,7 @@ import { requireAuth } from "@/lib/session";
 import { sql } from "@/lib/db";
 import { bad, json, readJson } from "@/lib/http";
 import { sameSiteWrite } from "@/lib/rate-limit";
-import { configuredOwnerEmail, ensureOwnerAccount, normalizeEmail } from "@/lib/owner";
+import { configuredOwnerEmail, normalizeEmail } from "@/lib/owner";
 import { hashPassword, passwordProblem } from "@/lib/password";
 import { randomCode, randomId } from "@/lib/crypto";
 
@@ -38,14 +38,7 @@ export async function POST(request: Request) {
   if (problem) return bad(problem);
 
   if (body?.owner) {
-    await ensureOwnerAccount(email, body.displayName || "QA Administrador");
-    const passwordHash = await hashPassword(password);
-    await sql(
-      `insert into owner_credentials (email, password_hash, updated_at)
-       values ($1, $2, now())
-       on conflict (email) do update set password_hash = excluded.password_hash, updated_at = now()`,
-      [email, passwordHash],
-    );
+    return bad("El único dueño es OWNER_EMAIL. Esta ruta no puede crear ni elevar cuentas dueño.", 403);
   } else {
     const existing = (await sql<{ id: string }>("select id from accounts where email = $1", [email]))[0];
     if (!existing) {

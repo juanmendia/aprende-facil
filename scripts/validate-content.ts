@@ -1,0 +1,386 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { handwrittenTopics, MODEL_TOPIC_IDS } from "../src/content/index.ts";
+import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
+import { correctChoiceIndex, shuffleChoicesForItem } from "../src/lib/choice-order.ts";
+import type { AnswerStep, MockExam, PracticeItem, TopicContent } from "../src/lib/pedagogy-types.ts";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const catalog = JSON.parse(readFileSync(path.join(root, "src/data/catalog.json"), "utf8")) as {
+  topics: { id: string; title: string; subtopics: string[]; subject: string }[];
+};
+const approved = JSON.parse(readFileSync(path.join(root, "src/data/approved-topics.json"), "utf8")) as {
+  revisado_aprobado: Array<string | { id?: string; revisor?: string; fecha?: string; commit?: string }>;
+};
+
+function approvedIds() {
+  return approved.revisado_aprobado.map((entry) => (typeof entry === "string" ? entry : String(entry.id ?? "").trim())).filter(Boolean);
+}
+
+const SHARE_THRESHOLD = 0.08;
+const SIMILARITY_THRESHOLD = 0.18;
+const MIN_EXPLANATION_WORDS = 250;
+const errors: string[] = [];
+
+function fail(message: string) {
+  errors.push(message);
+}
+
+function normalizeText(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/\$[^$]*\$/g, " ")
+    .replace(/\d+(?:[.,]\d+)?/g, "#")
+    .replace(/[^a-zñ#\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function sentencesOf(value: string) {
+  return value
+    .split(/[\n.!?]+/)
+    .map((part) => normalizeText(part))
+    .filter((part) => part.split(" ").length >= 6);
+}
+
+function ngrams(value: string, n = 4) {
+  const tokens = normalizeText(value).split(" ").filter(Boolean);
+  const grams = new Set<string>();
+  for (let i = 0; i <= tokens.length - n; i++) grams.add(tokens.slice(i, i + n).join(" "));
+  return grams;
+}
+
+function jaccard(a: Set<string>, b: Set<string>) {
+  if (!a.size || !b.size) return 0;
+  let shared = 0;
+  for (const item of a) if (b.has(item)) shared += 1;
+  return shared / (a.size + b.size - shared);
+}
+
+function explanationText(content: TopicContent) {
+  return [
+    content.summary60s,
+    ...content.microSteps.map((step) => `${step.title} ${step.body}`),
+    ...content.workedExamples.map((example) => `${example.title} ${example.body}`),
+    ...content.typicalErrors,
+  ].join(" ");
+}
+
+function wordCount(value: string) {
+  return value
+    .replace(/\$[^$]*\$/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+}
+
+function collectItems(content: TopicContent, exams: { A: MockExam; B: MockExam }) {
+  return [...content.diagnostic, ...content.practice, ...content.miniCheck, ...exams.A.items, ...exams.B.items];
+}
+
+function collectPrompts(content: TopicContent, exams: { A: MockExam; B: MockExam }) {
+  return collectItems(content, exams).map((item) => item.statement);
+}
+
+function shareRatio(a: string[], b: string[]) {
+  const setA = new Set(a);
+  const setB = new Set(b);
+  if (!setA.size || !setB.size) return 0;
+  let shared = 0;
+  for (const item of setA) if (setB.has(item)) shared += 1;
+  return shared / Math.min(setA.size, setB.size);
+}
+
+function answerNeedles(answer: string) {
+  return answer
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .split(/[^a-z0-9√]+/)
+    .filter((part) => part.length >= 4);
+}
+
+function statementLeaksAnswer(statement: string, answer: string) {
+  const text = statement.toLowerCase();
+  if (/escrib[ií]\s*:/i.test(statement) || /correcci[oó]n autom[aá]tica,\s*escrib/i.test(statement)) return true;
+  const needle = answer.trim().toLowerCase();
+  if (needle.length >= 4 && text.includes(needle) && !/\bo\b/.test(text)) return true;
+  if (/^-?\d+(?:[.,]\d+)?$/.test(needle)) {
+    const numeric = new RegExp(`(?:respuesta\\s+es|resultado\\s+es|vale)\\s+${needle.replace(".", "[.,]")}\\b`, "i");
+    if (numeric.test(statement)) return true;
+  }
+  return false;
+}
+
+function hintGivesInitials(hint: string) {
+  return /empieza(?:n)? con|empieza y termina|inicial(?:es)? de/i.test(hint);
+}
+
+function checkHints(topicId: string, items: PracticeItem[], label: string) {
+  const seen = new Map<string, string>();
+  for (const item of items) {
+    if (item.hints.length !== 4) fail(`${topicId}: ${label} ${item.id} no tiene 4 pistas.`);
+    const unique = new Set(item.hints.map((hint) => hint.trim().toLowerCase()));
+    if (unique.size !== item.hints.length) fail(`${topicId}: ${label} ${item.id} tiene pistas repetidas.`);
+    for (const hint of item.hints) {
+      const key = hint.trim().toLowerCase();
+      if (seen.has(key)) fail(`${topicId}: pista repetida entre ${seen.get(key)} y ${item.id}.`);
+      seen.set(key, item.id);
+      const answer = item.answer.trim().toLowerCase();
+      if (answer.length > 2 && hint.toLowerCase().includes(answer)) {
+        fail(`${topicId}: una pista de ${item.id} contiene la respuesta.`);
+      }
+      if (hintGivesInitials(hint)) fail(`${topicId}: una pista de ${item.id} da letras iniciales.`);
+      if (answer.length > 2 && hint.toLowerCase().includes(answer) === false) {
+        const foldedAnswer = answer.normalize("NFD").replace(/\p{M}/gu, "");
+        const foldedHint = hint.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+        if (foldedAnswer.length > 3 && foldedHint.includes(foldedAnswer)) {
+          fail(`${topicId}: una pista de ${item.id} contiene la respuesta.`);
+        }
+      }
+    }
+    if (statementLeaksAnswer(item.statement, item.answer)) {
+      fail(`${topicId}: el enunciado de ${item.id} escribe la respuesta.`);
+    }
+    for (const step of item.steps ?? []) {
+      if (statementLeaksAnswer(step.prompt, step.answer)) {
+        fail(`${topicId}: la consigna del paso ${step.id} escribe la respuesta.`);
+      }
+    }
+    for (const needle of answerNeedles(item.answer)) {
+      if (item.statement.toLowerCase().includes(`escribí: ${needle}`) || item.statement.toLowerCase().includes(`escribi: ${needle}`)) {
+        fail(`${topicId}: el enunciado de ${item.id} dicta la respuesta.`);
+      }
+    }
+  }
+}
+
+function checkMultipleChoiceOrder(topicId: string, items: PracticeItem[]) {
+  const mcItems = items.filter((item) => item.answerType === "mc" || (item.choices && item.choices.length > 0));
+  const positions: number[] = [];
+  for (const item of mcItems) {
+    if (!item.choices?.length) {
+      fail(`${topicId}: ${item.id} es de opción múltiple y no tiene choices.`);
+      continue;
+    }
+    if (correctChoiceIndex(item.choices, item.answer) < 0) {
+      fail(`${topicId}: la respuesta de ${item.id} no está entre las opciones.`);
+      continue;
+    }
+    const first = shuffleChoicesForItem(item.choices, item.id);
+    const second = shuffleChoicesForItem(item.choices, item.id);
+    if (first.join("|") !== second.join("|")) fail(`${topicId}: el orden de ${item.id} no es determinista.`);
+    const index = correctChoiceIndex(first, item.answer);
+    if (index < 0) fail(`${topicId}: al mezclar ${item.id} se perdió la opción correcta.`);
+    positions.push(index);
+  }
+  if (positions.length >= 3 && positions.every((index) => index === 0)) {
+    fail(`${topicId}: la opción correcta quedó siempre primera después de mezclar.`);
+  }
+  if (positions.length >= 3 && new Set(positions).size < 2) {
+    fail(`${topicId}: la opción correcta no cambia de posición entre ítems.`);
+  }
+}
+
+function checkKeys(topicId: string, items: PracticeItem[]) {
+  for (const item of items) {
+    if (item.steps?.length) {
+      const stepPoints = item.steps.reduce((sum, step) => sum + step.points, 0);
+      if ("points" in item && Math.abs(stepPoints - (item as PracticeItem & { points?: number }).points!) > 1e-9 && (item as { points?: number }).points != null) {
+        fail(`${topicId}: los pasos de ${item.id} no suman el puntaje del ítem.`);
+      }
+      for (const step of item.steps) checkOneKey(topicId, `${item.id}::${step.id}`, step);
+      const perfect = Object.fromEntries(item.steps.map((step) => [step.id, step.answer]));
+      if (!gradeItemResponse(item, "", perfect).ok) fail(`${topicId}: las claves de los pasos de ${item.id} no dan 100 %.`);
+      continue;
+    }
+    checkOneKey(topicId, item.id, item);
+    if (mentionsUnit(item.statement) && !item.steps?.length && !item.expectedUnit && (item.answerType === "numeric" || item.answerType === "expression")) {
+      fail(`${topicId}: ${item.id} pide una magnitud y no declara la unidad esperada.`);
+    }
+  }
+}
+
+function checkOneKey(
+  topicId: string,
+  itemId: string,
+  key: Pick<PracticeItem, "answer" | "answerType" | "accepted" | "invalid" | "expectedUnit" | "requireForm" | "check"> | AnswerStep,
+) {
+  const variants = [key.answer, ...(key.accepted ?? [])];
+  for (const variant of variants) {
+    const ok =
+      "prompt" in key
+        ? matchStep(variant, key)
+        : matchItem(variant, key);
+    if (!ok) fail(`${topicId}: la clave o variante «${variant}» de ${itemId} no es aceptada.`);
+  }
+  for (const bad of key.invalid ?? []) {
+    const ok =
+      "prompt" in key
+        ? matchStep(bad, key)
+        : matchItem(bad, key);
+    if (ok) fail(`${topicId}: la respuesta inválida «${bad}» de ${itemId} fue aceptada.`);
+  }
+  const numeric = key.answerType === "numeric" || key.answerType === "expression" || /^-?\d/.test(key.answer) || /^\(/.test(key.answer);
+  if (numeric) {
+    if (!key.check) fail(`${topicId}: ${itemId} no tiene verificación independiente de la clave.`);
+    else if (!key.check(key.answer)) fail(`${topicId}: la clave de ${itemId} no pasa la verificación independiente.`);
+  }
+  const prompt = "prompt" in key ? key.prompt : "";
+  if (mentionsUnit(prompt) && !key.expectedUnit) {
+    fail(`${topicId}: ${itemId} pide una magnitud y no declara la unidad esperada.`);
+  }
+}
+
+function mentionsUnit(text: string) {
+  return /\\text\{(?:cm|m|km|mm)\}|en metros|en cm|en km|en segundos|pulgadas|cm²|km²|pesos|\\\$/i.test(text);
+}
+
+function checkItems(topicId: string, items: PracticeItem[], expected: number, label: string) {
+  if (items.length < expected) fail(`${topicId}: ${label} tiene ${items.length} ítems; el mínimo es ${expected}.`);
+  const statements = items.map((item) => normalizeText(item.statement));
+  if (new Set(statements).size !== statements.length) fail(`${topicId}: ${label} tiene consignas duplicadas.`);
+}
+
+function checkTopic(topicId: string, requireSaleReady: boolean) {
+  const topic = catalog.topics.find((entry) => entry.id === topicId);
+  if (!topic) {
+    fail(`El tema ${topicId} no está en el catálogo.`);
+    return null;
+  }
+  const handwritten = handwrittenTopics[topicId];
+  if (!handwritten) {
+    fail(`${topicId} es comprable o modelo, pero no tiene contenido escrito a mano.`);
+    return null;
+  }
+  const { content, exams } = handwritten;
+  if (content.diagnostic.length < 4 || content.diagnostic.length > 5) {
+    fail(`${topicId}: el diagnóstico debe tener 4 o 5 ítems.`);
+  }
+  checkItems(topicId, content.practice, 12, "práctica");
+  const levels = { base: 0, estandar: 0, desafio: 0 };
+  for (const item of content.practice) levels[item.level] += 1;
+  if (levels.base !== 4 || levels.estandar !== 4 || levels.desafio !== 4) {
+    fail(`${topicId}: la práctica debe tener 4 Base, 4 Estándar y 4 Desafío.`);
+  }
+  const desafioJustifica = content.practice.some(
+    (item) => item.level === "desafio" && (item.steps?.length || /justific/i.test(item.statement)),
+  );
+  if (!desafioJustifica) fail(`${topicId}: ningún desafío pide justificación o demostración.`);
+  if (!content.practice.some((item) => item.level === "desafio" && item.selfCheck?.modelAnswer && item.selfCheck.rubric.length >= 3)) {
+    fail(`${topicId}: falta un desafío con justificación escrita, rúbrica y respuesta modelo.`);
+  }
+  if (content.miniCheck.length < 4) fail(`${topicId}: el mini-check tiene menos de 4 ítems.`);
+  if (!content.cheatSheet.trim()) fail(`${topicId}: falta el machete.`);
+  const words = wordCount(explanationText(content));
+  if (words < MIN_EXPLANATION_WORDS) fail(`${topicId}: la explicación tiene ${words} palabras; el mínimo es ${MIN_EXPLANATION_WORDS}.`);
+  if (content.workedExamples.length < 2) fail(`${topicId}: hacen falta al menos 2 ejemplos resueltos.`);
+  if (content.typicalErrors.length < 4) fail(`${topicId}: hacen falta al menos 4 errores típicos.`);
+  for (const sub of topic.subtopics) {
+    const hay = explanationText(content).toLowerCase();
+    const token = sub.toLowerCase().split(/[,\s]/).find((part) => part.length > 4);
+    if (token && !hay.includes(token.slice(0, 6))) {
+      fail(`${topicId}: la explicación no cubre el subtema «${sub}».`);
+    }
+  }
+  if (topicId === "MAT-10-U3-T1" && !/imagen/.test(explanationText(content).toLowerCase())) {
+    fail(`${topicId}: falta el conjunto imagen en la explicación.`);
+  }
+  if (topicId === "MAT-10-U3-T1" && !content.microSteps.some((step) => step.figure)) {
+    fail(`${topicId}: falta un gráfico de la parábola.`);
+  }
+  if (topicId === "MAT-09-U2-T4" && !content.microSteps.some((step) => step.figure)) {
+    fail(`${topicId}: falta un gráfico del método gráfico.`);
+  }
+  const allItems = collectItems(content, exams);
+  checkHints(topicId, allItems, "contenido");
+  checkMultipleChoiceOrder(topicId, allItems);
+  checkKeys(topicId, allItems);
+  for (const variant of ["A", "B"] as const) {
+    const exam = exams[variant];
+    if (exam.items.length < 6 || exam.items.length > 8) {
+      fail(`${topicId}: el simulacro ${variant} debe tener entre 6 y 8 consignas.`);
+    }
+    const points = exam.items.reduce((sum, item) => sum + item.points, 0);
+    if (Math.abs(points - 10) > 1e-9) fail(`${topicId}: el simulacro ${variant} suma ${points} puntos; debe sumar 10.`);
+    for (const item of exam.items) {
+      if (/desarrollo|justific/i.test(item.statement) && !item.steps?.length) {
+        fail(`${topicId}: ${item.id} pide desarrollo o justificación y no tiene pasos.`);
+      }
+    }
+  }
+  const statementsA = exams.A.items.map((item) => normalizeText(item.statement));
+  const statementsB = exams.B.items.map((item) => normalizeText(item.statement));
+  if (statementsA.join("|") === statementsB.join("|")) fail(`${topicId}: los simulacros A y B son iguales.`);
+  const practiceSet = new Set(content.practice.map((item) => normalizeText(item.statement)));
+  for (const statement of [...statementsA, ...statementsB]) {
+    if (practiceSet.has(statement)) fail(`${topicId}: un simulacro repite una consigna de la práctica.`);
+  }
+  if (requireSaleReady && !approvedIds().includes(topicId)) {
+    fail(`${topicId} se validó como comprable, pero no está en approved-topics.json.`);
+  }
+  return { topicId, content, exams };
+}
+
+const purchasable = approvedIds();
+const unknown = purchasable.filter((id) => !catalog.topics.some((topic) => topic.id === id));
+for (const id of unknown) fail(`approved-topics.json incluye un ID inexistente: ${id}`);
+for (const entry of approved.revisado_aprobado) {
+  if (typeof entry === "string" || !entry.id || !entry.revisor || !entry.fecha || !entry.commit) {
+    fail("Cada aprobación tiene que registrar id, revisor, fecha y commit.");
+    continue;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.fecha)) fail(`La fecha de ${entry.id} no es ISO.`);
+  if (!/^[0-9a-f]{7,40}$/i.test(entry.commit)) fail(`El commit de ${entry.id} no tiene forma de hash.`);
+}
+
+const checked = new Map<string, NonNullable<ReturnType<typeof checkTopic>>>();
+for (const id of MODEL_TOPIC_IDS) {
+  const result = checkTopic(id, false);
+  if (result) checked.set(id, result);
+}
+for (const id of purchasable) {
+  const before = errors.length;
+  const result = checkTopic(id, true);
+  if (result) checked.set(id, result);
+  if (errors.length > before) fail(`${id} está aprobado, pero no pasa el validador completo.`);
+}
+
+const comparable = [...checked.values()];
+for (let i = 0; i < comparable.length; i++) {
+  for (let j = i + 1; j < comparable.length; j++) {
+    const left = comparable[i];
+    const right = comparable[j];
+    const leftSentences = sentencesOf(explanationText(left.content));
+    const rightSentences = sentencesOf(explanationText(right.content));
+    const sentenceShare = shareRatio(leftSentences, rightSentences);
+    if (sentenceShare > SHARE_THRESHOLD) {
+      fail(`${left.topicId} y ${right.topicId} comparten ${(sentenceShare * 100).toFixed(1)} % de oraciones de explicación.`);
+    }
+    const promptShare = shareRatio(
+      collectPrompts(left.content, left.exams).map(normalizeText),
+      collectPrompts(right.content, right.exams).map(normalizeText),
+    );
+    if (promptShare > SHARE_THRESHOLD) {
+      fail(`${left.topicId} y ${right.topicId} comparten ${(promptShare * 100).toFixed(1)} % de consignas.`);
+    }
+    const similarity = jaccard(ngrams(explanationText(left.content)), ngrams(explanationText(right.content)));
+    if (similarity > SIMILARITY_THRESHOLD) {
+      fail(`${left.topicId} y ${right.topicId} tienen similitud ${(similarity * 100).toFixed(1)} % de 4-gramas.`);
+    }
+  }
+}
+
+if (errors.length) {
+  console.error("validate:content falló:");
+  for (const error of errors) console.error(`- ${error}`);
+  process.exit(1);
+}
+
+console.log(
+  `validate:content ok. Temas modelo: ${MODEL_TOPIC_IDS.join(", ")}. Temas comprables: ${purchasable.length}.`,
+);
+
+void answersMatch;

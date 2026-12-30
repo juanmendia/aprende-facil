@@ -3,6 +3,7 @@ import { sql } from "@/lib/db";
 import { catalog, getTopic } from "@/lib/catalog";
 import { json } from "@/lib/http";
 import { resolveAccessWindow } from "@/lib/access-validity";
+import { assertTopicServable } from "@/lib/approved-topics";
 
 export async function GET(request: Request) {
   const gate = await requireAuth(request);
@@ -33,7 +34,7 @@ export async function GET(request: Request) {
   const topics = [];
   for (const row of rows) {
     const topic = getTopic(row.topic_id);
-    if (!topic) continue;
+    if (!topic || !assertTopicServable(topic.id, auth)) continue;
     topics.push({
       id: topic.id,
       title: topic.title,

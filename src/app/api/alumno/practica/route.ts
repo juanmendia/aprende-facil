@@ -1,5 +1,6 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
-import { answersMatch, getTopicContent, maybeAiHint } from "@/lib/pedagogy";
+import { assertTopicServable } from "@/lib/approved-topics";
+import { getTopicContent, gradeItemResponse, maybeAiHint } from "@/lib/pedagogy";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { sql } from "@/lib/db";
@@ -13,16 +14,20 @@ export async function POST(request: Request) {
     topicId?: string;
     itemId?: string;
     answer?: string;
+    stepAnswers?: Record<string, string>;
     hintLevel?: number;
+    revealSelfCheck?: boolean;
     variant?: number;
   }>(request);
   if (!body?.topicId || !body.itemId) return bad("Faltan el tema o el ejercicio.");
-  if (!(await topicEntitled(auth.accountId, body.topicId))) return bad("Tema no habilitado.", 403);
+  if (!assertTopicServable(body.topicId, auth) || !(await topicEntitled(auth.accountId, body.topicId))) {
+    return bad("Tema no habilitado.", 403);
+  }
 
   const practiceLimit = await rateLimit(`practica:${auth.accountId}`, 80, 60_000);
   if (!practiceLimit.ok) return bad("Estás practicando demasiado rápido. Esperá un momento.", 429);
 
-  const content = getTopicContent(body.topicId, body.variant ?? 1);
+  const content = getTopicContent(body.topicId);
   if (!content) return bad("Tema no encontrado.", 404);
   const item = [...content.practice, ...content.diagnostic, ...content.miniCheck].find((p) => p.id === body.itemId);
   if (!item) return bad("Ejercicio no encontrado.", 404);
@@ -35,7 +40,13 @@ export async function POST(request: Request) {
     return json({ hint: ai || localHint, revealAnswer: false });
   }
 
-  const ok = answersMatch(body.answer ?? "", item.answer);
+  if (body.revealSelfCheck) {
+    if (!item.selfCheck) return bad("Este ejercicio no tiene autoevaluación.");
+    return json({ rubric: item.selfCheck.rubric, modelAnswer: item.selfCheck.modelAnswer, automatic: false });
+  }
+
+  const graded = gradeItemResponse(item, body.answer ?? "", body.stepAnswers);
+  const ok = graded.ok;
   await sql(
     `insert into progress (account_id, topic_id, mode, payload_json, updated_at)
      values ($1,$2,$3,$4, now())

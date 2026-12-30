@@ -1,4 +1,5 @@
 import { topicsFor, getTopic } from "@/lib/catalog";
+import { isTopicPurchasable, yearFullyApproved } from "@/lib/topic-review";
 import { quoteCart } from "@/lib/pricing";
 import { readAuth } from "@/lib/session";
 import { sql } from "@/lib/db";
@@ -17,10 +18,13 @@ export async function POST(request: Request) {
   }
 
   const available = topicsFor(body.subject, body.canonicalYear);
-  const allowed = new Set(available.filter((t) => t.status === "publicado_completo").map((t) => t.id));
+  const allowed = new Set(available.filter((t) => isTopicPurchasable(t)).map((t) => t.id));
   const topicIds = body.topicIds.filter((id) => allowed.has(id));
   if (topicIds.length !== body.topicIds.length) {
-    return bad("Solo se pueden cotizar temas publicados completos de esa materia y año.");
+    return bad("Solo se pueden cotizar temas revisados y aprobados de esa materia y año.");
+  }
+  if (!yearFullyApproved(body.subject, body.canonicalYear) && topicIds.length >= available.length) {
+    return bad("Materia completa no está disponible hasta que todos los temas del año estén aprobados.");
   }
   for (const id of topicIds) {
     const topic = getTopic(id);
