@@ -3,16 +3,18 @@ import { sql } from "@/lib/db";
 import { catalog, getTopic } from "@/lib/catalog";
 import { getTopicContent } from "@/lib/pedagogy";
 import { json } from "@/lib/http";
+import { resolveAccessWindow } from "@/lib/access-validity";
 
 export async function GET(request: Request) {
   const gate = await requireAuth(request, "padre");
   if ("error" in gate && gate.error) return gate.error;
   const auth = gate.auth!;
 
+  const previewUntil = resolveAccessWindow().validUntil;
   const entitlements = auth.owner
     ? catalog.topics.map((topic) => ({
         topic_id: topic.id,
-        valid_until: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
+        valid_until: previewUntil,
         subject: topic.subject,
         canonical_year: topic.canonicalYear,
       }))
@@ -48,10 +50,16 @@ export async function GET(request: Request) {
     };
   });
 
+  const access = resolveAccessWindow();
   return json({
     holderCode: auth.holderCode,
     displayName: auth.displayName,
     owner: auth.owner,
+    access: {
+      validUntil: access.validUntil,
+      previasSeason: access.previasSeason,
+      accessLabel: access.accessLabel,
+    },
     topics,
     weakTopics: topics.filter((t) => t.weak),
     attempts: attempts.map((a) => ({

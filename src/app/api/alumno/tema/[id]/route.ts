@@ -16,7 +16,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const topic = getTopic(id);
   if (!topic) return bad("Tema no encontrado.", 404);
   if (!(await topicEntitled(auth.accountId, id))) {
-    return bad("Este tema no está habilitado o la vigencia de 15 días ya venció.", 403);
+    return bad("Este tema no está habilitado o la vigencia ya venció.", 403);
   }
 
   const url = new URL(request.url);

@@ -4,6 +4,7 @@ import { readAuth } from "@/lib/session";
 import { sql } from "@/lib/db";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
+import { resolveAccessWindow } from "@/lib/access-validity";
 
 export async function POST(request: Request) {
   if (!sameSiteWrite(request)) return bad("No se pudo cotizar desde ese origen.", 403);
@@ -33,12 +34,20 @@ export async function POST(request: Request) {
 
   const auth = await readAuth(request);
   let owned: string[] = [];
+  let existingValidUntil: string | null = null;
   if (auth) {
     const rows = await sql<{ topic_id: string }>(
       "select topic_id from entitlements where account_id = $1 and subject = $2 and canonical_year = $3 and valid_until > now()",
       [auth.accountId, body.subject, body.canonicalYear],
     );
     owned = rows.map((r) => r.topic_id);
+    const access = (
+      await sql<{ valid_until: string }>(
+        "select valid_until from subject_access where account_id = $1 and subject = $2 and canonical_year = $3",
+        [auth.accountId, body.subject, body.canonicalYear],
+      )
+    )[0];
+    existingValidUntil = access?.valid_until ?? null;
   }
 
   const quote = quoteCart({
@@ -48,5 +57,14 @@ export async function POST(request: Request) {
     ownedTopicIds: owned,
     subjectTopicCount: available.length,
   });
-  return json({ quote, ownedTopicIds: owned });
+  const window = resolveAccessWindow({ existingValidUntil });
+  return json({
+    quote: {
+      ...quote,
+      validUntil: window.validUntil,
+      previasSeason: window.previasSeason,
+      accessLabel: window.accessLabel,
+    },
+    ownedTopicIds: owned,
+  });
 }

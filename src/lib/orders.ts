@@ -1,6 +1,6 @@
 import { sql } from "@/lib/db";
 import { randomId } from "@/lib/crypto";
-import { VALIDITY_DAYS } from "@/lib/pricing";
+import { isStillValid, resolveAccessWindow, toIso } from "@/lib/access-validity";
 import { getTopic } from "@/lib/catalog";
 
 export async function creditOrder(orderId: string, accountId: string) {
@@ -24,10 +24,10 @@ export async function creditOrder(orderId: string, accountId: string) {
       [accountId, quote.subject, quote.canonicalYear],
     )
   )[0];
-  const stillValid = existing && new Date(existing.valid_until).getTime() > Date.now();
+  const stillValid = existing && isStillValid(existing.valid_until);
   const validUntil = stillValid
-    ? existing.valid_until
-    : new Date(Date.now() + VALIDITY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    ? toIso(existing.valid_until)
+    : resolveAccessWindow().validUntil;
 
   await sql(
     `insert into subject_access (account_id, subject, canonical_year, valid_until)

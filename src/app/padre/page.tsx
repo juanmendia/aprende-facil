@@ -39,6 +39,11 @@ export default function ParentPage() {
   const [courtesyTopics, setCourtesyTopics] = useState("MAT-07-U1-T1");
   const [pending, setPending] = useState<PendingOrder[]>([]);
   const [ownerMsg, setOwnerMsg] = useState("");
+  const [access, setAccess] = useState<{ validUntil: string; previasSeason: boolean; accessLabel: string } | null>(null);
+
+  function formatUntil(iso: string) {
+    return new Date(iso).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+  }
 
   async function load() {
     const board = await fetch("/api/padre/tablero", { headers: deviceHeaders() });
@@ -50,6 +55,7 @@ export default function ParentPage() {
     setTopics(data.topics ?? []);
     setOwner(Boolean(data.owner));
     setAttempts(data.attempts ?? []);
+    setAccess(data.access ?? null);
     const dev = await fetch("/api/devices", { headers: deviceHeaders() });
     const d = await dev.json();
     setDevices(d.devices ?? []);
@@ -135,7 +141,13 @@ export default function ParentPage() {
       body: JSON.stringify({ email: courtesyEmail, topicIds }),
     });
     const data = await res.json();
-    setOwnerMsg(res.ok ? `Acceso de prueba otorgado por 15 días: ${(data.credited ?? []).join(", ")}` : data.error);
+    setOwnerMsg(
+      res.ok
+        ? data.validUntil
+          ? `Acceso de prueba otorgado hasta el ${formatUntil(data.validUntil)}: ${(data.credited ?? []).join(", ")}`
+          : `Acceso de prueba otorgado: ${(data.credited ?? []).join(", ")}`
+        : data.error,
+    );
   }
 
   async function approveOrder(orderId: string) {
@@ -146,7 +158,13 @@ export default function ParentPage() {
       body: JSON.stringify({ orderId }),
     });
     const data = await res.json();
-    setOwnerMsg(res.ok ? "La orden de prueba quedó aprobada y los temas se habilitaron por 15 días." : data.error);
+    setOwnerMsg(
+      res.ok
+        ? data.validUntil
+          ? `La orden de prueba quedó aprobada. Acceso hasta el ${formatUntil(data.validUntil)}.`
+          : "La orden de prueba quedó aprobada y los temas se habilitaron."
+        : data.error,
+    );
     load();
   }
 
@@ -161,7 +179,9 @@ export default function ParentPage() {
       )}
       {paid && (
         <p className="mt-3 rounded-xl bg-[#e8f3ef] px-3 py-2 text-sm text-study">
-          El pago se acreditó. Los temas ya están habilitados por 15 días.
+          {access?.previasSeason
+            ? `El pago se acreditó. Acceso hasta el ${formatUntil(topics.find((t) => !t.expired)?.validUntil ?? access.validUntil)} (materias pendientes / Escuela de Verano).`
+            : "El pago se acreditó. Los temas ya están habilitados por 15 días."}
         </p>
       )}
       {error && (
@@ -242,7 +262,11 @@ export default function ParentPage() {
 
           <form onSubmit={grantCourtesy} className="rounded-2xl bg-card p-4 space-y-3">
             <h2 className="text-2xl">Acceso de prueba o cortesía</h2>
-            <p className="text-sm text-muted">Otorgá temas a una cuenta familiar por la ventana fija de 15 días.</p>
+            <p className="text-sm text-muted">
+              {access?.previasSeason
+                ? `Otorgá temas a una cuenta familiar. ${access.accessLabel} · materias pendientes / Escuela de Verano.`
+                : "Otorgá temas a una cuenta familiar por la ventana fija de 15 días."}
+            </p>
             <input
               className="w-full rounded-xl border px-3 py-2"
               type="email"
@@ -286,7 +310,7 @@ export default function ParentPage() {
           <article key={t.id} className="rounded-2xl bg-card p-4">
             <p className="font-semibold">{t.title}</p>
             <p className="text-sm text-muted">
-              {t.id} · {t.expired ? "Vigencia vencida" : `Hasta ${new Date(t.validUntil).toLocaleDateString("es-AR")}`}
+              {t.id} · {t.expired ? "Vigencia vencida" : `Hasta ${formatUntil(t.validUntil)}`}
               {t.lastScore != null ? ` · Último simulacro: ${t.lastScore}` : " · Sin simulacro todavía"}
               {t.weak ? " · Tema flojo" : ""}
             </p>

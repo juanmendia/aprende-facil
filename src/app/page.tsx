@@ -36,6 +36,9 @@ type Quote = {
   tutorSavingsMath: number;
   seal: string;
   validityDays: number;
+  validUntil?: string;
+  previasSeason?: boolean;
+  accessLabel?: string;
 };
 
 export default function HomePage() {
@@ -288,7 +291,9 @@ export default function HomePage() {
               <p className="text-sm text-muted">
                 {formatArs(quote.price)}
                 {quote.savings > 0 ? ` · ahorrás ${formatArs(quote.savings)} (${quote.discountPct}%)` : ""}
-                {` · vigencia ${quote.validityDays} días`}
+                {quote.previasSeason && quote.accessLabel
+                  ? ` · ${quote.accessLabel} · materias pendientes / Escuela de Verano`
+                  : ` · vigencia ${quote.validityDays} días`}
               </p>
               {quote.nextStep && (
                 <p className="text-xs text-terra">
