@@ -1,33 +1,36 @@
 # Checklist de un tema publicable
 
-Un tema de Lengua y Literatura puede pasar a `publicado_completo` solo si cumple todos estos mínimos y una persona lo revisa.
+Un tema puede pasar a publicado solo si cumple los mínimos comunes, los de su materia y una revisión humana. La revisión tiene que quedar registrada con el nombre de quien revisa, la fecha y el resultado: aprobado, aprobado con cambios o no aprobado.
 
-## Contenido
+## Mínimos comunes
 
-- La explicación tiene al menos 250 palabras, micropasos propios, ejemplos y contraejemplos.
+- La explicación tiene al menos 250 palabras, micropasos propios, dos ejemplos resueltos y contraejemplos.
 - Hay 4 o 5 errores típicos, cada uno con error, causa y corrección.
-- Hay al menos un texto de lectura. En 1.º y 2.º año, 250 palabras; en 3.º y 4.º, 350; en 5.º y 6.º, 450. Los temas de literatura tienen al menos dos textos.
-- Las citas de obras canónicas son fieles a una edición de dominio público y los cortes están marcados con «[…]».
-
-## Práctica y simulacros
-
 - Hay 12 ejercicios distintos: 4 base, 4 estándar y 4 desafío.
 - Cada ejercicio tiene 4 pistas propias, graduales, que no revelan la respuesta.
-- Los simulacros A y B tienen 8 consignas cada uno, sin consignas compartidas con la práctica ni entre sí.
-- Cada simulacro incluye comprensión, desarrollo, análisis y una producción con extensión mínima.
-- La producción tiene rúbrica y una respuesta modelo completa, con la extensión mínima del año. El fragmento modelo, si existe, es solo un complemento.
-- La producción se autoevalúa y no suma puntos automáticos.
-
-## Corrección
-
-- Los ítems de análisis usan un campo por rol: sujeto, predicado, núcleo o clase de palabra.
-- Las respuestas interpretativas admiten las alternativas válidas declaradas y pueden dar puntaje parcial.
-- Todas las claves y variantes válidas dan 100 % en el corrector real.
-- Las variantes inválidas declaradas, como una inversión, una copia de la oración o una respuesta parcial, dan el puntaje esperado.
+- Los simulacros A y B no comparten consignas con la práctica ni entre sí, y sus puntajes suman 10.
+- El tema no repite oraciones, consignas ni pistas de otro tema publicado por encima del umbral del validador.
+- Todas las claves y variantes completas dan 100 % en el corrector, usando el mismo dato que recibe el alumno.
+- Las respuestas parciales e inválidas declaradas dan el puntaje esperado.
 - Un examen vacío da 0. La nota escolar se muestra aparte.
+- `npm test` y el validador de la materia pasan antes de la revisión humana.
 
-## Publicación
+## Lengua y Literatura
 
-- `npm run validate:lengua` y `npm test` pasan con las claves reales del tema.
-- Una revisión humana aprueba el tema antes de marcarlo como aprobado o publicarlo.
-- Mientras quede algún tema sin publicar, la materia no se puede comprar.
+- Hay al menos un texto de lectura. En 1.º y 2.º año, 250 palabras; en 3.º y 4.º, 350; en 5.º y 6.º, 450. Los temas de literatura tienen al menos dos textos.
+- Al menos 6 ejercicios trabajan sobre el texto del tema.
+- Las citas canónicas son fieles y los cortes están marcados con «[…]».
+- Los ítems de análisis usan un campo por rol: sujeto, predicado, núcleo o clase de palabra.
+- Cada simulacro incluye comprensión, desarrollo, análisis y una producción con extensión mínima.
+- La producción tiene rúbrica y una respuesta modelo completa. Se autoevalúa y no suma puntos automáticos.
+- `npm run validate:lengua` controla extensión, pistas, simulacros, claves y similitud entre temas publicados.
+
+## Matemática
+
+- El enunciado incluye todos los datos necesarios para resolverlo. La respuesta no puede estar escrita en el enunciado.
+- Las pistas no dan las iniciales ni el resultado.
+- El desarrollo se corrige por pasos, no solo por el resultado final.
+- La respuesta indica las unidades cuando el problema las pide.
+- Se aceptan respuestas equivalentes, como fracciones iguales o la misma cantidad escrita de otra forma.
+- Los distractores de opción múltiple corresponden a errores posibles del procedimiento.
+- El resultado y las unidades se verifican antes de publicar el tema.

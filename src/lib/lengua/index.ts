@@ -2,7 +2,7 @@ import { modelo07U4T1 } from "@/data/lengua/modelo-07-u4-t1";
 import { modelo09U3T3 } from "@/data/lengua/modelo-09-u3-t3";
 import { modelo11U1T2 } from "@/data/lengua/modelo-11-u1-t2";
 import type { ModeloItem, ModeloPack } from "@/data/lengua/types";
-import { orderChoices } from "@/lib/choice-order";
+import { prepareModeloItem } from "@/lib/lengua/prepare-item";
 import type { MockExam, MockItem, PracticeItem, TopicContent } from "@/lib/pedagogy-types";
 
 const packs: Record<string, ModeloPack> = {
@@ -11,29 +11,13 @@ const packs: Record<string, ModeloPack> = {
   [modelo11U1T2.id]: modelo11U1T2,
 };
 
-function defaultElements(item: ModeloItem) {
-  if (item.choices || item.selfCheck) return undefined;
-  const answerTokens = item.answer.split(/\s+/).filter(Boolean).length;
-  const paraphrases = (item.accepted ?? []).filter((phrase) => phrase.split(/\s+/).filter(Boolean).length >= Math.max(1, Math.ceil(answerTokens * 0.6)));
-  return [{ rol: "respuesta", valor: [item.answer, ...paraphrases] }];
-}
-
 function toPractice(topicId: string, prefix: string, items: ModeloItem[]): PracticeItem[] {
   return items.map((item, index) => ({
-    id: `${topicId}-${prefix}${index}`,
+    ...prepareModeloItem(topicId, prefix, item, index),
     level: item.level ?? "estandar",
-    statement: item.statement,
-    answerType: item.choices ? "mc" : "text",
-    choices: item.choices ? orderChoices(`${topicId}-${prefix}${index}`, item.choices) : undefined,
-    answer: item.answer,
-    accepted: item.accepted,
-    keywords: item.keywords,
-    elements: item.fields ? undefined : (item.elements ?? defaultElements(item)),
-    fields: item.fields,
-    forbidden: item.forbidden,
-    copies: item.copies,
-    valid: item.valid,
-    invalid: item.invalid,
+    elements: item.fields
+      ? undefined
+      : (item.elements ?? (item.choices || item.selfCheck ? undefined : [{ rol: "respuesta", valor: [item.answer, ...(item.accepted ?? []), ...(item.valid ?? [])] }])),
     explanation: item.explanation,
     hints: item.hints,
     errorTags: item.errorTags ?? ["conceptual"],

@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { orderChoices } from "../src/lib/choice-order.ts";
 import { gradeTextAnswer } from "../src/lib/grading-text.ts";
+import { prepareModeloItem, serializeFields } from "../src/lib/lengua/prepare-item.ts";
 
 function fail(message) {
   console.error(message);
@@ -206,16 +207,30 @@ for (const id of PUBLISHED) {
     }
   }
 
-  for (const item of [...pack.practice, ...pack.examA.items, ...pack.examB.items]) {
-    if (item.choices || item.selfCheck) continue;
+  const prepared = [
+    ...pack.practice.map((item, index) => prepareModeloItem(id, "p", item, index)),
+    ...pack.examA.items.map((item, index) => prepareModeloItem(id, "A", item, index)),
+    ...pack.examB.items.map((item, index) => prepareModeloItem(id, "B", item, index)),
+  ];
+  for (const item of prepared) {
+    if (item.answerType === "mc" || item.selfCheck) continue;
     const key = gradeTextAnswer(item.answer, item);
     if (key.ratio !== 1) fail(`${id}: la clave no da 100 %: ${item.statement}`);
     for (const variant of [...(item.accepted ?? []), ...(item.valid ?? [])]) {
       if (gradeTextAnswer(variant, item).ratio !== 1) fail(`${id}: la variante válida no da 100 %: ${variant}`);
     }
+    const serialized = serializeFields(item);
+    if (serialized && gradeTextAnswer(serialized, item).ratio !== 1) fail(`${id}: los campos serializados no dan 100 %: ${item.statement}`);
+    if (!item.invalid?.length) fail(`${id}: falta una respuesta inválida en ${item.statement}`);
+    if (!item.partial?.length) fail(`${id}: falta una respuesta parcial en ${item.statement}`);
     for (const invalid of item.invalid ?? []) {
       const ratio = gradeTextAnswer(invalid.text, item).ratio;
       if (ratio !== invalid.ratio) fail(`${id}: la variante inválida dio ${ratio} y se esperaba ${invalid.ratio}: ${invalid.text}`);
+    }
+    for (const partial of item.partial ?? []) {
+      const ratio = gradeTextAnswer(partial.text, item).ratio;
+      if (ratio !== partial.ratio) fail(`${id}: la respuesta parcial dio ${ratio} y se esperaba ${partial.ratio}: ${partial.text}`);
+      if (ratio >= 1) fail(`${id}: una respuesta parcial dio 100 %: ${partial.text}`);
     }
   }
 

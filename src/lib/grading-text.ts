@@ -17,6 +17,7 @@ export type TextGradeItem = {
   copies?: string[];
   valid?: string[];
   invalid?: InvalidCase[];
+  partial?: InvalidCase[];
 };
 
 export type TextGrade = {
@@ -75,8 +76,18 @@ function parseStructured(given: string): Record<string, string> | null {
   }
 }
 
-function fieldHit(value: string, field: KeyElement) {
-  return field.valor.some((accepted) => foldAnswer(value) === foldAnswer(accepted) || affirmsKey(value, accepted));
+function fieldHit(value: string, field: KeyElement, fields: KeyElement[]) {
+  const folded = foldAnswer(value);
+  const own = field.valor.some((accepted) => folded === foldAnswer(accepted) || affirmsKey(value, accepted));
+  if (!own) return false;
+  const mixed = fields.some((other) => {
+    if (other.rol === field.rol) return false;
+    return other.valor.some((accepted) => {
+      if (!affirmsKey(value, accepted)) return false;
+      return !field.valor.some((mine) => hasPhrase(mine, accepted));
+    });
+  });
+  return !mixed;
 }
 
 function gradeFields(given: string, fields: KeyElement[]): TextGrade {
@@ -91,7 +102,7 @@ function gradeFields(given: string, fields: KeyElement[]): TextGrade {
       const match = folded.match(new RegExp(`(?:^|\\s)${label.replace(/\s+/g, "\\s+")}\\s+(.+?)(?=\\s+(?:${fields.map((item) => foldAnswer(item.rol).replace(/\s+/g, "\\s+")).join("|")})\\b|$)`));
       value = match?.[1] ?? "";
     }
-    if (value && fieldHit(value, field)) matched.push(field.rol);
+    if (value && fieldHit(value, field, fields)) matched.push(field.rol);
     else missing.push(field.rol);
   }
   const ratio = fields.length ? matched.length / fields.length : 0;
@@ -136,6 +147,10 @@ export function gradeTextAnswer(given: string, item: TextGradeItem): TextGrade {
   const declared = [item.answer, ...(item.accepted ?? []), ...(item.valid ?? [])].map(foldAnswer);
   if (declared.includes(folded)) {
     return { ratio: 1, ok: true, matched: (item.fields ?? item.elements ?? []).map((element) => element.rol), missing: [] };
+  }
+  const partial = (item.partial ?? []).find((entry) => foldAnswer(entry.text) === folded);
+  if (partial) {
+    return { ratio: partial.ratio, ok: false, matched: [], missing: (item.fields ?? item.elements ?? []).map((element) => element.rol) };
   }
 
   if ((item.copies ?? []).some((copy) => foldAnswer(copy) === folded)) return empty;

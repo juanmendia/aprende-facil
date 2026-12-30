@@ -3,55 +3,49 @@ import test from "node:test";
 import { modelo07U4T1 } from "../data/lengua/modelo-07-u4-t1.ts";
 import { modelo09U3T3 } from "../data/lengua/modelo-09-u3-t3.ts";
 import { modelo11U1T2 } from "../data/lengua/modelo-11-u1-t2.ts";
+import { prepareModeloItem, serializeFields } from "./lengua/prepare-item.ts";
 import { gradeTextAnswer } from "./grading-text.ts";
-import type { ModeloItem, ModeloPack } from "../data/lengua/types.ts";
+import type { ModeloPack } from "../data/lengua/types.ts";
 
 const packs: ModeloPack[] = [modelo07U4T1, modelo09U3T3, modelo11U1T2];
 
-function gradable(pack: ModeloPack) {
-  return [...pack.practice, ...pack.examA.items, ...pack.examB.items].filter((item) => !item.choices && !item.selfCheck);
-}
-
-function grade(item: ModeloItem, text: string) {
-  return gradeTextAnswer(text, item).ratio;
+function preparedItems(pack: ModeloPack) {
+  return [
+    ...pack.practice.map((item, index) => prepareModeloItem(pack.id, "p", item, index)),
+    ...pack.examA.items.map((item, index) => prepareModeloItem(pack.id, "A", item, index)),
+    ...pack.examB.items.map((item, index) => prepareModeloItem(pack.id, "B", item, index)),
+  ].filter((item) => item.answerType !== "mc" && !item.selfCheck);
 }
 
 for (const pack of packs) {
-  test(`${pack.id}: las claves y variantes válidas dan 100 %`, () => {
-    for (const item of gradable(pack)) {
-      assert.equal(grade(item, item.answer), 1, `${pack.id}: clave «${item.answer}»`);
+  test(`${pack.id}: las claves preparadas dan 100 %`, () => {
+    for (const item of preparedItems(pack)) {
+      assert.equal(gradeTextAnswer(item.answer, item).ratio, 1, item.statement);
       for (const variant of [...(item.accepted ?? []), ...(item.valid ?? [])]) {
-        assert.equal(grade(item, variant), 1, `${pack.id}: variante «${variant}»`);
+        assert.equal(gradeTextAnswer(variant, item).ratio, 1, variant);
       }
+      const serialized = serializeFields(item);
+      if (serialized) assert.equal(gradeTextAnswer(serialized, item).ratio, 1, item.statement);
     }
   });
 
-  test(`${pack.id}: las variantes inválidas dan el puntaje declarado`, () => {
-    for (const item of gradable(pack)) {
+  test(`${pack.id}: cada ítem abierto declara una inválida y una parcial`, () => {
+    for (const item of preparedItems(pack)) {
+      assert.ok(item.invalid?.length, item.statement);
+      assert.ok(item.partial?.length, item.statement);
       for (const invalid of item.invalid ?? []) {
-        assert.equal(grade(item, invalid.text), invalid.ratio, `${pack.id}: inválida «${invalid.text}»`);
+        assert.equal(gradeTextAnswer(invalid.text, item).ratio, invalid.ratio, invalid.text);
+      }
+      for (const partial of item.partial ?? []) {
+        const ratio = gradeTextAnswer(partial.text, item).ratio;
+        assert.equal(ratio, partial.ratio, partial.text);
+        assert.ok(ratio < 1, partial.text);
       }
     }
   });
 }
 
-test("07 B7 acepta las denominaciones de «dos» y rechaza «marcadores» solo", () => {
-  const item = modelo07U4T1.examB.items.find((entry) => entry.statement.includes("dos marcadores"));
-  assert.ok(item);
-  for (const variant of [
-    "numeral y modifica a marcadores",
-    "numeral cardinal y modifica a marcadores",
-    "adjetivo numeral y modifica a marcadores",
-    "cuantificador y modifica a marcadores",
-    "determinante numeral y modifica a marcadores",
-  ]) {
-    assert.equal(grade(item, variant), 1);
-  }
-  assert.equal(grade(item, "marcadores"), 0);
-});
-
-test("11 B4 acepta la clave aunque contenga «no se la ve»", () => {
-  const item = modelo11U1T2.examB.items.find((entry) => entry.statement.includes("Ricuerdo"));
-  assert.ok(item);
-  assert.equal(grade(item, item.answer), 1);
+test("07 EJ10 da crédito parcial a «ustedes»", () => {
+  const item = prepareModeloItem("LEN-07-U4-T1", "p", modelo07U4T1.practice[9], 9);
+  assert.equal(gradeTextAnswer("ustedes", item).ratio, 0.5);
 });

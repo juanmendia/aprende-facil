@@ -22,6 +22,7 @@ export type PracticeItem = {
   copies?: string[];
   valid?: string[];
   invalid?: { text: string; ratio: number }[];
+  partial?: { text: string; ratio: number }[];
   explanation: string;
   hints: [string, string, string, string];
   errorTags: string[];
