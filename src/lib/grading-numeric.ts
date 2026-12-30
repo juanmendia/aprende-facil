@@ -1,5 +1,5 @@
 const UNIT_PATTERN =
-  /(?:cm\^?2|m\^?2|mm\^?2|km\^?2|cm²|m²|mm²|km²|cm|mm|km|m|kg|g|l|ml|hs?|min|s|°|grados?)$/i;
+  /(cm\^?2|m\^?2|mm\^?2|km\^?2|cm²|m²|mm²|km²|pulgadas?|cm|mm|km|m|kg|g|ml|l|hs|h|min|°|grados?)$/i;
 
 function unifyApostrophes(value: string) {
   return value.replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'");
@@ -9,8 +9,27 @@ function stripAssignment(value: string) {
   return value.replace(/^[a-z]\s*=\s*/i, "").trim();
 }
 
-function stripUnits(value: string) {
-  return value.replace(UNIT_PATTERN, "").trim();
+export function extractUnit(value: string) {
+  const text = unifyApostrophes(value).trim().toLowerCase().replace(/\s+/g, "");
+  const seconds = text.match(/^(-?\d+(?:[.,]\d+)?)s$/i);
+  if (seconds) return "s";
+  const match = text.match(UNIT_PATTERN);
+  if (!match) return null;
+  const raw = match[1].toLowerCase().replace("²", "^2");
+  if (raw === "hs") return "h";
+  if (raw.startsWith("grado")) return "°";
+  if (raw.startsWith("pulgada")) return "pulgadas";
+  return raw;
+}
+
+function stripKnownUnit(value: string) {
+  const text = unifyApostrophes(value).trim();
+  const unit = extractUnit(text);
+  if (!unit) return text;
+  if (/^(-?\d+(?:[.,]\d+)?)\s*s$/i.test(text.replace(/\s+/g, ""))) {
+    return text.replace(/s$/i, "").trim();
+  }
+  return text.replace(UNIT_PATTERN, "").trim();
 }
 
 function normalizeNumericText(value: string) {
@@ -18,7 +37,7 @@ function normalizeNumericText(value: string) {
   text = text.replace(/\s+/g, "");
   text = text.replace(/,/g, ".");
   text = stripAssignment(text);
-  text = stripUnits(text);
+  text = stripKnownUnit(text).replace(/\s+/g, "");
   if (text.startsWith("+")) text = text.slice(1);
   if (/^\.\d+$/.test(text)) text = `0${text}`;
   if (/^-\.\d+$/.test(text)) text = `-0${text.slice(1)}`;
@@ -82,9 +101,47 @@ function pairMatch(given: string, expected: string) {
   return Math.abs(ax - bx) < 1e-9 && Math.abs(ay - by) < 1e-9;
 }
 
-export function numericAnswersMatch(given: string, expected: string) {
+function unitsCompatible(given: string, expectedUnit?: string) {
+  const givenUnit = extractUnit(given);
+  if (!givenUnit) return true;
+  if (!expectedUnit) return true;
+  return givenUnit === expectedUnit.toLowerCase().replace("²", "^2");
+}
+
+function radicalValue(value: string) {
+  const text = compactExpression(value);
+  const simple = text.match(/^√(\d+(?:\.\d+)?)$/);
+  if (simple) return Math.sqrt(Number(simple[1]));
+  const coeff = text.match(/^(-?\d+(?:\.\d+)?)√(\d+(?:\.\d+)?)$/);
+  if (coeff) return Number(coeff[1]) * Math.sqrt(Number(coeff[2]));
+  return numericValue(value);
+}
+
+function factorKey(value: string) {
+  const text = compactExpression(value);
+  const factors = [...text.matchAll(/\(([^)]+)\)/g)].map((match) => match[1]);
+  if (factors.length < 2) return null;
+  return factors.sort().join("|");
+}
+
+export function numericAnswersMatch(
+  given: string,
+  expected: string,
+  options?: { expectedUnit?: string; requireForm?: boolean },
+) {
   if (!given.trim()) return false;
+  if (!unitsCompatible(given, options?.expectedUnit)) return false;
   if (pairMatch(given, expected)) return true;
+  if (!options?.requireForm) {
+    const givenRadical = radicalValue(given);
+    const expectedRadical = radicalValue(expected);
+    if (givenRadical != null && expectedRadical != null && Math.abs(givenRadical - expectedRadical) < 1e-9) {
+      return true;
+    }
+    const givenFactors = factorKey(given);
+    const expectedFactors = factorKey(expected);
+    if (givenFactors && expectedFactors && givenFactors === expectedFactors) return true;
+  }
   const na = numericValue(given);
   const nb = numericValue(expected);
   if (na != null && nb != null && Math.abs(na - nb) < 1e-9) return true;

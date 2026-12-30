@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { Shell } from "@/components/Shell";
+import { Figure } from "@/components/Figure";
 import { MathText } from "@/components/MathText";
 import { deviceHeaders } from "@/lib/device";
 
@@ -13,11 +14,13 @@ type Item = {
   choices?: string[];
   hints: string[];
   level?: string;
+  figure?: string;
+  steps?: { id: string; prompt: string; points: number }[];
 };
 type Content = {
   summary60s: string;
-  microSteps: { title: string; body: string }[];
-  workedExamples: { title: string; body: string }[];
+  microSteps: { title: string; body: string; figure?: string }[];
+  workedExamples: { title: string; body: string; figure?: string }[];
   typicalErrors: string[];
   practice: Item[];
   cheatSheet: string;
@@ -28,7 +31,14 @@ type Exam = {
   id: string;
   title: string;
   suggestedMinutes: number;
-  items: { id: string; statement: string; choices?: string[]; points?: number }[];
+  items: {
+    id: string;
+    statement: string;
+    choices?: string[];
+    points?: number;
+    figure?: string;
+    steps?: { id: string; prompt: string; points: number }[];
+  }[];
 };
 
 const MODES = [
@@ -58,6 +68,7 @@ export default function TopicStudyPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [clock, setClock] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  const [stepAnswers, setStepAnswers] = useState<Record<string, string>>({});
   const [checkAnswers, setCheckAnswers] = useState<Record<string, string>>({});
   const [checkFeedback, setCheckFeedback] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
@@ -115,7 +126,12 @@ export default function TopicStudyPage() {
     const res = await fetch("/api/alumno/practica", {
       method: "POST",
       headers: deviceHeaders(),
-      body: JSON.stringify({ topicId: params.id, itemId: practiceItem.id, answer }),
+      body: JSON.stringify({
+        topicId: params.id,
+        itemId: practiceItem.id,
+        answer,
+        stepAnswers: Object.fromEntries((practiceItem.steps ?? []).map((step) => [step.id, stepAnswers[step.id] ?? ""])),
+      }),
     });
     const data = await res.json();
     setFeedback(data.ok ? `Bien. ${data.explanation}` : data.explanation);
@@ -178,6 +194,7 @@ export default function TopicStudyPage() {
               <section key={item.id} className="rounded-2xl bg-card p-4">
                 <p className="mb-1 text-xs text-muted">Ítem {index + 1} de {content.diagnostic.length}</p>
                 <MathText text={item.statement} />
+                <Figure svg={item.figure} />
                 <input
                   className="mt-3 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
                   value={checkAnswers[item.id] ?? ""}
@@ -217,12 +234,14 @@ export default function TopicStudyPage() {
               <section key={s.title} className="rounded-2xl bg-card p-4">
                 <h3 className="text-lg">{s.title}</h3>
                 <MathText className="mt-2" text={s.body} />
+                <Figure svg={s.figure} />
               </section>
             ))}
             {content.workedExamples.map((s) => (
               <section key={s.title} className="rounded-2xl bg-card p-4">
                 <h3 className="text-lg">{s.title}</h3>
                 <MathText className="mt-2" text={s.body} />
+                <Figure svg={s.figure} />
               </section>
             ))}
             <section className="rounded-2xl bg-card p-4">
@@ -273,7 +292,19 @@ export default function TopicStudyPage() {
               Ejercicio {Math.min(itemIndex + 1, practiceItems.length)} de {practiceItems.length} en este nivel
             </p>
             <MathText text={practiceItem.statement} />
-            {practiceItem.choices ? (
+            <Figure svg={practiceItem.figure} />
+            {practiceItem.steps?.length ? (
+              practiceItem.steps.map((step) => (
+                <label key={step.id} className="mt-3 block text-sm">
+                  {step.prompt}
+                  <input
+                    className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                    value={stepAnswers[step.id] ?? ""}
+                    onChange={(e) => setStepAnswers((prev) => ({ ...prev, [step.id]: e.target.value }))}
+                  />
+                </label>
+              ))
+            ) : practiceItem.choices ? (
               <div className="mt-3 space-y-2">
                 {practiceItem.choices.map((c) => (
                   <button
@@ -342,19 +373,42 @@ export default function TopicStudyPage() {
             {content.miniCheck.map((item) => (
               <section key={item.id} className="rounded-2xl bg-card p-4">
                 <MathText text={item.statement} />
-                <input
-                  className="mt-3 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
-                  value={checkAnswers[item.id] ?? ""}
-                  onChange={(e) => setCheckAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                  placeholder="Tu respuesta"
-                />
+                <Figure svg={item.figure} />
+                {item.steps?.length ? (
+                  item.steps.map((step) => (
+                    <label key={step.id} className="mt-3 block text-sm">
+                      {step.prompt}
+                      <input
+                        className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                        value={checkAnswers[`${item.id}::${step.id}`] ?? ""}
+                        onChange={(e) =>
+                          setCheckAnswers((prev) => ({ ...prev, [`${item.id}::${step.id}`]: e.target.value }))
+                        }
+                      />
+                    </label>
+                  ))
+                ) : (
+                  <input
+                    className="mt-3 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                    value={checkAnswers[item.id] ?? ""}
+                    onChange={(e) => setCheckAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                    placeholder="Tu respuesta"
+                  />
+                )}
                 <button
                   className="mt-3 rounded-xl bg-ink px-4 py-2 text-white"
                   onClick={async () => {
                     const res = await fetch("/api/alumno/practica", {
                       method: "POST",
                       headers: deviceHeaders(),
-                      body: JSON.stringify({ topicId: params.id, itemId: item.id, answer: checkAnswers[item.id] ?? "" }),
+                      body: JSON.stringify({
+                        topicId: params.id,
+                        itemId: item.id,
+                        answer: checkAnswers[item.id] ?? "",
+                        stepAnswers: Object.fromEntries(
+                          (item.steps ?? []).map((step) => [step.id, checkAnswers[`${item.id}::${step.id}`] ?? ""]),
+                        ),
+                      }),
                     });
                     const data = await res.json();
                     setCheckFeedback((prev) => ({
@@ -409,7 +463,18 @@ export default function TopicStudyPage() {
                       {item.points != null ? ` · ${item.points} punto${item.points === 1 ? "" : "s"}` : ""}
                     </p>
                     <MathText text={item.statement} />
-                    {item.choices ? (
+                    <Figure svg={item.figure} />
+                    {item.steps?.length ? (
+                      item.steps.map((step) => (
+                        <label key={step.id} className="mt-2 block text-sm">
+                          {step.prompt} · {String(step.points).replace(".", ",")} punto{step.points === 1 ? "" : "s"}
+                          <input
+                            className="mt-1 w-full rounded-xl border px-3 py-2"
+                            onChange={(e) => setAnswers((a) => ({ ...a, [`${item.id}::${step.id}`]: e.target.value }))}
+                          />
+                        </label>
+                      ))
+                    ) : item.choices ? (
                       <div className="mt-2 space-y-1">
                         {item.choices.map((c) => (
                           <label key={c} className="flex gap-2 text-sm">

@@ -1,5 +1,16 @@
 export type PracticeLevel = "base" | "estandar" | "desafio";
 
+export type AnswerStep = {
+  id: string;
+  prompt: string;
+  answer: string;
+  accepted?: string[];
+  invalid?: string[];
+  answerType?: "numeric" | "expression" | "text" | "mc";
+  expectedUnit?: string;
+  points: number;
+};
+
 export type PracticeItem = {
   id: string;
   level: PracticeLevel;
@@ -7,6 +18,12 @@ export type PracticeItem = {
   answerType: "numeric" | "expression" | "text" | "mc";
   choices?: string[];
   answer: string;
+  accepted?: string[];
+  invalid?: string[];
+  expectedUnit?: string;
+  requireForm?: boolean;
+  steps?: AnswerStep[];
+  figure?: string;
   explanation: string;
   hints: [string, string, string, string];
   errorTags: string[];
@@ -15,6 +32,7 @@ export type PracticeItem = {
 export type LessonBlock = {
   title: string;
   body: string;
+  figure?: string;
 };
 
 export type TopicContent = {

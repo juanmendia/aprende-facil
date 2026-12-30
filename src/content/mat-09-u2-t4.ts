@@ -1,4 +1,5 @@
 import type { HandwrittenTopic } from "../lib/pedagogy-types";
+import { linesSvg } from "./figures";
 import { item, mockItem } from "./helpers";
 
 const topicId = "MAT-09-U2-T4";
@@ -31,14 +32,14 @@ export const mat09u2t4: HandwrittenTopic = {
           "Mirá si alguna variable ya quedó sola.",
           "Cuando $y$ está escrita en función de $x$, se puede reemplazar.",
           "Ese reemplazo tiene un nombre de método.",
-          "El nombre empieza con sus.",
+          "Cuando una incógnita ya está despejada, se reemplaza esa expresión en la otra ecuación.",
         ],
         { errorTags: ["conceptual"] },
       ),
       item(
         `${topicId}-d3`,
         "base",
-        "Si dos rectas se cortan en un solo punto, el sistema es compatible determinado, compatible indeterminado o incompatible?",
+        "¿Si dos rectas se cortan en un solo punto, el sistema es compatible determinado, compatible indeterminado o incompatible?",
         "compatible determinado",
         "Un único punto de corte significa una única solución: el sistema es compatible determinado.",
         [
@@ -86,6 +87,13 @@ export const mat09u2t4: HandwrittenTopic = {
       {
         title: "Interpretación gráfica y clasificación",
         body: "Cada ecuación lineal $ax+by=c$ representa una recta. Resolver el sistema es buscar los puntos comunes. Si las rectas se cortan, hay una solución: compatible determinado. Si coinciden, hay infinitas soluciones: compatible indeterminado; al operar se llega a una identidad como $0=0$. Si son paralelas distintas, no hay solución: incompatible; al operar se llega a una contradicción como $0=5$. El gráfico ayuda a ver el caso, pero la solución exacta se obtiene con un método algebraico y se verifica en las dos ecuaciones.",
+        figure: linesSvg({
+          title: "y = x + 1 e y = -x + 5",
+          lines: [
+            { m: 1, b: 1, color: "#0F6E56", label: "y=x+1" },
+            { m: -1, b: 5, color: "#B45309", label: "y=-x+5" },
+          ],
+        }),
       },
       {
         title: "Problemas con sistemas",
@@ -108,7 +116,7 @@ export const mat09u2t4: HandwrittenTopic = {
     ],
     typicalErrors: [
       "Error: resolver una sola ecuación y dar un valor de $x$ sin hallar $y$. Causa: se trata el sistema como si fuera una ecuación de primer grado. Corrección: la solución es un par que tiene que cumplir las dos ecuaciones.",
-      "Error: al sustituir, reemplazar solo en un término y no en toda la expresión. Causa: se pierde el paréntesis. Corrección: si $y=3x-2$, hay que escribir $2x+(3x-2)$, no $2x+3x-2$ a medias ni $2x+3x-2$ olvidando el signo.",
+      "Error: al sustituir, olvidar el paréntesis y escribir $2x+3x-2$ cuando correspondía $2x+(3x-2)$. Causa: se reemplaza $y$ solo en el primer término. Corrección: si $y=3x-2$, toda la expresión $3x-2$ entra entre paréntesis.",
       "Error: en reducción, restar ecuaciones cuando los coeficientes ya son opuestos. Causa: se aplica siempre la resta. Corrección: si los coeficientes son opuestos, se suman; si son iguales, se restan.",
       "Error: concluir que hay infinitas soluciones cuando las rectas son paralelas. Causa: se confunde indeterminado con incompatible. Corrección: paralelas distintas no se cortan, así que no hay solución; la misma recta sí da infinitas.",
       "Error: no verificar el par en las dos ecuaciones. Causa: se confía en la última cuenta. Corrección: reemplazar $x$ e $y$ en ambas y comprobar que cierran.",
@@ -149,7 +157,7 @@ export const mat09u2t4: HandwrittenTopic = {
         "compatible indeterminado",
         "La segunda ecuación es el doble de la primera: es la misma recta. Hay infinitas soluciones.",
         [
-          "Compará si una ecuación es múltiplo de la otra.",
+              "Fijate si los coeficientes de la segunda son el doble de la primera.",
           "Si lo es, y también coinciden los términos independientes en la misma proporción, las rectas coinciden.",
           "Eso no da una solución única ni ninguna solución.",
           "El nombre combina compatible con indeterminado.",
@@ -159,7 +167,7 @@ export const mat09u2t4: HandwrittenTopic = {
       item(
         `${topicId}-p4`,
         "base",
-        "Despejá $y$ en la ecuación $x+y=11$. Escribí la expresión en función de $x$.",
+        "Despejá $y$ en la ecuación $x+y=11$. Escribí la expresión en función de $x$. Si no se pide una forma única, vale una equivalente.",
         "11-x",
         "Restando $x$ en ambos miembros: $y=11-x$.",
         [
@@ -168,7 +176,7 @@ export const mat09u2t4: HandwrittenTopic = {
           "Pasá $x$ al otro miembro cambiando el signo.",
           "La expresión queda como un número menos $x$.",
         ],
-        { answerType: "expression", errorTags: ["procedimiento"] },
+        { answerType: "expression", errorTags: ["procedimiento"], accepted: ["11-x", "-x+11", "-x + 11"] },
       ),
       item(
         `${topicId}-p5`,
@@ -243,7 +251,7 @@ export const mat09u2t4: HandwrittenTopic = {
       item(
         `${topicId}-p10`,
         "desafio",
-        "Resolvé $\\begin{cases} 2x+y=7 \\\\ 4x+2y=14 \\end{cases}$. Si hay infinitas soluciones, escribí infinitas. Si no hay, escribí ninguna.",
+        "Resolvé $\\begin{cases} 2x+y=7 \\\\ 4x+2y=14 \\end{cases}$. Justificá si hay una, infinitas o ninguna solución. Escribí infinitas, ninguna o el par.",
         "infinitas",
         "La segunda es el doble de la primera. Es la misma recta, así que hay infinitas soluciones.",
         [
@@ -252,7 +260,31 @@ export const mat09u2t4: HandwrittenTopic = {
           "Si lo es en todos los términos, no hay un único par.",
           "Tampoco es una contradicción.",
         ],
-        { errorTags: ["conceptual"] },
+        {
+          errorTags: ["conceptual", "justificacion"],
+          accepted: ["infinitas", "infinitas soluciones", "hay infinitas soluciones"],
+          invalid: ["ninguna", "no tiene solucion"],
+          steps: [
+            {
+              id: "p10-c",
+              prompt: "¿La segunda ecuación es múltiplo de la primera? Respondé sí o no.",
+              answer: "sí",
+              accepted: ["sí", "si", "verdadero"],
+              invalid: ["no"],
+              answerType: "text",
+              points: 1,
+            },
+            {
+              id: "p10-r",
+              prompt: "¿Cuántas soluciones hay? Escribí infinitas o ninguna.",
+              answer: "infinitas",
+              accepted: ["infinitas", "infinitas soluciones"],
+              invalid: ["ninguna", "una"],
+              answerType: "text",
+              points: 1,
+            },
+          ],
+        },
       ),
       item(
         `${topicId}-p11`,
@@ -310,7 +342,7 @@ export const mat09u2t4: HandwrittenTopic = {
           "No se despeja primero una variable.",
           "Se busca que una incógnita desaparezca al sumar.",
           "A veces hay que multiplicar antes.",
-          "El nombre empieza con red.",
+          "Ese método busca que una incógnita desaparezca al sumar las ecuaciones.",
         ],
         { errorTags: ["conceptual"] },
       ),
@@ -415,16 +447,38 @@ export const mat09u2t4: HandwrittenTopic = {
           item(
             `${topicId}-A4`,
             "estandar",
-            "Consigna 4 (1,5 puntos). Desarrollo. Clasificá $\\begin{cases} 3x-y=4 \\\\ 6x-2y=8 \\end{cases}$ y justificá. Para la corrección automática, escribí compatible indeterminado, compatible determinado o incompatible.",
+            "Consigna 4 (1,5 puntos). Desarrollo. Clasificá $\\begin{cases} 3x-y=4 \\\\ 6x-2y=8 \\end{cases}$ y justificá. Completá los dos pasos.",
             "compatible indeterminado",
             "La segunda es el doble de la primera, así que es la misma recta. Hay infinitas soluciones: compatible indeterminado.",
             [
-              "Compará si una ecuación es múltiplo de la otra.",
+              "En A4, compará si la segunda ecuación es el doble de la primera.",
               "Mirá también el término independiente.",
               "Si todo se duplica, las rectas coinciden.",
               "Ese caso no tiene una única solución.",
             ],
-            { errorTags: ["justificacion"] },
+            {
+              errorTags: ["justificacion"],
+              steps: [
+                {
+                  id: "A4-c",
+                  prompt: "Paso 1. Clasificá el sistema.",
+                  answer: "compatible indeterminado",
+                  accepted: ["compatible indeterminado", "indeterminado"],
+                  invalid: ["incompatible", "compatible determinado"],
+                  answerType: "text",
+                  points: 0.75,
+                },
+                {
+                  id: "A4-j",
+                  prompt: "Paso 2. Justificá: ¿la segunda ecuación es múltiplo de la primera? Respondé sí o no.",
+                  answer: "sí",
+                  accepted: ["sí", "si"],
+                  invalid: ["no"],
+                  answerType: "text",
+                  points: 0.75,
+                },
+              ],
+            },
           ),
           "justificacion",
           1.5,
@@ -437,7 +491,7 @@ export const mat09u2t4: HandwrittenTopic = {
             "(3, 7/3)",
             "Sumando: $6x=18$, $x=3$. Entonces $6+3y=13$, $3y=7$, $y=\\dfrac{7}{3}$. El par es $\\left(3,\\dfrac{7}{3}\\right)$.",
             [
-              "Los coeficientes de $y$ ya son opuestos.",
+              "En este sistema, los términos en $y$ se cancelan al sumar.",
               "Sumá las ecuaciones.",
               "Hallá $x$ primero.",
               "Después despejá $y$; puede quedar una fracción.",
@@ -451,7 +505,7 @@ export const mat09u2t4: HandwrittenTopic = {
           item(
             `${topicId}-A6`,
             "desafio",
-            "Consigna 6 (1,5 puntos). Interpretación gráfica. Las rectas $y=x+1$ e $y=-2x+7$ se cortan. ¿Cuál es la ordenada del punto de corte?",
+            "Consigna 6 (1,5 puntos). Interpretación gráfica. Mirá el gráfico de $y=x+1$ e $y=-2x+7$. ¿Cuál es la ordenada del punto de corte?",
             "3",
             "Igualando: $x+1=-2x+7$, $3x=6$, $x=2$, $y=3$.",
             [
@@ -460,7 +514,17 @@ export const mat09u2t4: HandwrittenTopic = {
               "Hallá primero $x$.",
               "Después reemplazá en $y=x+1$.",
             ],
-            { answerType: "numeric", errorTags: ["calculo"] },
+            {
+              answerType: "numeric",
+              errorTags: ["calculo"],
+              figure: linesSvg({
+                title: "Corte de y=x+1 e y=-2x+7",
+                lines: [
+                  { m: 1, b: 1, color: "#0F6E56", label: "y=x+1" },
+                  { m: -2, b: 7, color: "#B45309", label: "y=-2x+7" },
+                ],
+              }),
+            },
           ),
           "calculo",
           1.5,
@@ -478,7 +542,39 @@ export const mat09u2t4: HandwrittenTopic = {
               "Sustituí en la recaudación.",
               "Simplificá dividiendo por $50$ si te conviene.",
             ],
-            { answerType: "numeric", errorTags: ["procedimiento"] },
+            {
+              answerType: "numeric",
+              errorTags: ["procedimiento"],
+              steps: [
+                {
+                  id: "A7-p",
+                  prompt: "Paso 1. Escribí la ecuación de la cantidad de pasajeros.",
+                  answer: "a+e=30",
+                  accepted: ["a+e=30", "a + e = 30"],
+                  invalid: ["a+e=9750"],
+                  answerType: "expression",
+                  points: 0.5,
+                },
+                {
+                  id: "A7-s",
+                  prompt: "Paso 2. Después de sustituir, ¿cuánto da 150a?",
+                  answer: "2250",
+                  accepted: ["2250", "150a=2250"],
+                  invalid: ["9750"],
+                  answerType: "numeric",
+                  points: 0.5,
+                },
+                {
+                  id: "A7-a",
+                  prompt: "Paso 3. ¿Cuántos adultos viajan?",
+                  answer: "15",
+                  accepted: ["15"],
+                  invalid: ["30", "12"],
+                  answerType: "numeric",
+                  points: 1,
+                },
+              ],
+            },
           ),
           "procedimiento",
           2,
@@ -522,7 +618,7 @@ export const mat09u2t4: HandwrittenTopic = {
               "No se suma para eliminar.",
               "Tampoco se reemplaza una expresión dentro de la otra, aunque después se pueda.",
               "La idea central es igualar dos despejes de la misma variable.",
-              "El nombre empieza con igua.",
+              "Se despeja la misma variable en las dos ecuaciones y se igualan esas expresiones.",
             ],
             { errorTags: ["conceptual"] },
           ),
@@ -539,7 +635,7 @@ export const mat09u2t4: HandwrittenTopic = {
             [
               "Igualá las dos expresiones de $y$.",
               "Pasá las $x$ a un miembro y los números al otro.",
-              "Resolvé $3x=9$.",
+              "Despejá $x$ de la ecuación que quedó en una sola incógnita.",
               "Después calculá $y=2x+5$.",
             ],
             { errorTags: ["procedimiento"] },
@@ -551,16 +647,38 @@ export const mat09u2t4: HandwrittenTopic = {
           item(
             `${topicId}-B4`,
             "estandar",
-            "Consigna 4 (1,5 puntos). Desarrollo. Clasificá $\\begin{cases} x-y=2 \\\\ 2x-2y=6 \\end{cases}$. Para la corrección automática, escribí compatible determinado, compatible indeterminado o incompatible.",
+            "Consigna 4 (1,5 puntos). Desarrollo. Clasificá $\\begin{cases} x-y=2 \\\\ 2x-2y=6 \\end{cases}$ y justificá. Completá los dos pasos.",
             "incompatible",
             "Al duplicar la primera queda $2x-2y=4$, que contradice $2x-2y=6$. No hay solución.",
             [
               "Compará la segunda con el doble de la primera.",
               "Los coeficientes se duplican, pero el término independiente no pasa de $2$ a $4$.",
               "Aparece una contradicción.",
-              "Ese caso no tiene solución.",
+              "Si aparece una contradicción, no hay ningún par que cumpla las dos.",
             ],
-            { errorTags: ["justificacion"] },
+            {
+              errorTags: ["justificacion"],
+              steps: [
+                {
+                  id: "B4-c",
+                  prompt: "Paso 1. Clasificá el sistema.",
+                  answer: "incompatible",
+                  accepted: ["incompatible", "no tiene solución", "no tiene solucion"],
+                  invalid: ["compatible determinado", "compatible indeterminado"],
+                  answerType: "text",
+                  points: 0.75,
+                },
+                {
+                  id: "B4-j",
+                  prompt: "Paso 2. Al duplicar la primera, ¿qué término independiente debería tener la segunda si fueran la misma recta?",
+                  answer: "4",
+                  accepted: ["4"],
+                  invalid: ["6", "2"],
+                  answerType: "numeric",
+                  points: 0.75,
+                },
+              ],
+            },
           ),
           "justificacion",
           1.5,
@@ -573,8 +691,8 @@ export const mat09u2t4: HandwrittenTopic = {
             "(3, 2)",
             "Sumando: $4x=12$, $x=3$, $y=2$.",
             [
-              "Los coeficientes de $y$ son opuestos.",
-              "Sumá las ecuaciones.",
+              "En B5, los términos en $y$ se cancelan al sumar.",
+              "Sumá las dos ecuaciones de B5.",
               "Hallá $x$.",
               "Después usá $x-y=1$.",
             ],
@@ -587,7 +705,7 @@ export const mat09u2t4: HandwrittenTopic = {
           item(
             `${topicId}-B6`,
             "desafio",
-            "Consigna 6 (1,5 puntos). Desarrollo. Explicá qué se ve en el gráfico cuando un sistema es compatible determinado. Para la corrección automática, escribí: se cortan en un punto.",
+            "Consigna 6 (1,5 puntos). Desarrollo. Explicá qué se ve en el gráfico cuando un sistema es compatible determinado. Respondé en una frase breve.",
             "se cortan en un punto",
             "Cada ecuación es una recta. Si el sistema es compatible determinado, las rectas se cortan en un único punto, que es la solución.",
             [
@@ -596,7 +714,31 @@ export const mat09u2t4: HandwrittenTopic = {
               "Eso corresponde a un único corte.",
               "No son paralelas ni coincidentes.",
             ],
-            { errorTags: ["justificacion"] },
+            {
+              errorTags: ["justificacion"],
+              accepted: ["se cortan en un punto", "las rectas se cortan en un unico punto", "hay un solo corte"],
+              invalid: ["son paralelas", "coinciden"],
+              steps: [
+                {
+                  id: "B6-r",
+                  prompt: "Paso 1. ¿Las rectas se cortan, coinciden o son paralelas?",
+                  answer: "se cortan",
+                  accepted: ["se cortan", "se cortan en un punto"],
+                  invalid: ["coinciden", "son paralelas"],
+                  answerType: "text",
+                  points: 0.75,
+                },
+                {
+                  id: "B6-n",
+                  prompt: "Paso 2. ¿En cuántos puntos se cortan?",
+                  answer: "1",
+                  accepted: ["1", "un punto", "uno"],
+                  invalid: ["0", "infinitos"],
+                  answerType: "text",
+                  points: 0.75,
+                },
+              ],
+            },
           ),
           "justificacion",
           1.5,
@@ -614,7 +756,32 @@ export const mat09u2t4: HandwrittenTopic = {
               "Podés trabajar con $l+a=17$ y $l-a=5$.",
               "Sumá para hallar el largo.",
             ],
-            { answerType: "numeric", errorTags: ["procedimiento"] },
+            {
+              answerType: "numeric",
+              errorTags: ["procedimiento"],
+              expectedUnit: "cm",
+              steps: [
+                {
+                  id: "B7-p",
+                  prompt: "Paso 1. A partir del perímetro, ¿cuánto vale largo más ancho?",
+                  answer: "17",
+                  accepted: ["17", "l+a=17"],
+                  invalid: ["34", "5"],
+                  answerType: "numeric",
+                  points: 0.75,
+                },
+                {
+                  id: "B7-l",
+                  prompt: "Paso 2. ¿Cuánto mide el largo, en cm?",
+                  answer: "11",
+                  accepted: ["11", "11 cm"],
+                  invalid: ["6", "17"],
+                  answerType: "numeric",
+                  expectedUnit: "cm",
+                  points: 1.25,
+                },
+              ],
+            },
           ),
           "procedimiento",
           2,

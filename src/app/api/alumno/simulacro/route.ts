@@ -64,6 +64,8 @@ export async function POST(request: Request) {
           answerType: it.answerType,
           choices: it.choices,
           points: it.points,
+          figure: it.figure,
+          steps: it.steps?.map((step) => ({ id: step.id, prompt: step.prompt, points: step.points })),
         })),
       },
     });

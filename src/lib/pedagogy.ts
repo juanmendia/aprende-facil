@@ -1,11 +1,11 @@
 import { getHandwrittenTopic } from "@/content";
 import { getTopic } from "@/lib/catalog";
-import { answersMatch, normalizeAnswer } from "@/lib/answers";
+import { answersMatch, gradeItemResponse, normalizeAnswer } from "@/lib/answers";
 import { shuffleChoicesForItem } from "@/lib/choice-order";
 import { gradeFromPoints, gradingScale } from "@/lib/grading-scale";
 import type { MockExam, MockItem, PracticeItem, TopicContent } from "@/lib/pedagogy-types";
 
-export { answersMatch, normalizeAnswer };
+export { answersMatch, gradeItemResponse, normalizeAnswer };
 
 function reviewStub(topicId: string, title: string): TopicContent {
   return {
@@ -91,14 +91,15 @@ export function gradeExam(exam: MockExam, answers: Record<string, string>) {
   let pointsEarned = 0;
   const diagnosis = { conceptual: 0, procedimiento: 0, calculo: 0, justificacion: 0 };
   const detail = exam.items.map((it) => {
-    const given = answers[it.id] ?? "";
-    const ok = given.trim() ? answersMatch(given, it.answer, it.answerType) : false;
-    if (ok) {
-      correct += 1;
-      pointsEarned += it.points;
-    } else {
-      diagnosis[it.errorType] += 1;
-    }
+    const stepAnswers = Object.fromEntries(
+      (it.steps ?? []).map((step) => [step.id, answers[`${it.id}::${step.id}`] ?? ""]),
+    );
+    const graded = gradeItemResponse(it, answers[it.id] ?? "", stepAnswers);
+    const earned = it.steps?.length ? graded.earned : graded.ok ? it.points : 0;
+    const ok = graded.ok;
+    if (ok) correct += 1;
+    else diagnosis[it.errorType] += 1;
+    pointsEarned += earned;
     return {
       id: it.id,
       ok,
@@ -106,7 +107,7 @@ export function gradeExam(exam: MockExam, answers: Record<string, string>) {
       explanation: it.explanation,
       errorType: it.errorType,
       points: it.points,
-      earned: ok ? it.points : 0,
+      earned,
     };
   });
   const pointsTotal = exam.maxPoints || exam.items.reduce((sum, item) => sum + item.points, 0);
