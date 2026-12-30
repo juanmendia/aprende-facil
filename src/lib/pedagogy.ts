@@ -1,5 +1,6 @@
 import { getTopic, type Topic } from "@/lib/catalog";
 import { deepContent } from "@/lib/deep-content";
+import { getLenguaContent } from "@/lib/lengua";
 import { explainSubtopic, workedExample } from "@/lib/lesson-notes";
 import type { MockExam, MockItem, PracticeItem, PracticeLevel, TopicContent } from "@/lib/pedagogy-types";
 import { hashSeed, intBetween, mulberry32, pick } from "@/lib/rng";
@@ -337,7 +338,8 @@ function generatedBase(topic: Topic): TopicContent {
     });
   }
 
-  const practice = topic.subject === "MAT" ? mathPractice(topic, 1) : englishPractice(topic, 1);
+  const practice =
+    topic.subject === "MAT" ? mathPractice(topic, 1) : topic.subject === "LEN" ? [] : englishPractice(topic, 1);
   const diagnostic = practice.slice(0, 4).map((p, i) => ({ ...p, id: `${topic.id}-d${i}`, level: "base" as const }));
   const miniCheck = practice.slice(4, 10).map((p, i) => ({ ...p, id: `${topic.id}-m${i}` }));
 
@@ -364,6 +366,7 @@ function generatedBase(topic: Topic): TopicContent {
 export function getTopicContent(topicId: string, variant = 1): TopicContent | null {
   const topic = getTopic(topicId);
   if (!topic) return null;
+  if (topic.subject === "LEN") return getLenguaContent(topicId, variant);
   const base = generatedBase(topic);
   const deep = deepContent[topicId];
   const merged: TopicContent = { ...base, ...deep, topicId };

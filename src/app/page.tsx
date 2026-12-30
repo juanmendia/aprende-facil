@@ -134,7 +134,7 @@ export default function HomePage() {
   return (
     <Shell>
       <section className="mb-8 rounded-3xl bg-ink px-5 py-8 text-paper">
-        <p className="text-sm uppercase tracking-[0.18em] text-amber">Piloto · Matemática e Inglés</p>
+        <p className="text-sm uppercase tracking-[0.18em] text-amber">Piloto · Matemática, Inglés y Lengua</p>
         <h1 className="mt-2 max-w-2xl text-3xl leading-tight sm:text-4xl">
           El temario completo, visible antes de pagar.
         </h1>
@@ -190,6 +190,7 @@ export default function HomePage() {
               <option value="">Elegí la materia</option>
               <option value="MAT">Matemática</option>
               <option value="ING">Inglés</option>
+              <option value="LEN">Lengua y Literatura</option>
             </select>
           </label>
           <label className="text-sm">

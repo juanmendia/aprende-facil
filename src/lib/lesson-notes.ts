@@ -30,11 +30,20 @@ export function explainSubtopic(topic: Topic, subtopic: string) {
   if (topic.subject === "MAT") {
     return `En “${subtopic}” el procedimiento importa tanto como el resultado. Escribí los datos, elegí la operación o la propiedad que corresponde a ${topic.title.toLowerCase()}, resolvé paso a paso y verificá si el resultado tiene sentido en el problema.`;
   }
+  if (topic.subject === "LEN") {
+    return `En “${subtopic}” leé la consigna, volvé al texto o a la definición y justificá con una pista concreta. En Lengua no alcanza con una palabra suelta: explicá el sentido.`;
+  }
   return `“${subtopic}” se practica en una oración completa. Primero armá la forma correcta, después usala en una situación escolar: presentarte, contar una experiencia o dar una opinión. Revisá concordancia, tiempo verbal y orden de las palabras.`;
 }
 
 export function workedExample(topic: Topic, index: number) {
   const sub = topic.subtopics[index] ?? topic.subtopics[0];
+  if (topic.subject === "LEN") {
+    return {
+      title: `Ejemplo ${index + 1}`,
+      body: `Consigna tipo prueba sobre “${sub}”. Leé el texto o la definición, marcá la pista y respondé con una justificación breve. Después revisá si tu respuesta se sostiene sin copiar el ejemplo.`,
+    };
+  }
   if (topic.subject === "ING") {
     return {
       title: `Ejemplo ${index + 1}`,

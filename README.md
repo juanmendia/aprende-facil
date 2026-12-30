@@ -1,8 +1,8 @@
 # Aprende Fácil
 
-Apoyo escolar online para primaria y secundaria en Argentina. Matemática e Inglés, años canónicos 7 a 12. Pago único por tema, vigencia fija de 15 días, sin suscripción.
+Apoyo escolar online para primaria y secundaria en Argentina. Matemática, Inglés y Lengua y Literatura, años canónicos 7 a 12. Pago único por tema, vigencia fija de 15 días, sin suscripción.
 
-El catálogo tiene 24 jurisdicciones y 115 temas. Las familias entran con correo y contraseña. Cada cuenta admite como máximo 2 dispositivos. El alumno se vincula con un código o QR generado por el adulto.
+El catálogo tiene 24 jurisdicciones y los temas publicados de Matemática, Inglés y Lengua y Literatura. Las familias entran con correo y contraseña. Cada cuenta admite como máximo 2 dispositivos. El alumno se vincula con un código o QR generado por el adulto.
 
 ## Desarrollo local
 
