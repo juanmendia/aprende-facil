@@ -1,0 +1,4 @@
+{
+  "comment": "Revisores habilitados para registrar una aprobación. Un revisor que no figure acá no habilita ningún tema.",
+  "revisores": ["Sofía"]
+}

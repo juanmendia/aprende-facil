@@ -123,9 +123,9 @@ export async function requireAuth(request: Request, role?: SessionRole) {
 
 export async function topicEntitled(accountId: string, topicId: string) {
   const owner = await sql<{ is_owner: boolean }>("select is_owner from accounts where id = $1", [accountId]);
+  const { assertTopicServable } = await import("@/lib/approved-topics");
+  if (!assertTopicServable(topicId, { owner: Boolean(owner[0]?.is_owner) })) return false;
   if (owner[0]?.is_owner) return Boolean(getTopic(topicId));
-  const { isTopicPurchasable } = await import("@/lib/approved-topics");
-  if (!isTopicPurchasable(topicId)) return false;
   const rows = await sql<{ valid_until: string }>(
     "select valid_until from entitlements where account_id = $1 and topic_id = $2",
     [accountId, topicId],

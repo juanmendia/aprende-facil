@@ -1,4 +1,5 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
+import { assertTopicServable } from "@/lib/approved-topics";
 import { getTopic } from "@/lib/catalog";
 import { getTopicContent, getTopicExam } from "@/lib/pedagogy";
 import { bad, json } from "@/lib/http";
@@ -15,7 +16,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const { id } = await context.params;
   const topic = getTopic(id);
   if (!topic) return bad("Tema no encontrado.", 404);
-  if (!(await topicEntitled(auth.accountId, id))) {
+  if (!assertTopicServable(id, auth) || !(await topicEntitled(auth.accountId, id))) {
     return bad("Este tema no está habilitado o la vigencia ya venció.", 403);
   }
 

@@ -381,7 +381,7 @@ export const mat09u2t4: HandwrittenTopic = {
           "Sustituí en la otra.",
           "El precio del alfajor queda solo al final.",
         ],
-        { answerType: "numeric", errorTags: ["procedimiento"] },
+        { answerType: "numeric", errorTags: ["procedimiento"], expectedUnit: "pesos" },
       ),
     ],
     studyTogether:
@@ -557,20 +557,21 @@ export const mat09u2t4: HandwrittenTopic = {
               steps: [
                 {
                   id: "A7-p",
-                  prompt: "Paso 1. Si $a$ son los adultos y $e$ los estudiantes, o si usás $x$ e $y$, escribí la ecuación de la cantidad de pasajeros.",
+                  prompt: "Paso 1. Elegí dos letras para adultos y estudiantes y escribí una ecuación que diga que juntos son $30$.",
                   answer: "a+e=30",
-                  accepted: ["a+e=30", "a + e = 30", "e+a=30", "x+y=30", "y+x=30"],
-                  invalid: ["a+e=9750"],
+                  accepted: ["a+e=30", "a=30-e", "30=a+e", "a+e-30=0", "m+n=30"],
+                  invalid: ["a+e=9750", "a+e=29"],
                   answerType: "expression",
                   points: 0.5,
                 },
                 {
                   id: "A7-s",
-                  prompt: "Paso 2. Después de sustituir, ¿cuánto da 150a?",
+                  prompt: "Paso 2. Después de sustituir, ¿cuánto da $150$ por la cantidad de adultos, en pesos?",
                   answer: "2250",
-                  accepted: ["2250", "150a=2250"],
+                  accepted: ["2250", "2250 pesos", "$2250"],
                   invalid: ["9750"],
                   answerType: "numeric",
+                  expectedUnit: "pesos",
                   points: 0.5,
                 },
                 {

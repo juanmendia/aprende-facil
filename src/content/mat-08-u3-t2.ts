@@ -697,7 +697,7 @@ export const mat08u3t2: HandwrittenTopic = {
           item(
             `${topicId}-B4`,
             "estandar",
-            "Consigna 4 (1,5 puntos). Desarrollo. Indicá qué criterio usarías si conocés dos ángulos y el lado comprendido, y justificá. Completá los dos pasos.",
+            "Consigna 4 (1,5 puntos). Desarrollo. Indicá qué criterio usarías si conocés dos ángulos y el lado comprendido, y justificá. Completá los tres pasos.",
             "ALA",
             "El criterio es ALA: dos ángulos y el lado comprendido. Con esos datos el tercer ángulo queda determinado porque la suma es $180^\\circ$, y el triángulo queda rígido.",
             [

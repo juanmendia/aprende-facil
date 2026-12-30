@@ -9,6 +9,26 @@ function num(answer: string) {
   return numericValue(answer);
 }
 
+function passengerSum(answer: string, total: number) {
+  const text = answer.toLowerCase().replace(/\s+/g, "");
+  const unique = [...new Set([...text.matchAll(/[a-z]/g)].map((match) => match[0]))];
+  if (unique.length !== 2 || text.split("=").length !== 2) return false;
+  const [u, v] = unique;
+  const holds = (left: number, right: number) => {
+    const expr = text.replaceAll(u, `(${left})`).replaceAll(v, `(${right})`);
+    if (!/^[0-9+\-*/().=]+$/.test(expr)) return false;
+    const [lhs, rhs] = expr.split("=");
+    try {
+      const a = Function(`return (${lhs})`)();
+      const b = Function(`return (${rhs})`)();
+      return typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 1e-8;
+    } catch {
+      return false;
+    }
+  };
+  return holds(12, total - 12) && holds(7, total - 7) && holds(0, total) && !holds(12, 12);
+}
+
 function pairOf(answer: string) {
   const text = answer.toLowerCase().replace(/[()]/g, " ");
   const labeled = [...text.matchAll(/([xy])\s*=\s*([+-]?\d+(?:[.,]\d+)?(?:\/[+-]?\d+)?)/g)];
@@ -49,7 +69,7 @@ const checks: Record<string, (answer: string) => boolean> = {
   },
   "MAT-08-U3-T2-p2": (answer) => {
     const c = num(answer);
-    return c != null && close(9 * 9 + 12 * 12, c * c);
+    return c != null && c > 0 && close(9 * 9 + 12 * 12, c * c);
   },
   "MAT-08-U3-T2-p5": (answer) => {
     const leg = num(answer);
@@ -167,10 +187,7 @@ const checks: Record<string, (answer: string) => boolean> = {
     const text = answer.replace(/\s+/g, "").toLowerCase();
     return text === "x-y=5" || text === "x=y+5" || text === "y=x-5";
   },
-  "MAT-09-U2-T4-A7::A7-p": (answer) => {
-    const text = answer.replace(/\s+/g, "").toLowerCase();
-    return ["a+e=30", "e+a=30", "x+y=30", "y+x=30"].includes(text);
-  },
+  "MAT-09-U2-T4-A7::A7-p": (answer) => passengerSum(answer, 30),
   "MAT-09-U2-T4-A2": (answer) => {
     const pair = pairOf(answer);
     return Boolean(pair && close(pair[0] + pair[1], 10) && close(pair[0] - pair[1], 2));
@@ -217,7 +234,14 @@ const checks: Record<string, (answer: string) => boolean> = {
   "MAT-10-U3-T1-p4": (answer) => close(num(answer) ?? NaN, 1) && close(4 - 4, 0),
   "MAT-10-U3-T1-p5": (answer) => {
     const roots = answer.split(/,| y /).map((part) => num(part.trim()));
-    return roots.length === 2 && roots.every((x) => x != null && close(x * x - 5 * x + 6, 0)) && (roots[0] ?? 0) <= (roots[1] ?? 0);
+    return (
+      roots.length === 2 &&
+      roots[0] != null &&
+      roots[1] != null &&
+      roots[0] !== roots[1] &&
+      roots.every((x) => x != null && close(x * x - 5 * x + 6, 0)) &&
+      roots[0] <= roots[1]
+    );
   },
   "MAT-10-U3-T1-p6": (answer) => {
     const pair = pairOf(answer);

@@ -18,12 +18,12 @@ export function parabolaSvg(options: {
   xMin?: number;
   xMax?: number;
 }) {
-  const width = 320;
-  const height = 240;
-  const left = 42;
-  const right = width - 16;
-  const top = 36;
-  const bottom = height - 28;
+  const width = 360;
+  const height = 260;
+  const left = 58;
+  const right = width - 18;
+  const top = 40;
+  const bottom = height - 36;
   const xMin = options.xMin ?? -1;
   const xMax = options.xMax ?? 6;
   const samples = 64;
@@ -42,24 +42,28 @@ export function parabolaSvg(options: {
       return `${i === 0 ? "M" : "L"}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`;
     })
     .join(" ");
+  const grid = [
+    ...ticks(xMin, xMax).map((n) => `<line x1="${sx(n).toFixed(1)}" y1="${top}" x2="${sx(n).toFixed(1)}" y2="${bottom}" stroke="#e6e0d4"/>`),
+    ...ticks(yMin, yMax).map((n) => `<line x1="${left}" y1="${sy(n).toFixed(1)}" x2="${right}" y2="${sy(n).toFixed(1)}" stroke="#e6e0d4"/>`),
+  ].join("");
   const xTicks = ticks(xMin, xMax)
+    .filter((n) => n !== 0 && Math.abs(sx(n) - sx(0)) > 16)
     .map(
       (n) =>
-        `<line x1="${sx(n).toFixed(1)}" y1="${sy(0) - 4}" x2="${sx(n).toFixed(1)}" y2="${sy(0) + 4}" stroke="#1B2A4A"/>
-         ${n === 0 ? "" : `<text x="${sx(n).toFixed(1)}" y="${bottom + 14}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`}`,
+        `<text x="${sx(n).toFixed(1)}" y="${bottom + 16}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`,
     )
     .join("");
   const yTicks = ticks(yMin, yMax)
-    .filter((n) => n !== 0)
+    .filter((n) => n !== 0 && Math.abs(sy(n) - sy(0)) > 14)
     .map(
       (n) =>
-        `<line x1="${sx(0) - 4}" y1="${sy(n).toFixed(1)}" x2="${sx(0) + 4}" y2="${sy(n).toFixed(1)}" stroke="#1B2A4A"/>
-         <text x="${left - 6}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`,
+        `<text x="${left - 8}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`,
     )
     .join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="auto">
     <rect width="${width}" height="${height}" fill="#fffdf8"/>
     <text x="12" y="20" fill="#1B2A4A" font-size="13" font-family="sans-serif">${options.title}</text>
+    ${grid}
     <line x1="${sx(0).toFixed(1)}" y1="${top}" x2="${sx(0).toFixed(1)}" y2="${bottom}" stroke="#1B2A4A" stroke-width="2"/>
     <line x1="${left}" y1="${sy(0).toFixed(1)}" x2="${right}" y2="${sy(0).toFixed(1)}" stroke="#1B2A4A" stroke-width="2"/>
     ${xTicks}${yTicks}
@@ -73,12 +77,12 @@ export function linesSvg(options: {
   xMin?: number;
   xMax?: number;
 }) {
-  const width = 320;
-  const height = 240;
-  const left = 42;
-  const right = width - 16;
-  const top = 68;
-  const bottom = height - 28;
+  const width = 360;
+  const height = 280;
+  const left = 58;
+  const right = width - 18;
+  const top = 72;
+  const bottom = height - 36;
   const xMin = options.xMin ?? -1;
   const xMax = options.xMax ?? 6;
   const ys = options.lines.flatMap((line) => [line.m * xMin + line.b, line.m * xMax + line.b]);
@@ -96,11 +100,11 @@ export function linesSvg(options: {
   ].join("");
   const labels = [
     ...ticks(xMin, xMax)
-      .filter((n) => n !== 0)
-      .map((n) => `<text x="${sx(n).toFixed(1)}" y="${Math.min(sy(0) + 16, bottom + 14)}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
+      .filter((n) => n !== 0 && Math.abs(sx(n) - sx(0)) > 16)
+      .map((n) => `<text x="${sx(n).toFixed(1)}" y="${bottom + 16}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
     ...ticks(yMin, yMax)
-      .filter((n) => n !== 0)
-      .map((n) => `<text x="${left - 6}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
+      .filter((n) => n !== 0 && Math.abs(sy(n) - sy(0)) > 14)
+      .map((n) => `<text x="${left - 8}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
   ].join("");
   const paths = options.lines
     .map((line) => {

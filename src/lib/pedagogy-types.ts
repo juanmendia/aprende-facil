@@ -8,7 +8,7 @@ export type AnswerStep = {
   invalid?: string[];
   answerType?: "numeric" | "expression" | "text" | "mc";
   expectedUnit?: string;
-  requireForm?: boolean;
+  requireForm?: boolean | "factored" | "canonical" | "polynomial";
   requireOrder?: boolean;
   check?: (answer: string) => boolean;
   points: number;
@@ -24,7 +24,7 @@ export type PracticeItem = {
   accepted?: string[];
   invalid?: string[];
   expectedUnit?: string;
-  requireForm?: boolean;
+  requireForm?: boolean | "factored" | "canonical" | "polynomial";
   requireOrder?: boolean;
   check?: (answer: string) => boolean;
   steps?: AnswerStep[];

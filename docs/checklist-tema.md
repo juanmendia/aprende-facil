@@ -44,4 +44,15 @@ El resultado de la revisión queda asentado como aprobado, aprobado con cambios 
 
 ## Lengua y Literatura
 
-Esta sección se completa cuando entre el tema de Lengua. Hasta entonces, Lengua usa el mismo registro de aprobación y no se vende ningún tema que no figure en `approved-topics.json`.
+- La explicación incluye contraejemplos, además de definiciones y ejemplos resueltos.
+- Hay al menos un texto de lectura. La extensión mínima es 120 palabras en 1.º y 2.º año, 180 en 3.º y 4.º, y 250 en 5.º y 6.º.
+- Al menos 6 ejercicios trabajan sobre el texto del tema.
+- Las citas canónicas son fieles y los cortes están marcados con «[…]».
+- Los ítems de análisis usan un campo por rol: sujeto, predicado, núcleo o clase de palabra.
+- Cada simulacro incluye comprensión, desarrollo, análisis y una producción con extensión mínima.
+- La producción tiene rúbrica y una respuesta modelo completa. Se autoevalúa y no suma puntos automáticos.
+- Cada ítem declara parciales e inválidas plausibles. Un parcial no puede ser un prefijo trivial de la clave.
+- En `accepted` solo quedan respuestas completas.
+- Los tests de corrección usan el mismo ítem que recibe el alumno.
+- `npm run validate:lengua` controla extensión, pistas, simulacros, claves, parciales, inválidas y similitud, sobre el ítem servido.
+- La revisión humana de Lengua se registra en `approved-topics.json` con `id`, `revisor`, `fecha` y `commit`. Un registro inválido no habilita el tema.

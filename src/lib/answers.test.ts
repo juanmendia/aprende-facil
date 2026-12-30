@@ -47,6 +47,15 @@ describe("text and equivalents", () => {
     assert.equal(answersMatch("12 cm", "12", "numeric", { expectedUnit: "m" }), false);
     assert.equal(answersMatch("12 km", "12", "numeric", { expectedUnit: "m" }), false);
     assert.equal(answersMatch("12 m", "12", "numeric", { expectedUnit: "m" }), true);
+    assert.equal(answersMatch("(x−4)(x−2)", "(x-2)(x-4)", "expression", { requireForm: "factored" }), true);
+    assert.equal(answersMatch("x^2+4x+1", "(x+2)^2-3", "expression", { requireForm: "canonical" }), false);
+    assert.equal(answersMatch("(x+2)^2-3", "(x+2)^2-3", "expression", { requireForm: "canonical" }), true);
+    assert.equal(answersMatch("2(x-1)(x-3)", "2x^2-8x+6", "expression", { requireForm: "polynomial" }), false);
+    assert.equal(answersMatch("2x²-8x+6", "2x^2-8x+6", "expression", { requireForm: "polynomial" }), true);
+    assert.equal(answersMatch("y=2", "x=2", "expression"), false);
+    assert.equal(answersMatch("a=30-e", "a+e=30", "expression", { accepted: ["a=30-e"] }), true);
+    assert.equal(answersMatch("m+n=30", "a+e=30", "expression", { accepted: ["a=30-e"] }), true);
+    assert.equal(answersMatch("a+e=29", "a+e=30", "expression", { accepted: ["a=30-e"] }), false);
     assert.equal(answersMatch("√72", "6√2", "expression"), true);
     assert.equal(answersMatch("√72", "6√2", "expression", { requireForm: true }), false);
     assert.equal(answersMatch("-x+11", "11-x", "expression", { accepted: ["-x+11"] }), true);

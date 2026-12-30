@@ -35,6 +35,26 @@ export function normalizeAnswer(value: string) {
   return foldLite(value).replace(",", ".");
 }
 
+function passengerEquation(answer: string, total: number) {
+  const text = answer.toLowerCase().replace(/\s+/g, "").replace(/[−–—]/g, "-");
+  const unique = [...new Set([...text.matchAll(/[a-z]/g)].map((match) => match[0]))];
+  if (unique.length !== 2 || text.split("=").length !== 2) return false;
+  const [u, v] = unique;
+  const holds = (left: number, right: number) => {
+    const expr = text.replaceAll(u, `(${left})`).replaceAll(v, `(${right})`);
+    if (!/^[0-9+\-*/().=]+$/.test(expr)) return false;
+    const [lhs, rhs] = expr.split("=");
+    try {
+      const a = Function(`return (${lhs})`)();
+      const b = Function(`return (${rhs})`)();
+      return typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 1e-8;
+    } catch {
+      return false;
+    }
+  };
+  return holds(12, total - 12) && holds(7, total - 7) && !holds(12, 12);
+}
+
 function keysOf(expected: string, accepted?: string[]) {
   return [expected, ...(accepted ?? [])];
 }
@@ -43,11 +63,14 @@ export function answersMatch(
   given: string,
   expected: string,
   answerType?: string,
-  options?: { accepted?: string[]; expectedUnit?: string; requireForm?: boolean; requireOrder?: boolean },
+  options?: { accepted?: string[]; expectedUnit?: string; requireForm?: boolean | string; requireOrder?: boolean },
 ) {
   if (!given.trim()) return false;
   const keys = keysOf(expected, options?.accepted);
   if (answerType === "mc") return keys.some((key) => choiceAnswersMatch(given, key));
+  if (expected.replace(/\s+/g, "") === "a+e=30" || options?.accepted?.includes("a=30-e")) {
+    return passengerEquation(given, 30);
+  }
   if (answerType === "numeric" || answerType === "expression") {
     return keys.some((key) =>
       numericAnswersMatch(given, key, { expectedUnit: options?.expectedUnit, requireForm: options?.requireForm }),

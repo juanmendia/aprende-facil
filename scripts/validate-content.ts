@@ -235,7 +235,7 @@ function checkOneKey(
 }
 
 function mentionsUnit(text: string) {
-  return /\\text\{(?:cm|m|km|mm)\}|en metros|en cm|en km|en segundos|pulgadas|cm²|km²/i.test(text);
+  return /\\text\{(?:cm|m|km|mm)\}|en metros|en cm|en km|en segundos|pulgadas|cm²|km²|pesos|\\\$/i.test(text);
 }
 
 function checkItems(topicId: string, items: PracticeItem[], expected: number, label: string) {
@@ -330,7 +330,10 @@ for (const id of unknown) fail(`approved-topics.json incluye un ID inexistente: 
 for (const entry of approved.revisado_aprobado) {
   if (typeof entry === "string" || !entry.id || !entry.revisor || !entry.fecha || !entry.commit) {
     fail("Cada aprobación tiene que registrar id, revisor, fecha y commit.");
+    continue;
   }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.fecha)) fail(`La fecha de ${entry.id} no es ISO.`);
+  if (!/^[0-9a-f]{7,40}$/i.test(entry.commit)) fail(`El commit de ${entry.id} no tiene forma de hash.`);
 }
 
 const checked = new Map<string, NonNullable<ReturnType<typeof checkTopic>>>();

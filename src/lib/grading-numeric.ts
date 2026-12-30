@@ -1,8 +1,12 @@
 const UNIT_PATTERN =
-  /(cm\^?2|m\^?2|mm\^?2|km\^?2|cm²|m²|mm²|km²|pulgadas?|cm|mm|km|m|kg|g|ml|l|hs|h|min|°|grados?)$/i;
+  /(cm\^?2|m\^?2|mm\^?2|km\^?2|cm²|m²|mm²|km²|pulgadas?|pesos?|cm|mm|km|m|kg|g|ml|l|hs|h|min|°|grados?)$/i;
 
 function unifyApostrophes(value: string) {
   return value.replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'");
+}
+
+function unifyMathSigns(value: string) {
+  return value.replace(/[−–—]/g, "-").replace(/²/g, "^2").replace(/\$/g, "");
 }
 
 function stripAssignment(value: string) {
@@ -10,7 +14,7 @@ function stripAssignment(value: string) {
 }
 
 export function extractUnit(value: string) {
-  const text = unifyApostrophes(value).trim().toLowerCase().replace(/\s+/g, "");
+  const text = unifyMathSigns(unifyApostrophes(value)).trim().toLowerCase().replace(/\s+/g, "");
   const seconds = text.match(/^(-?\d+(?:[.,]\d+)?)s$/i);
   if (seconds) return "s";
   const match = text.match(UNIT_PATTERN);
@@ -19,6 +23,7 @@ export function extractUnit(value: string) {
   if (raw === "hs") return "h";
   if (raw.startsWith("grado")) return "°";
   if (raw.startsWith("pulgada")) return "pulgadas";
+  if (raw.startsWith("peso")) return "pesos";
   return raw;
 }
 
@@ -139,7 +144,7 @@ function mulPoly(a: Poly, b: Poly) {
 }
 
 function parsePoly(source: string): Poly | null {
-  const text = compactExpression(source).replace(/y=/g, "");
+  const text = compactExpression(unifyMathSigns(source)).replace(/y=/g, "");
   if (!text || /[^0-9x+\-*/^().]/.test(text)) return null;
   let i = 0;
   const peek = () => text[i];
@@ -213,17 +218,38 @@ function leading(poly: Poly) {
 }
 
 function isFactoredForm(value: string) {
-  const text = compactExpression(value).replace(/y=/g, "");
-  return /^[+-]?\d*(\([^()]+\))+$/.test(text) && (text.match(/\(/g) ?? []).length >= 2;
+  const text = compactExpression(unifyMathSigns(value)).replace(/y=/g, "");
+  const factors = [...text.matchAll(/\(([^()]+)\)/g)].map((match) => match[1]);
+  if (factors.length < 2) return false;
+  if (!/^[+-]?\d*(\([^()]+\))+$/.test(text)) return false;
+  return factors.every((factor) => /x/.test(factor) && !/x\^2/.test(factor));
 }
 
-function polynomialsMatch(given: string, expected: string, requireForm?: boolean) {
+function isCanonicalForm(value: string) {
+  const text = compactExpression(unifyMathSigns(value)).replace(/y=/g, "");
+  return /^[+-]?\d*(\(x[+-]\d+(?:\.\d+)?\))?\^2[+-]\d+(?:\.\d+)?$/.test(text) || /^[+-]?\d*\(x[+-]\d+(?:\.\d+)?\)\^2[+-]\d+(?:\.\d+)?$/.test(text);
+}
+
+function isPolynomialForm(value: string) {
+  const text = compactExpression(unifyMathSigns(value)).replace(/y=/g, "");
+  return /x\^2/.test(text) && !/[()]/.test(text);
+}
+
+function formMatches(value: string, form?: string | boolean) {
+  if (!form) return true;
+  if (form === true || form === "factored") return isFactoredForm(value);
+  if (form === "canonical") return isCanonicalForm(value);
+  if (form === "polynomial") return isPolynomialForm(value);
+  return true;
+}
+
+function polynomialsMatch(given: string, expected: string, requireForm?: string | boolean) {
   const givenPoly = parsePoly(given);
   const expectedPoly = parsePoly(expected);
   if (!givenPoly || !expectedPoly) return false;
   if (!samePoly(givenPoly, expectedPoly)) return false;
   if (Math.abs(leading(givenPoly) - leading(expectedPoly)) > 1e-8) return false;
-  if (requireForm && !isFactoredForm(given)) return false;
+  if (!formMatches(given, requireForm || (isFactoredForm(expected) ? "factored" : false))) return false;
   const samples = [-2, -1, 0, 1, 2, 3, 4];
   return samples.every((x) => {
     const evalPoly = (poly: Poly) => poly.reduce((sum, coef, power) => sum + coef * x ** power, 0);
@@ -234,12 +260,19 @@ function polynomialsMatch(given: string, expected: string, requireForm?: boolean
 export function numericAnswersMatch(
   given: string,
   expected: string,
-  options?: { expectedUnit?: string; requireForm?: boolean },
+  options?: { expectedUnit?: string; requireForm?: boolean | string },
 ) {
   if (!given.trim()) return false;
-  if (!unitsCompatible(given, options?.expectedUnit)) return false;
-  const givenCore = options?.expectedUnit || extractUnit(given) ? stripKnownUnit(given) : given;
-  const expectedCore = extractUnit(expected) ? stripKnownUnit(expected) : expected;
+  const givenAssign = unifyMathSigns(given).trim().match(/^([a-z])\s*=/i);
+  const expectedAssign = unifyMathSigns(expected).trim().match(/^([a-z])\s*=/i);
+  if (givenAssign && expectedAssign && givenAssign[1].toLowerCase() !== expectedAssign[1].toLowerCase()) return false;
+  const givenNorm = unifyMathSigns(given);
+  const expectedNorm = unifyMathSigns(expected);
+  if (!unitsCompatible(givenNorm, options?.expectedUnit)) return false;
+  if (/x/.test(expectedNorm) && /[a-wz]/i.test(givenNorm.replace(/sqrt/gi, ""))) return false;
+  const givenIsPoly = Boolean(parsePoly(givenNorm) && /x/.test(givenNorm));
+  const givenCore = !givenIsPoly && (options?.expectedUnit || extractUnit(givenNorm)) ? stripKnownUnit(givenNorm) : givenNorm;
+  const expectedCore = extractUnit(expectedNorm) && !parsePoly(expectedNorm) ? stripKnownUnit(expectedNorm) : expectedNorm;
   if (pairMatch(givenCore, expectedCore)) return true;
   if (parsePoly(expectedCore) && /x/.test(compactExpression(expectedCore))) {
     return polynomialsMatch(givenCore, expectedCore, options?.requireForm || isFactoredForm(expectedCore));

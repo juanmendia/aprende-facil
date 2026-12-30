@@ -1,4 +1,5 @@
 import { requireAuth, topicEntitled } from "@/lib/session";
+import { assertTopicServable } from "@/lib/approved-topics";
 import { getTopicContent, gradeItemResponse, maybeAiHint } from "@/lib/pedagogy";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
@@ -19,7 +20,9 @@ export async function POST(request: Request) {
     variant?: number;
   }>(request);
   if (!body?.topicId || !body.itemId) return bad("Faltan el tema o el ejercicio.");
-  if (!(await topicEntitled(auth.accountId, body.topicId))) return bad("Tema no habilitado.", 403);
+  if (!assertTopicServable(body.topicId, auth) || !(await topicEntitled(auth.accountId, body.topicId))) {
+    return bad("Tema no habilitado.", 403);
+  }
 
   const practiceLimit = await rateLimit(`practica:${auth.accountId}`, 80, 60_000);
   if (!practiceLimit.ok) return bad("Estás practicando demasiado rápido. Esperá un momento.", 429);
