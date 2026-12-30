@@ -125,7 +125,11 @@ export const ola1Checks: Record<string, (answer: string) => boolean> = {
   "MAT-09-U2-T2-B4::B4-q": (answer) => { const got = valueOf(answer); return got != null && close(got, -1/(-4)); },
   "MAT-09-U2-T2-B5": (answer) => { const got = valueOf(answer); return got != null && close(got, 5*6+20); },
   "MAT-09-U2-T2-B7::B7-b": (answer) => { const got = valueOf(answer); return got != null && close(got, 5-2*1); },
-  "MAT-07-U2-T2-A7::A7-c": (answer) => { const text = answer.replace(/\s+/g, ""); return text.includes("7/8") && text.includes("1/8") && /[:/]/.test(text) && !text.includes("+"); },
+  "MAT-07-U2-T2-A7::A7-c": (answer) => {
+    const text = answer.replace(/\s+/g, "").replace(/÷/g, ":").replace(/[()]/g, "");
+    if (/[*·x×]/i.test(text) || text.includes("+") || text.includes("-")) return false;
+    return text === "7/8:1/8" || text === "7/8/1/8";
+  },
   "MAT-08-U1-T2-p4": (answer) => { const got = valueOf(answer); return got != null && got > 0 && close(got * got, 25/49); },
   "MAT-08-U1-T2-p6": (answer) => { const got = valueOf(answer); return got != null && close(got, Math.max(-2/3, -3/4)); },
   "MAT-08-U1-T2-p7": (answer) => { const got = valueOf(answer); return got != null && close(got, 1 / (5/2)); },
