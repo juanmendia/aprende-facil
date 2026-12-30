@@ -57,8 +57,8 @@ export const modelo07U4T1: ModeloPack = {
       answer: "sustantivo",
       accepted: ["es un sustantivo", "sustantivo comun"],
       keywords: ["sustantivo"],
-      invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "respuesta incompleta", ratio: 0 }],
+      singleAnswer: true,
+      invalid: [{ text: "No sé", ratio: 0 }, { text: "verbo", ratio: 0 }],
       explanation: "«Preceptora» nombra a una persona y puede llevar artículo: la preceptora.",
       hints: [
         "Preguntate si esa palabra nombra a alguien o si dice cómo es algo.",
@@ -77,7 +77,7 @@ export const modelo07U4T1: ModeloPack = {
       ],
       invalid: [
         { text: "cartelera modifica a nueva", ratio: 0 },
-        { text: "nueva", ratio: 0.5 },
+        { text: "nueva", ratio: 0 },
       ],
       answer: "nueva modifica a cartelera",
       accepted: ["el adjetivo es nueva y modifica a cartelera", "nueva es el adjetivo y modifica a cartelera"],
@@ -88,7 +88,7 @@ export const modelo07U4T1: ModeloPack = {
         { rol: "relacion", valor: ["nueva modifica a cartelera", "nueva modifica cartelera", "nueva es el adjetivo y modifica a cartelera"] },
       ],
       forbidden: ["cartelera modifica a nueva"],
-      partial: [{ text: "nueva", ratio: 0.5 }],
+      partial: [{ text: "el adjetivo es nueva", ratio: 0.5 }],
       explanation: "«Nueva» dice cómo es la cartelera y concuerda con ese sustantivo.",
       hints: [
         "Buscá la palabra que dice cómo es el objeto, no la que lo nombra.",
@@ -104,8 +104,8 @@ export const modelo07U4T1: ModeloPack = {
       answer: "abría",
       accepted: ["abria", "el verbo es abría"],
       keywords: ["abria"],
-      invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "respuesta incompleta", ratio: 0 }],
+      singleAnswer: true,
+      invalid: [{ text: "No sé", ratio: 0 }, { text: "biblioteca", ratio: 0 }],
       explanation: "«Abría» es el verbo conjugado y el núcleo del predicado.",
       hints: [
         "Buscá la palabra que indica qué hacía el sujeto.",
@@ -121,8 +121,8 @@ export const modelo07U4T1: ModeloPack = {
       answer: "la biblioteca",
       accepted: ["biblioteca", "el sujeto es la biblioteca"],
       keywords: ["biblioteca"],
-      invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "la", ratio: 0.5 }],
+      invalid: [{ text: "No sé", ratio: 0 }, { text: "las siete y media", ratio: 0 }],
+      partial: [{ text: "el sujeto esta expreso", ratio: 0.5 }],
       explanation: "Se habla de la biblioteca: ella es el sujeto y «biblioteca» es su núcleo.",
       hints: [
         "Preguntá de qué se dice que abría.",
@@ -170,7 +170,7 @@ export const modelo07U4T1: ModeloPack = {
       accepted: ["es parte de una locucion que relaciona"],
       partial: [{ text: "indica ubicacion", ratio: 0.5 }, { text: "no califica a la puerta", ratio: 0.5 }],
       keywords: ["ubicacion", "califica", "puerta"],
-      invalid: [{ text: "No sé", ratio: 0 }],
+      invalid: [{ text: "No sé", ratio: 0 }, { text: "junto es adjetivo porque esta junto a la puerta", ratio: 0 }],
       explanation: "«Junto a» relaciona la cartelera con el lugar. No dice cómo es la puerta.",
       hints: [
         "Preguntate si esa palabra dice cómo es la puerta o dónde está otra cosa.",
@@ -187,7 +187,7 @@ export const modelo07U4T1: ModeloPack = {
       accepted: ["trajeron porque estudiantes esta en plural"],
       partial: [{ text: "los estudiantes trajeron la cartulina", ratio: 0.5 }],
       keywords: ["trajeron", "plural", "estudiantes"],
-      invalid: [{ text: "No sé", ratio: 0 }],
+      invalid: [{ text: "No sé", ratio: 0 }, { text: "los estudiantes trajo la cartulina porque cartulina esta cerca del verbo", ratio: 0 }],
       explanation: "El núcleo del sujeto es «estudiantes», en plural, así que el verbo tiene que ser «trajeron».",
       hints: [
         "Buscá el núcleo del sujeto, no el sustantivo que está más cerca del final.",
@@ -251,7 +251,7 @@ export const modelo07U4T1: ModeloPack = {
       partial: [{ text: "ustedes", ratio: 0.5 }, { text: "el sujeto tacito es ustedes", ratio: 0.5 }, { text: "ustedes por el verbo en plural", ratio: 0.5 }],
       valid: ["Ustedes. Lo sé por la terminación del verbo en plural y porque el aviso se dirige al curso."],
       keywords: ["ustedes", "plural"],
-      invalid: [{ text: "No sé", ratio: 0 }],
+      invalid: [{ text: "No sé", ratio: 0 }, { text: "la preceptora", ratio: 0 }],
       explanation: "«Traigan» está en tercera persona plural. El sujeto tácito es «ustedes», y el aviso permite confirmar que se dirige al curso.",
       hints: [
         "Mirá la persona y el número del verbo antes de proponer un sujeto.",
@@ -284,10 +284,10 @@ export const modelo07U4T1: ModeloPack = {
       level: "desafio",
       statement: "Explicá por qué «nueva» es adjetivo en «cartelera nueva» y no lo sería si dijera «escribió nuevamente».",
       answer: "en cartelera nueva modifica al sustantivo y en nuevamente modifica al verbo",
-      accepted: ["nuevamente es adverbio porque modifica al verbo"],
-      partial: [{ text: "modifica al sustantivo", ratio: 0.5 }],
+      accepted: [],
+      partial: [{ text: "modifica al sustantivo", ratio: 0.5 }, { text: "nuevamente es adverbio porque modifica al verbo", ratio: 0.5 }],
       keywords: ["sustantivo", "verbo", "adverbio"],
-      invalid: [{ text: "No sé", ratio: 0 }],
+      invalid: [{ text: "No sé", ratio: 0 }, { text: "las dos palabras son adjetivos", ratio: 0 }],
       explanation: "«Nueva» concuerda con «cartelera» y la califica. «Nuevamente» no califica un sustantivo: modifica al verbo «escribió».",
       hints: [
         "Compará qué palabra acompaña a «nueva» y qué palabra acompaña a «nuevamente».",
@@ -315,8 +315,8 @@ export const modelo07U4T1: ModeloPack = {
         answer: "anunciada",
         accepted: ["anunciada"],
         keywords: ["anunciada"],
-        invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "respuesta incompleta", ratio: 0 }],
+        singleAnswer: true,
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "lluvia", ratio: 0 }],
       explanation: "Tomás dudó con «anunciada» y después vio que calificaba a «lluvia».",
         hints: [
           "Buscá la palabra con la que Tomás dudó en la primera oración.",
@@ -334,7 +334,7 @@ export const modelo07U4T1: ModeloPack = {
         accepted: ["porque trajeron esta en plural"],
       partial: [{ text: "el verbo esta en plural", ratio: 0.5 }],
         keywords: ["plural", "verbo"],
-        invalid: [{ text: "No sé", ratio: 0 }],
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "porque la preceptora trajo las cartulinas", ratio: 0 }],
       explanation: "«Trajeron» está en plural. Un sujeto singular no concuerda con ese verbo.",
         hints: [
           "Mirá el número del verbo antes de aceptar el sujeto que propuso Tomás.",
@@ -351,8 +351,8 @@ export const modelo07U4T1: ModeloPack = {
         answer: "marco junto como adjetivo",
         accepted: ["dijo que junto era adjetivo", "clasifico junto como adjetivo"],
         keywords: ["junto", "adjetivo"],
-        invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "marco", ratio: 0.5 }],
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "marco lluvia como verbo", ratio: 0 }],
+      partial: [{ text: "se equivoco al clasificar una palabra", ratio: 0.5 }],
       explanation: "Tomás marcó «junto» como adjetivo, aunque esa palabra ubicaba el aviso.",
         hints: [
           "Releé el párrafo de la tercera oración.",
@@ -370,7 +370,7 @@ export const modelo07U4T1: ModeloPack = {
         accepted: [],
       partial: [{ text: "materiales esta en plural", ratio: 0.5 }, { text: "el verbo tiene que ir en plural", ratio: 0.5 }],
         keywords: ["materiales", "plural", "nucleo"],
-        invalid: [{ text: "No sé", ratio: 0 }],
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "hay que pasar materiales a singular para que coincida con falta", ratio: 0 }],
       explanation: "El núcleo «materiales» está en plural, así que «falta» debe pasar a «faltan».",
         hints: [
           "Copiá la oración con error y buscá el núcleo del sujeto.",
@@ -406,7 +406,7 @@ export const modelo07U4T1: ModeloPack = {
           { rol: "predicado", valor: ["cambio el horario"] },
           { rol: "adjetivo", valor: ["anunciada"] },
         ],
-        partial: [{ text: "sujeto", ratio: 0.5 }],
+        partial: [{ text: "sujeto la lluvia anunciada predicado cambio el horario", ratio: 0.5 }],
       explanation: "Sujeto: «la lluvia anunciada», núcleo «lluvia». Predicado: «cambió el horario», núcleo «cambió». «Anunciada» es adjetivo de «lluvia».",
         hints: [
           "Empezá por el verbo conjugado de la oración.",
@@ -424,7 +424,7 @@ export const modelo07U4T1: ModeloPack = {
         accepted: [],
       partial: [{ text: "se recupera por el verbo", ratio: 0.5 }, { text: "hay que mirar el contexto", ratio: 0.5 }],
         keywords: ["verbo", "contexto", "recuperar"],
-        invalid: [{ text: "No sé", ratio: 0 }],
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "porque el sujeto tacito se puede inventar", ratio: 0 }],
       explanation: "El sujeto tácito se recupera por la persona del verbo y por la situación, no por una ocurrencia.",
         hints: [
           "Pensá qué pistas usa la compañera de Tomás.",
@@ -446,8 +446,8 @@ export const modelo07U4T1: ModeloPack = {
         answer: "un articulo aviso sustantivo corto adjetivo",
         accepted: ["un es articulo aviso es sustantivo corto es adjetivo"],
         keywords: ["articulo", "sustantivo", "adjetivo"],
-        invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "un", ratio: 0.5 }],
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "un es sustantivo aviso es adjetivo corto es verbo", ratio: 0 }],
+      partial: [{ text: "un es articulo", ratio: 0.5 }],
       explanation: "«Un» es artículo, «aviso» es sustantivo y «corto» es adjetivo.",
         hints: [
           "Buscá primero la palabra que nombra.",
@@ -507,8 +507,8 @@ export const modelo07U4T1: ModeloPack = {
         answer: "marcadores",
         accepted: ["el nucleo es marcadores"],
         keywords: ["marcadores"],
-        invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "respuesta incompleta", ratio: 0 }],
+        singleAnswer: true,
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "nuevos", ratio: 0 }],
       explanation: "El núcleo es «marcadores». «Nuevos» es un modificador.",
         hints: [
           "El núcleo es la palabra principal del sujeto, no la que la califica.",
@@ -525,8 +525,8 @@ export const modelo07U4T1: ModeloPack = {
         answer: "porque la caja es el lugar y no aquello de lo que se dice que estaba",
         accepted: ["la caja es el lugar", "no es el sujeto porque indica lugar"],
         keywords: ["lugar", "sujeto"],
-        invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "porque", ratio: 0.5 }],
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "la caja es el sujeto porque esta al final", ratio: 0 }],
+      partial: [{ text: "la caja no es el sujeto", ratio: 0.5 }],
       explanation: "La caja indica dónde estaban los marcadores. No es el sujeto.",
         hints: [
           "Preguntá qué estaba en la caja.",
@@ -543,8 +543,8 @@ export const modelo07U4T1: ModeloPack = {
         answer: "vos",
         accepted: ["el sujeto es vos", "vos"],
         keywords: ["vos"],
-        invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "respuesta incompleta", ratio: 0 }],
+        singleAnswer: true,
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "el cuaderno", ratio: 0 }],
       explanation: "El imperativo «traé» se dirige a «vos».",
         hints: [
           "Mirá a quién se le da la orden.",
@@ -562,7 +562,7 @@ export const modelo07U4T1: ModeloPack = {
         accepted: [],
       partial: [{ text: "sujeto compuesto", ratio: 0.5 }, { text: "el verbo tiene que ir en plural", ratio: 0.5 }],
         keywords: ["compuesto", "plural", "estan"],
-        invalid: [{ text: "No sé", ratio: 0 }],
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "el verbo esta bien porque cartulina esta en singular", ratio: 0 }],
       explanation: "Hay dos núcleos coordinados, así que el sujeto es compuesto y el verbo debe ser «están».",
         hints: [
           "Contá los núcleos del sujeto.",
@@ -586,6 +586,7 @@ export const modelo07U4T1: ModeloPack = {
         copies: ["los marcadores nuevos estaban en la caja"],
         invalid: [
           { text: "los marcadores nuevos estaban en la caja", ratio: 0 },
+          { text: "Sujeto: la caja; predicado: los marcadores nuevos estaban", ratio: 0 },
         ],
         answer: "sujeto los marcadores nuevos predicado estaban en la caja nucleos marcadores y estaban nuevos es adjetivo",
         accepted: [],
@@ -607,8 +608,8 @@ export const modelo07U4T1: ModeloPack = {
         answer: "la funcion de cada palabra",
         accepted: ["la funcion", "que trabajo hace en la oracion"],
         keywords: ["funcion"],
-        invalid: [{ text: "No sé", ratio: 0 }],
-      partial: [{ text: "la", ratio: 0.5 }],
+        invalid: [{ text: "No sé", ratio: 0 }, { text: "el orden alfabetico de las palabras", ratio: 0 }],
+      partial: [{ text: "primero se mira y despues se nombra la clase", ratio: 0.5 }],
       explanation: "Vera dice que primero se mira la función y después se nombra la clase.",
         hints: [
           "Releé el último párrafo, no solo la oración final.",
@@ -654,7 +655,7 @@ export const modelo07U4T1: ModeloPack = {
           { rol: "clase", valor: ["numeral cardinal", "numeral", "adjetivo numeral", "cuantificador", "determinante numeral"] },
           { rol: "modifica", valor: ["marcadores"] },
         ],
-        partial: [{ text: "dos", ratio: 0.5 }],
+        partial: [{ text: "dos es numeral cardinal", ratio: 0.5 }],
       explanation: "«Dos» es un numeral cardinal: indica cantidad y modifica a «marcadores». También pueden aceptarse numeral, adjetivo numeral, cuantificador o determinante numeral, si se dice qué palabra modifica. «Adjetivo» solo no alcanza, porque «dos» no indica una cualidad.",
         hints: [
           "Preguntate si «dos» nombra el objeto o dice cuántos hay.",

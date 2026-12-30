@@ -23,6 +23,7 @@ export type PracticeItem = {
   valid?: string[];
   invalid?: { text: string; ratio: number }[];
   partial?: { text: string; ratio: number }[];
+  singleAnswer?: boolean;
   explanation: string;
   hints: [string, string, string, string];
   errorTags: string[];

@@ -13,6 +13,7 @@ export type ModeloItem = {
   valid?: string[];
   invalid?: { text: string; ratio: number }[];
   partial?: { text: string; ratio: number }[];
+  singleAnswer?: boolean;
   explanation: string;
   hints: [string, string, string, string];
   choices?: string[];

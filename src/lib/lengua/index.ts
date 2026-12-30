@@ -15,9 +15,6 @@ function toPractice(topicId: string, prefix: string, items: ModeloItem[]): Pract
   return items.map((item, index) => ({
     ...prepareModeloItem(topicId, prefix, item, index),
     level: item.level ?? "estandar",
-    elements: item.fields
-      ? undefined
-      : (item.elements ?? (item.choices || item.selfCheck ? undefined : [{ rol: "respuesta", valor: [item.answer, ...(item.accepted ?? []), ...(item.valid ?? [])] }])),
     explanation: item.explanation,
     hints: item.hints,
     errorTags: item.errorTags ?? ["conceptual"],

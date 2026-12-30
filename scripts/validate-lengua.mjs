@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { orderChoices } from "../src/lib/choice-order.ts";
 import { gradeTextAnswer } from "../src/lib/grading-text.ts";
+import { getLenguaContent, getLenguaExam } from "../src/lib/lengua/index.ts";
 import { prepareModeloItem, serializeFields } from "../src/lib/lengua/prepare-item.ts";
 
 function fail(message) {
@@ -32,6 +33,18 @@ function minProd(year) {
 }
 
 const STOP = new Set(["un", "una", "el", "la", "los", "las", "de", "del", "al", "en", "y", "o", "que", "a"]);
+const WEAK = new Set([...STOP, "por", "no", "se", "su", "sus", "hacia", "porque", "alli"]);
+
+function trivialPartial(text, answer) {
+  const partial = fold(text);
+  const key = fold(answer);
+  const tokens = partial.split(" ").filter(Boolean);
+  if (!tokens.length || partial === "respuesta incompleta" || partial === "sujeto" || partial === "predicado") return true;
+  if (tokens.every((token) => WEAK.has(token))) return true;
+  if (tokens.length === 1 && (WEAK.has(tokens[0]) || tokens[0].length <= 2)) return true;
+  if (key.startsWith(`${partial} `) && tokens.length === 1 && tokens[0].length <= 3) return true;
+  return false;
+}
 const PUBLISHED = ["LEN-07-U4-T1", "LEN-09-U3-T3", "LEN-11-U1-T2"];
 
 const tree = await readFile(path.join(process.cwd(), "src/data/lengua-tree.ts"), "utf8");
@@ -207,13 +220,23 @@ for (const id of PUBLISHED) {
     }
   }
 
-  const prepared = [
-    ...pack.practice.map((item, index) => prepareModeloItem(id, "p", item, index)),
-    ...pack.examA.items.map((item, index) => prepareModeloItem(id, "A", item, index)),
-    ...pack.examB.items.map((item, index) => prepareModeloItem(id, "B", item, index)),
-  ];
+  const content = getLenguaContent(id);
+  const servedA = getLenguaExam(id, "A");
+  const servedB = getLenguaExam(id, "B");
+  if (!content || !servedA || !servedB) fail(`${id}: no se pudo servir el tema al alumno`);
+  const prepared = [...content.practice, ...servedA.items, ...servedB.items];
+  const sources = [...pack.practice, ...pack.examA.items, ...pack.examB.items];
+  prepared.forEach((item, index) => {
+    const expected = prepareModeloItem(id, "x", sources[index], 0);
+    for (const field of ["answer", "accepted", "elements", "fields", "forbidden", "copies", "valid", "invalid", "partial"]) {
+      if (JSON.stringify(item[field] ?? null) !== JSON.stringify(expected[field] ?? null)) {
+        fail(`${id}: el ítem servido cambió ${field} después de la conversión: ${sources[index].statement}`);
+      }
+    }
+  });
   for (const item of prepared) {
     if (item.answerType === "mc" || item.selfCheck) continue;
+    if (gradeTextAnswer("banana frita", item).ratio !== 0) fail(`${id}: una respuesta ajena dio puntaje: ${item.statement}`);
     const key = gradeTextAnswer(item.answer, item);
     if (key.ratio !== 1) fail(`${id}: la clave no da 100 %: ${item.statement}`);
     for (const variant of [...(item.accepted ?? []), ...(item.valid ?? [])]) {
@@ -222,12 +245,21 @@ for (const id of PUBLISHED) {
     const serialized = serializeFields(item);
     if (serialized && gradeTextAnswer(serialized, item).ratio !== 1) fail(`${id}: los campos serializados no dan 100 %: ${item.statement}`);
     if (!item.invalid?.length) fail(`${id}: falta una respuesta inválida en ${item.statement}`);
-    if (!item.partial?.length) fail(`${id}: falta una respuesta parcial en ${item.statement}`);
+    if (!item.invalid.some((entry) => !/^no se\b/.test(fold(entry.text)))) {
+      fail(`${id}: falta una inválida distinta de «No sé» en ${item.statement}`);
+    }
+    if (item.singleAnswer) {
+      if (item.partial?.length) fail(`${id}: un ítem de respuesta única no declara parciales: ${item.statement}`);
+    } else if (!item.partial?.length) {
+      fail(`${id}: falta una respuesta parcial en ${item.statement}`);
+    }
     for (const invalid of item.invalid ?? []) {
       const ratio = gradeTextAnswer(invalid.text, item).ratio;
       if (ratio !== invalid.ratio) fail(`${id}: la variante inválida dio ${ratio} y se esperaba ${invalid.ratio}: ${invalid.text}`);
     }
     for (const partial of item.partial ?? []) {
+      if (partial.ratio <= 0) fail(`${id}: hay una parcial de 0 %: ${partial.text}`);
+      if (trivialPartial(partial.text, item.answer)) fail(`${id}: la parcial es un prefijo trivial de la clave: ${partial.text}`);
       const ratio = gradeTextAnswer(partial.text, item).ratio;
       if (ratio !== partial.ratio) fail(`${id}: la respuesta parcial dio ${ratio} y se esperaba ${partial.ratio}: ${partial.text}`);
       if (ratio >= 1) fail(`${id}: una respuesta parcial dio 100 %: ${partial.text}`);

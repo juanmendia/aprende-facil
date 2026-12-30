@@ -11,6 +11,9 @@ Un tema puede pasar a publicado solo si cumple los mínimos comunes, los de su m
 - Los simulacros A y B no comparten consignas con la práctica ni entre sí, y sus puntajes suman 10.
 - El tema no repite oraciones, consignas ni pistas de otro tema publicado por encima del umbral del validador.
 - Todas las claves y variantes completas dan 100 % en el corrector, usando el mismo dato que recibe el alumno.
+- En `accepted` solo quedan respuestas completas. Una respuesta incompleta se declara como parcial.
+- Las respuestas parciales aportan una parte real de la información: no son un prefijo trivial de la clave ni valen 0 %.
+- Cada ítem abierto declara al menos una respuesta inválida distinta de «No sé». Un ítem de respuesta única puede no declarar parciales.
 - Las respuestas parciales e inválidas declaradas dan el puntaje esperado.
 - Un examen vacío da 0. La nota escolar se muestra aparte.
 - `npm test` y el validador de la materia pasan antes de la revisión humana.
@@ -23,7 +26,7 @@ Un tema puede pasar a publicado solo si cumple los mínimos comunes, los de su m
 - Los ítems de análisis usan un campo por rol: sujeto, predicado, núcleo o clase de palabra.
 - Cada simulacro incluye comprensión, desarrollo, análisis y una producción con extensión mínima.
 - La producción tiene rúbrica y una respuesta modelo completa. Se autoevalúa y no suma puntos automáticos.
-- `npm run validate:lengua` controla extensión, pistas, simulacros, claves y similitud entre temas publicados.
+- `npm run validate:lengua` controla extensión, pistas, simulacros, claves, parciales, inválidas y similitud entre temas publicados, sobre el ítem que se le sirve al alumno.
 
 ## Matemática
 

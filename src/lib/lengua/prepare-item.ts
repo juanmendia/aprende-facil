@@ -10,13 +10,16 @@ export function prepareModeloItem(topicId: string, prefix: string, item: ModeloI
     answer: item.answer,
     accepted: item.accepted,
     keywords: item.keywords,
-    elements: item.fields ? undefined : item.elements,
+    elements: item.fields
+      ? undefined
+      : (item.elements ?? (item.choices || item.selfCheck ? undefined : [{ rol: "respuesta", valor: [item.answer, ...(item.accepted ?? []), ...(item.valid ?? [])] }])),
     fields: item.fields,
     forbidden: item.forbidden,
     copies: item.copies,
     valid: item.valid,
     invalid: item.invalid,
     partial: item.partial,
+    singleAnswer: item.singleAnswer,
     selfCheck: item.selfCheck,
   };
 }
