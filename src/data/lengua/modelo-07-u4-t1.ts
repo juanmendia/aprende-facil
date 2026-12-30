@@ -17,7 +17,7 @@ export const modelo07U4T1: ModeloPack = {
     steps: [
       {
         title: "Sustantivo, adjetivo y verbo",
-        body: "El sustantivo nombra personas, animales, cosas, lugares o ideas: Inés, cartelera, lluvia, Lengua. Muchos sustantivos pueden llevar artículo y variar en número: la cartelera, las carteleras. No todos lo hacen igual: «Lengua», como nombre de materia, no cambia de la misma manera, y un nombre propio como Inés no necesita artículo. El adjetivo dice una cualidad o un estado del sustantivo y concuerda con él: cartelera nueva, avisos escritos. No alcanza con decir que «describe»: hay que mostrar a qué sustantivo modifica. El verbo indica acción, proceso o estado y es el núcleo del predicado: pegó, abría, trajeron. Contraejemplo: «nueva» sola no dice qué es nuevo, y «cartelera» sola nombra pero no afirma nada. «Dos», en «dos marcadores», no es adjetivo calificativo: es un numeral cardinal, porque indica cantidad y no cualidad.",
+        body: "El sustantivo nombra personas, animales, cosas, lugares o ideas: Inés, cartelera, lluvia, Lengua. Muchos sustantivos pueden llevar artículo y variar en número: la cartelera, las carteleras. No todos lo hacen igual: «Lengua», como nombre de materia, no cambia de la misma manera, y un nombre propio como Inés no necesita artículo. El adjetivo dice una cualidad o un estado del sustantivo y concuerda con él: cartelera nueva, avisos escritos. No alcanza con decir que «describe»: hay que mostrar a qué sustantivo modifica. El verbo indica acción, proceso o estado y es el núcleo del predicado: pegó, abría, trajeron. Contraejemplo: en «cartelera nueva», si saco «cartelera» y dejo solo «nueva», ya no sé qué es nuevo; si dejo solo «cartelera», nombro algo pero no digo cómo es. «Dos», en «dos marcadores», no es adjetivo calificativo: es un numeral cardinal, porque indica cantidad y no cualidad.",
       },
       {
         title: "Adverbio, pronombre, artículo, preposición y conjunción",
@@ -25,11 +25,11 @@ export const modelo07U4T1: ModeloPack = {
       },
       {
         title: "Sujeto, predicado, núcleos y modificadores",
-        body: "La oración simple tiene un solo núcleo verbal, aunque ese núcleo puede estar formado por verbos coordinados con un mismo sujeto: «La preceptora pasó, leyó el análisis y agregó una corrección». El sujeto es aquello de lo que se dice algo. El predicado es lo que se dice, y su núcleo es el verbo. En «La biblioteca abría a las siete y media», el sujeto es «la biblioteca», el núcleo del sujeto es «biblioteca», el predicado es «abría a las siete y media» y el núcleo del predicado es «abría». En «dos marcadores nuevos», «dos» y «nuevos» modifican a «marcadores»; el núcleo sigue siendo «marcadores». El sujeto puede ser tácito: en «Traigan una cartulina», el verbo en tercera persona plural permite recuperar «ustedes». Contraejemplo: «No había Educación Física» no tiene sujeto. «Educación Física» no es quien realiza una acción: es lo que el verbo impersonal presenta como objeto directo. Tampoco es sujeto el horario de «abría a las siete».",
+        body: "La oración simple puede tener un predicado con varios núcleos verbales coordinados y un mismo sujeto: «La preceptora pasó, leyó el análisis y agregó una corrección». El sujeto es aquello de lo que se dice algo. El predicado es lo que se dice, y su núcleo es el verbo. En «La biblioteca abría a las siete y media», el sujeto es «la biblioteca», el núcleo del sujeto es «biblioteca», el predicado es «abría a las siete y media» y el núcleo del predicado es «abría». En «dos marcadores nuevos», «dos» y «nuevos» modifican a «marcadores»; el núcleo sigue siendo «marcadores». El sujeto puede ser tácito: en «Traigan una cartulina», el verbo en tercera persona plural permite recuperar «ustedes». Contraejemplo: «No había Educación Física» no tiene sujeto. «Educación Física» no es quien realiza una acción: es lo que el verbo impersonal presenta como objeto directo. Tampoco es sujeto el horario de «abría a las siete».",
       },
       {
         title: "Concordancia y análisis de la oración completa",
-        body: "La concordancia pide que el verbo coincida en persona y número con el núcleo del sujeto. «Los estudiantes trajeron la cartulina» es correcta. «Los estudiantes trajo la cartulina» no lo es, porque el núcleo está en plural y el verbo quedó en singular. Para analizar una oración completa, seguí este orden: copiá la oración entera, marcá el verbo conjugado, separá sujeto y predicado, señalá los núcleos, clasificá las palabras principales y controlá la concordancia. Un contraejemplo de mal análisis es responder solo «sujeto: biblioteca» sin copiar la oración ni marcar el predicado. Sin la oración completa no se puede verificar el trabajo.",
+        body: "La concordancia pide que el verbo coincida en persona y número con el núcleo del sujeto. «Los estudiantes trajeron la cartulina» es correcta. «Los estudiantes trajo la cartulina» no lo es, porque el núcleo está en plural y el verbo quedó en singular. Para analizar una oración completa, seguí este orden: copiá la oración entera, marcá el verbo conjugado, separá sujeto y predicado, señalá los núcleos, clasificá las palabras principales y controlá la concordancia. Contraejemplo: en «Los estudiantes trajeron la cartulina», decir solo «sujeto: cartulina» confunde lo traído con aquello de lo que se habla. El sujeto es «los estudiantes», y el análisis tiene que mostrar también el predicado y los núcleos.",
       },
     ],
     examples: [
@@ -69,6 +69,14 @@ export const modelo07U4T1: ModeloPack = {
     {
       level: "base",
       statement: "En «una cartelera nueva», ¿qué palabra es el adjetivo y a qué sustantivo modifica?",
+      fields: [
+        { rol: "adjetivo", valor: ["nueva"] },
+        { rol: "sustantivo", valor: ["cartelera"] },
+      ],
+      invalid: [
+        { text: "cartelera modifica a nueva", ratio: 0 },
+        { text: "nueva", ratio: 0 },
+      ],
       answer: "nueva modifica a cartelera",
       accepted: ["el adjetivo es nueva y modifica a cartelera", "nueva es el adjetivo y modifica a cartelera"],
       keywords: ["nueva", "cartelera"],
@@ -120,6 +128,16 @@ export const modelo07U4T1: ModeloPack = {
     {
       level: "estandar",
       statement: "Analizá la oración completa: «Inés leyó la cartelera en voz alta». Separá sujeto y predicado, y marcá los dos núcleos.",
+      fields: [
+        { rol: "sujeto", valor: ["ines", "Inés"] },
+        { rol: "predicado", valor: ["leyo la cartelera en voz alta", "leyó la cartelera en voz alta"] },
+        { rol: "nucleo del sujeto", valor: ["ines", "Inés"] },
+        { rol: "nucleo del predicado", valor: ["leyo", "leyó"] },
+      ],
+      invalid: [
+        { text: "Sujeto: leyó la cartelera en voz alta; predicado: Inés", ratio: 0 },
+        { text: "Inés leyó la cartelera en voz alta", ratio: 0 },
+      ],
       answer: "sujeto Inés predicado leyó la cartelera en voz alta núcleos Inés y leyó",
       accepted: ["sujeto ines predicado leyo la cartelera en voz alta", "nucleo del sujeto ines nucleo del predicado leyo"],
       keywords: ["leyo", "cartelera"],
@@ -189,6 +207,17 @@ export const modelo07U4T1: ModeloPack = {
     {
       level: "desafio",
       statement: "Analizá la oración completa: «Dos compañeros todavía no habían llegado». Indicá si el sujeto es simple o compuesto, cuál es su núcleo y cuál es el núcleo del predicado.",
+      fields: [
+        { rol: "tipo de sujeto", valor: ["simple", "sujeto simple"] },
+        { rol: "nucleo del sujeto", valor: ["companeros", "compañeros"] },
+        { rol: "nucleo del predicado", valor: ["habian llegado", "habían llegado"] },
+      ],
+      valid: [
+        "Sujeto simple. Núcleo del sujeto: compañeros. Núcleo del predicado: habían llegado.",
+      ],
+      invalid: [
+        { text: "Es un sujeto compuesto, el núcleo es dos y el verbo es todavía no. Núcleo: compañeros", ratio: 0 },
+      ],
       answer: "sujeto simple dos compañeros nucleo compañeros nucleo del predicado habian llegado",
       accepted: ["sujeto simple nucleo compañeros", "el nucleo del sujeto es compañeros"],
       keywords: ["compañeros", "nucleo", "llegado"],
@@ -206,6 +235,7 @@ export const modelo07U4T1: ModeloPack = {
       statement: "En el texto, la nota dice «Traigan una cartulina». ¿Cuál es el sujeto tácito y cómo lo recuperás?",
       answer: "ustedes se recupera por el verbo en tercera persona plural y por el destinatario del aviso",
       accepted: ["ustedes", "el sujeto tacito es ustedes", "ustedes por el verbo en plural"],
+      valid: ["Ustedes. Lo sé por la terminación del verbo en plural y porque el aviso se dirige al curso."],
       keywords: ["ustedes", "plural"],
       explanation: "«Traigan» está en tercera persona plural. El sujeto tácito es «ustedes», y el aviso permite confirmar que se dirige al curso.",
       hints: [
@@ -329,6 +359,20 @@ export const modelo07U4T1: ModeloPack = {
         kind: "analisis",
         points: 2,
         statement: "Analizá la oración completa: «La lluvia anunciada cambió el horario». Separá sujeto y predicado, marcá los núcleos y clasificá «anunciada».",
+        fields: [
+          { rol: "sujeto", valor: ["la lluvia anunciada", "lluvia anunciada", "la lluvia"] },
+          { rol: "predicado", valor: ["cambio el horario", "cambió el horario"] },
+          { rol: "nucleo del sujeto", valor: ["lluvia"] },
+          { rol: "nucleo del predicado", valor: ["cambio", "cambió"] },
+          { rol: "clase de anunciada", valor: ["adjetivo"] },
+        ],
+        copies: ["la lluvia anunciada cambió el horario"],
+        invalid: [
+          { text: "Sujeto: cambió el horario; predicado: la lluvia anunciada; anunciada es adjetivo", ratio: 0 },
+          { text: "El sujeto es el horario; el predicado es la lluvia anunciada", ratio: 0 },
+          { text: "la lluvia anunciada cambió el horario", ratio: 0 },
+          { text: "anunciada es adjetivo", ratio: 0 },
+        ],
         answer: "sujeto la lluvia anunciada predicado cambió el horario nucleos lluvia y cambió anunciada es adjetivo",
         accepted: ["sujeto la lluvia anunciada predicado cambio el horario nucleos lluvia y cambio anunciada es adjetivo"],
         keywords: ["anunciada", "adjetivo", "horario"],
@@ -366,6 +410,11 @@ export const modelo07U4T1: ModeloPack = {
         kind: "analisis",
         points: 1,
         statement: "Clasificá cada palabra de «un aviso corto» y decí qué clase le corresponde.",
+        fields: [
+          { rol: "un", valor: ["articulo", "artículo"] },
+          { rol: "aviso", valor: ["sustantivo"] },
+          { rol: "corto", valor: ["adjetivo"] },
+        ],
         answer: "un articulo aviso sustantivo corto adjetivo",
         accepted: ["un es articulo aviso es sustantivo corto es adjetivo"],
         keywords: ["articulo", "sustantivo", "adjetivo"],
@@ -487,6 +536,17 @@ export const modelo07U4T1: ModeloPack = {
         kind: "analisis",
         points: 2,
         statement: "Analizá la oración completa: «Los marcadores nuevos estaban en la caja». Separá sujeto y predicado, marcá los núcleos y clasificá «nuevos».",
+        fields: [
+          { rol: "sujeto", valor: ["los marcadores nuevos", "marcadores nuevos"] },
+          { rol: "predicado", valor: ["estaban en la caja"] },
+          { rol: "nucleo del sujeto", valor: ["marcadores"] },
+          { rol: "nucleo del predicado", valor: ["estaban"] },
+          { rol: "clase de nuevos", valor: ["adjetivo"] },
+        ],
+        copies: ["los marcadores nuevos estaban en la caja"],
+        invalid: [
+          { text: "los marcadores nuevos estaban en la caja", ratio: 0 },
+        ],
         answer: "sujeto los marcadores nuevos predicado estaban en la caja nucleos marcadores y estaban nuevos es adjetivo",
         accepted: ["sujeto los marcadores nuevos predicado estaban en la caja", "nuevos es adjetivo"],
         keywords: ["sujeto", "predicado", "marcadores", "adjetivo"],
@@ -519,6 +579,25 @@ export const modelo07U4T1: ModeloPack = {
         kind: "analisis",
         points: 1,
         statement: "En «dos marcadores», ¿qué clase de palabra es «dos» y qué palabra modifica?",
+        fields: [
+          { rol: "clase", valor: ["numeral", "numeral cardinal", "adjetivo numeral", "cuantificador", "determinante numeral"] },
+          { rol: "modifica", valor: ["marcadores"] },
+        ],
+        valid: [
+          "numeral y modifica a marcadores",
+          "numeral cardinal y modifica a marcadores",
+          "adjetivo numeral y modifica a marcadores",
+          "cuantificador y modifica a marcadores",
+          "determinante numeral y modifica a marcadores",
+          "¡DOS ES ADJETIVO NUMERAL Y MODIFICA A MARCADORES!",
+        ],
+        forbidden: ["dos es adjetivo", "es adjetivo y modifica"],
+        invalid: [
+          { text: "marcadores", ratio: 0 },
+          { text: "adjetivo", ratio: 0 },
+          { text: "dos es adjetivo y modifica a marcadores", ratio: 0 },
+          { text: "marcadores es numeral y modifica a dos", ratio: 0 },
+        ],
         answer: "dos es numeral cardinal y modifica a marcadores",
         accepted: [
           "numeral cardinal y modifica a marcadores",

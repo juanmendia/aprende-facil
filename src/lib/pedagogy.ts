@@ -473,7 +473,11 @@ export function gradeExam(exam: MockExam, answers: Record<string, string>) {
       ok: graded.ok,
       ratio: graded.ratio,
       expected: it.answer,
-      explanation: graded.ok ? it.explanation : `${it.explanation} Puntaje parcial: ${Math.round(graded.ratio * 100)}%.`,
+      explanation: graded.ok
+        ? it.explanation
+        : graded.ratio > 0
+          ? `${it.explanation} Puntaje parcial: ${Math.round(graded.ratio * 100)}%.`
+          : it.explanation,
       errorType: it.errorType,
       selfCheck: false,
     };
@@ -487,7 +491,7 @@ function gradeExamItem(given: string, item: MockItem) {
     const ok = answersMatchItem(given, item);
     return { ok, ratio: ok ? 1 : 0 };
   }
-  if (item.elements?.length) {
+  if (item.elements?.length || item.fields?.length) {
     const graded = gradeTextAnswer(given, item);
     return { ok: graded.ok, ratio: graded.ratio };
   }
@@ -516,7 +520,10 @@ export function answersMatchItem(
     keywords?: string[];
     flexible?: boolean;
     elements?: { rol: string; valor: string[] }[];
+    fields?: { rol: string; valor: string[] }[];
     forbidden?: string[];
+    copies?: string[];
+    valid?: string[];
   },
 ) {
   if (item.answerType === "mc" || item.answerType === "numeric" || item.answerType === "expression") {
@@ -527,7 +534,7 @@ export function answersMatchItem(
     const nb = numericValue(item.answer);
     return na != null && nb != null && Math.abs(na - nb) < 1e-9;
   }
-  if (item.elements?.length) {
+  if (item.elements?.length || item.fields?.length) {
     return gradeTextAnswer(given, item).ok;
   }
   if (item.answerType === "text" || item.flexible) {

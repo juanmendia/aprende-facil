@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { orderChoices } from "../src/lib/choice-order.ts";
+import { gradeTextAnswer } from "../src/lib/grading-text.ts";
 
 function fail(message) {
   console.error(message);
@@ -202,6 +203,19 @@ for (const id of PUBLISHED) {
       const shared = [...examGrams].filter((gram) => practiceGrams.has(gram)).length;
       const ratio = examGrams.size ? shared / examGrams.size : 0;
       if (ratio > 0.2) fail(`${id}: ${variant} repite ${(ratio * 100).toFixed(1)}% del texto de práctica`);
+    }
+  }
+
+  for (const item of [...pack.practice, ...pack.examA.items, ...pack.examB.items]) {
+    if (item.choices || item.selfCheck) continue;
+    const key = gradeTextAnswer(item.answer, item);
+    if (key.ratio !== 1) fail(`${id}: la clave no da 100 %: ${item.statement}`);
+    for (const variant of [...(item.accepted ?? []), ...(item.valid ?? [])]) {
+      if (gradeTextAnswer(variant, item).ratio !== 1) fail(`${id}: la variante válida no da 100 %: ${variant}`);
+    }
+    for (const invalid of item.invalid ?? []) {
+      const ratio = gradeTextAnswer(invalid.text, item).ratio;
+      if (ratio !== invalid.ratio) fail(`${id}: la variante inválida dio ${ratio} y se esperaba ${invalid.ratio}: ${invalid.text}`);
     }
   }
 

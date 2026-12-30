@@ -36,6 +36,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       statement: item.statement,
       answerType: item.answerType,
       choices: item.choices,
+      fields: item.fields?.map((field) => ({ rol: field.rol, label: field.rol })),
       errorTags: item.errorTags,
       selfCheck: item.selfCheck ?? false,
       minWords: item.minWords ?? null,

@@ -32,8 +32,6 @@ const FACUNDO = `El mal que aqueja a la República Argentina es la extensión: e
 
 Pero las provincias se vengaron, mandándole en Rosas mucho y demasiado de la barbarie que a ellas les sobraba. […] Buenos Aires, en lugar de mandar ahora luces, riqueza y prosperidad al interior, mándale sólo cadenas, hordas exterminadoras y tiranuelos subalternos. […]
 
-[…]
-
 Facundo, porque así lo llamaron largo tiempo los pueblos del interior; el general D. Facundo Quiroga, el Exmo. Brigadier general D. Juan Facundo Quiroga, todo eso vino después, cuando la sociedad lo recibió en su seno y la victoria lo hubo coronado de laureles: Facundo, pues, era de estatura baja y fornida; sus anchas espaldas sostenían sobre un cuello corto una cabeza bien formada, cubierta de pelo espesísimo, negro y ensortijado. Su cara un poco ovalada estaba hundida en medio de un bosque de pelo, a que correspondía una barba igualmente crespa y negra, que subía hasta los juanetes, bastante pronunciados para descubrir una voluntad firme y tenaz. Sus ojos negros, llenos de fuego y sombreados por pobladas cejas, causaban una sensación involuntaria de terror en aquellos sobre quienes alguna vez llegaban a fijarse; porque Facundo no miraba nunca de frente, y por hábito, por arte, por deseo de hacerse siempre temible, tenía de ordinario la cabeza inclinada, y miraba por entre las cejas, como el Alí-Bajá de Monvoisin. […] La estructura de su cabeza revelaba, sin embargo, bajo esta cubierta selvática, la organización privilegiada de los hombres nacidos para mandar.`;
 
 const FIERRO = `Aquí me pongo a cantar
@@ -168,7 +166,7 @@ export const modelo11U1T2: ModeloPack = {
     {
       id: "LEN-11-U1-T2-L3",
       title: "El gaucho Martín Fierro, canto I",
-      source: "José Hernández, El gaucho Martín Fierro (1872), canto I, sextinas 1 a 11. Project Gutenberg, eBook #14765.",
+      source: "José Hernández, El gaucho Martín Fierro (1872), canto I, sextinas 1 a 16. Project Gutenberg, eBook #14765.",
       kind: "poema",
       body: FIERRO,
     },
@@ -545,7 +543,7 @@ La sala de la casilla tenía en su centro una grande y fornida mesa de la cual n
         statement: "¿Qué muestra la llegada del juez sobre el poder en el matadero?",
         answer: "el juez detiene el degüello y decide el tormento en la casilla",
         accepted: ["el juez decide que hacer con el joven", "su voz detiene a Matasiete"],
-        explanation: "La voz del juez detiene el degüello y ordena el traslado a la casilla. El poder no desaparece: cambia de manos.",
+        explanation: "La voz del juez detiene el degüello y ordena el traslado a la casilla. El juez impone su autoridad sobre la chusma.",
         hints: [
           "Compará lo que estaba haciendo Matasiete con lo que ocurre cuando llega el juez.",
           "El juez no libera al joven.",

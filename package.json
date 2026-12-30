@@ -7,7 +7,7 @@
     "build": "next build --turbopack && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/grading-text.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/grading-text.test.ts src/lib/grading-keys.test.ts",
     "db:migrate": "node scripts/migrate.mjs",
     "catalog": "node scripts/build-catalog.mjs",
     "validate:lengua": "node --experimental-strip-types scripts/validate-lengua.mjs"

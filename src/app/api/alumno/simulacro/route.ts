@@ -63,6 +63,7 @@ export async function POST(request: Request) {
           statement: it.statement,
           answerType: it.answerType,
           choices: it.choices,
+          fields: it.fields?.map((field) => ({ rol: field.rol, label: field.rol })),
           points: it.points ?? null,
           kind: it.kind ?? null,
           minWords: it.minWords ?? null,

@@ -3,11 +3,20 @@ export type KeyElement = {
   valor: string[];
 };
 
+export type InvalidCase = {
+  text: string;
+  ratio: number;
+};
+
 export type TextGradeItem = {
   answer: string;
   accepted?: string[];
   elements?: KeyElement[];
+  fields?: KeyElement[];
   forbidden?: string[];
+  copies?: string[];
+  valid?: string[];
+  invalid?: InvalidCase[];
 };
 
 export type TextGrade = {
@@ -34,80 +43,116 @@ function hasPhrase(text: string, phrase: string) {
   return haystack.includes(needle);
 }
 
-function negatedPhrase(text: string, phrase: string) {
+function negatedKey(text: string, phrase: string) {
   const folded = foldAnswer(text);
   const target = foldAnswer(phrase);
   if (!target) return false;
-  const pattern = new RegExp(`(?:^|\\s)no(?:\\s+\\w+){0,4}\\s+${target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s|$)`);
-  return pattern.test(folded);
+  const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const patterns = [
+    new RegExp(`(?:^|\\s)no\\s+(?:es|son)\\s+(?:un|una|el|la)?\\s*${escaped}(?:\\s|$)`),
+    new RegExp(`(?:^|\\s)(?:jamas|nunca)\\s+(?:\\w+\\s+){0,4}${escaped}(?:\\s|$)`),
+    new RegExp(`(?:^|\\s)no\\s+${escaped}(?:\\s|$)`),
+  ];
+  return patterns.some((pattern) => pattern.test(folded));
 }
 
-const ROLE_LABELS = ["sujeto", "predicado", "nucleo del sujeto", "nucleo del predicado", "nucleo", "adjetivo", "sustantivo", "clase"];
+function affirmsKey(text: string, phrase: string) {
+  return hasPhrase(text, phrase) && !negatedKey(text, phrase);
+}
 
-function roleValue(text: string, rol: string) {
+function parseStructured(given: string): Record<string, string> | null {
+  const trimmed = given.trim();
+  if (!trimmed.startsWith("{")) return null;
+  try {
+    const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+    const fields: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === "string") fields[foldAnswer(key)] = value;
+    }
+    return fields;
+  } catch {
+    return null;
+  }
+}
+
+function fieldHit(value: string, field: KeyElement) {
+  return field.valor.some((accepted) => foldAnswer(value) === foldAnswer(accepted) || affirmsKey(value, accepted));
+}
+
+function gradeFields(given: string, fields: KeyElement[]): TextGrade {
+  const structured = parseStructured(given);
+  const matched: string[] = [];
+  const missing: string[] = [];
+  for (const field of fields) {
+    const label = foldAnswer(field.rol);
+    let value = structured?.[label] ?? "";
+    if (!structured) {
+      const folded = foldAnswer(given);
+      const match = folded.match(new RegExp(`(?:^|\\s)${label.replace(/\s+/g, "\\s+")}\\s+(.+?)(?=\\s+(?:${fields.map((item) => foldAnswer(item.rol).replace(/\s+/g, "\\s+")).join("|")})\\b|$)`));
+      value = match?.[1] ?? "";
+    }
+    if (value && fieldHit(value, field)) matched.push(field.rol);
+    else missing.push(field.rol);
+  }
+  const ratio = fields.length ? matched.length / fields.length : 0;
+  return { ratio, ok: ratio === 1, matched, missing };
+}
+
+function labeledValue(text: string, rol: string, roles: string[]) {
   const folded = foldAnswer(text);
   const label = foldAnswer(rol).replace(/\s+/g, "\\s+");
-  const labeled = folded.match(new RegExp(`(?:^|\\s)${label}\\s+(?:es|son)\\s+(.+?)(?=\\s+(?:${ROLE_LABELS.join("|")})\\b|$)`));
-  if (labeled?.[1]) return labeled[1].trim();
-  const reversed = folded.match(new RegExp(`([\\p{L}\\p{N} ]+?)\\s+${label}(?:\\s|$)`, "u"));
+  const others = roles.map((item) => foldAnswer(item).replace(/\s+/g, "\\s+")).join("|");
+  const match = folded.match(new RegExp(`(?:^|\\s)${label}\\s+(?:es\\s+)?(.+?)(?=\\s+(?:${others})\\b|$)`));
+  if (match?.[1]) return match[1].trim();
+  const reversed = folded.match(new RegExp(`([\\p{L}\\p{N}]+(?:\\s+[\\p{L}\\p{N}]+){0,6})\\s+${label}(?:\\s|$)`, "u"));
   return reversed?.[1]?.trim() ?? "";
 }
 
-function elementHit(text: string, element: KeyElement) {
-  const labeled = roleValue(text, element.rol);
-  if (labeled) {
-    return element.valor.some((value) => hasPhrase(labeled, value) && !negatedPhrase(labeled, value));
-  }
-  return element.valor.some((value) => hasPhrase(text, value) && !negatedPhrase(text, value));
+function elementHit(text: string, element: KeyElement, roles: string[]) {
+  const labeled = labeledValue(text, element.rol, roles);
+  if (labeled) return element.valor.some((value) => affirmsKey(labeled, value));
+  return element.valor.some((value) => affirmsKey(text, value));
 }
 
-function roleMismatch(text: string, elements: KeyElement[]) {
-  return elements.some((element) => {
-    const labeled = roleValue(text, element.rol);
-    if (!labeled) return false;
-    return !element.valor.some((value) => hasPhrase(labeled, value));
-  });
+function keysIncludeAffirmativeDuty(item: TextGradeItem) {
+  const keys = [item.answer, ...(item.accepted ?? []), ...(item.valid ?? [])].map(foldAnswer);
+  return keys.some((key) => /\bdeberia\b|\bdebe\b/.test(key) && !/\bno deberia\b|\bno debe\b/.test(key));
 }
 
-function rejectsClaim(text: string, item: TextGradeItem) {
+function rejectsNegatedAnswer(text: string, item: TextGradeItem) {
   const folded = foldAnswer(text);
-  if (!folded) return true;
-  if (/\bno se\b|\bno se cual\b|\bno se que\b/.test(folded)) return true;
-  if (folded.startsWith("no es cierto que") || folded.includes(" no es cierto que ")) return true;
-  const claims = [item.answer, ...(item.accepted ?? []), ...(item.elements ?? []).flatMap((element) => element.valor)];
-  if (claims.some((claim) => negatedPhrase(text, claim) && foldAnswer(claim).split(" ").length >= 1)) {
-    const expected = foldAnswer(item.answer);
-    if (expected && (folded.includes(`no ${expected}`) || negatedPhrase(text, item.answer))) return true;
-    if ((item.elements ?? []).some((element) => element.valor.some((value) => negatedPhrase(text, value) && foldAnswer(value).split(" ").length <= 3))) {
-      return true;
-    }
-  }
-  if ((item.forbidden ?? []).some((phrase) => hasPhrase(text, phrase) && !negatedPhrase(text, phrase))) return true;
-  return false;
+  if (/^(no se|no se cual|no se que)\b/.test(folded)) return true;
+  if (folded.startsWith("no es cierto que")) return true;
+  if (/\bno deberia\b|\bno debe\b/.test(folded) && keysIncludeAffirmativeDuty(item)) return true;
+  const keys = [item.answer, ...(item.accepted ?? []), ...(item.elements ?? []).flatMap((element) => element.valor), ...(item.fields ?? []).flatMap((field) => field.valor)];
+  return keys.some((key) => negatedKey(text, key) && !keys.some((other) => affirmsKey(text, other) && foldAnswer(other) !== foldAnswer(key)));
 }
 
 export function gradeTextAnswer(given: string, item: TextGradeItem): TextGrade {
   const folded = foldAnswer(given);
-  if (!folded) return { ratio: 0, ok: false, matched: [], missing: (item.elements ?? []).map((element) => element.rol) };
-  if (rejectsClaim(given, item)) {
-    return { ratio: 0, ok: false, matched: [], missing: (item.elements ?? []).map((element) => element.rol) };
+  const empty = { ratio: 0, ok: false, matched: [], missing: (item.fields ?? item.elements ?? []).map((element) => element.rol) };
+  if (!folded && !parseStructured(given)) return empty;
+
+  const declared = [item.answer, ...(item.accepted ?? []), ...(item.valid ?? [])].map(foldAnswer);
+  if (declared.includes(folded)) {
+    return { ratio: 1, ok: true, matched: (item.fields ?? item.elements ?? []).map((element) => element.rol), missing: [] };
+  }
+
+  if ((item.copies ?? []).some((copy) => foldAnswer(copy) === folded)) return empty;
+  if ((item.forbidden ?? []).some((phrase) => affirmsKey(given, phrase))) return empty;
+  if (rejectsNegatedAnswer(given, item)) return empty;
+
+  if (item.fields?.length) {
+    return gradeFields(given, item.fields);
   }
 
   const elements = item.elements ?? [];
-  if (foldAnswer(item.answer) === folded) {
-    return { ratio: 1, ok: true, matched: elements.map((element) => element.rol), missing: [] };
+  if (!elements.length) return empty;
+  const roles = elements.map((element) => element.rol);
+  if (roles.some((rol) => labeledValue(given, rol, roles) && !elementHit(given, elements.find((element) => element.rol === rol)!, roles))) {
+    return { ratio: 0, ok: false, matched: [], missing: roles };
   }
-  if ((item.accepted ?? []).map(foldAnswer).includes(folded)) {
-    const complete = !elements.length || elements.every((element) => elementHit(given, element));
-    if (complete) return { ratio: 1, ok: true, matched: elements.map((element) => element.rol), missing: [] };
-  }
-
-  if (!elements.length) return { ratio: 0, ok: false, matched: [], missing: [] };
-  if (roleMismatch(given, elements)) {
-    return { ratio: 0, ok: false, matched: [], missing: elements.map((element) => element.rol) };
-  }
-
-  const matched = elements.filter((element) => elementHit(given, element)).map((element) => element.rol);
+  const matched = elements.filter((element) => elementHit(given, element, roles)).map((element) => element.rol);
   const missing = elements.filter((element) => !matched.includes(element.rol)).map((element) => element.rol);
   const ratio = matched.length / elements.length;
   return { ratio, ok: ratio === 1, matched, missing };

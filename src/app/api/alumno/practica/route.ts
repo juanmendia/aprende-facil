@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const graded = item.elements?.length ? gradeTextAnswer(body.answer ?? "", item) : { ok: answersMatchItem(body.answer ?? "", item), ratio: 0, missing: [] as string[] };
+  const graded = item.elements?.length || item.fields?.length ? gradeTextAnswer(body.answer ?? "", item) : { ok: answersMatchItem(body.answer ?? "", item), ratio: 0, missing: [] as string[] };
   const ok = graded.ok;
   await sql(
     `insert into progress (account_id, topic_id, mode, payload_json, updated_at)

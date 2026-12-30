@@ -58,7 +58,7 @@ export const modelo09U3T3: ModeloPack = {
   errors: [
     "Error: confundir el tema con la tesis. Causa: se copia de qué habla el texto y no qué postura defiende. Corrección: escribí la tesis como una afirmación discutible y comprobalo con los argumentos que vienen después.",
     "Error: llamar argumento a cualquier ejemplo. Causa: se cree que contar un caso alcanza para sostener la postura. Corrección: explicá qué razón demuestra ese ejemplo y cómo se relaciona con la tesis.",
-    "Error: presentar la objeción y no responderla. Causa: se copia la voz contraria como si fuera parte de la propia postura. Corrección: marcá la concesión y después escribí el límite que el texto le pone a esa objeción.",
+    "Error: presentar la objeción y no responderla. Causa: se copia la voz contraria como si fuera parte de la propia postura. Corrección: respondé esa objeción, ya sea concediendo un límite o mostrando que no se sostiene.",
     "Error: usar conectores sin mirar la relación entre las ideas. Causa: se agregan palabras de enlace para que el párrafo «suene» argumentativo. Corrección: elegí el conector según la relación real: causa, suma, contraste o consecuencia.",
     "Error: cerrar el párrafo repitiendo la tesis con las mismas palabras. Causa: se cree que argumentar es insistir. Corrección: retomá la postura después de los argumentos y de la refutación, con una formulación más precisa.",
   ],
@@ -86,8 +86,8 @@ export const modelo09U3T3: ModeloPack = {
       keywords: ["tema", "tesis", "postura"],
       explanation: "El tema nombra el asunto. La tesis dice qué se defiende sobre ese asunto.",
       hints: [
-        "El tema responde de qué se habla.",
-        "La tesis responde qué se sostiene.",
+        "Preguntate qué dato buscás primero: el asunto o la postura.",
+        "Después fijate si la otra noción dice qué se defiende.",
         "En este texto, el asunto es el celular durante la clase.",
         "La respuesta tiene que contrastar las dos nociones.",
       ],
@@ -104,7 +104,7 @@ export const modelo09U3T3: ModeloPack = {
       hints: [
         "Buscá el párrafo que empieza con «El primer argumento».",
         "No copies el ejemplo del mensaje sin decir qué razón sostiene.",
-        "Ese argumento habla de la atención, no de la convivencia.",
+        "Separá la razón de ese párrafo del ejemplo que la ilustra.",
         "La respuesta nombra el argumento y la razón.",
       ],
       errorTags: ["conceptual"],
@@ -134,7 +134,7 @@ export const modelo09U3T3: ModeloPack = {
       hints: [
         "Buscá un caso concreto, no una definición.",
         "Después preguntate qué razón vuelve más clara ese caso.",
-        "El ejemplo del mensaje no sostiene el argumento de convivencia.",
+        "Comprobá que el caso elegido vuelva más clara una razón del texto.",
         "La respuesta tiene que unir el ejemplo con el argumento.",
       ],
       errorTags: ["justificacion"],
@@ -322,7 +322,17 @@ En síntesis, ampliar el recreo de la mañana no es un premio ni una concesión 
         points: 2,
         statement: "Explicá la primera objeción del texto, la que dice que se pierde tiempo de clase, y la forma en que se la refuta. Si respondés la segunda objeción, la de organizar mejor el kiosco, también tiene que estar completa.",
         answer: "la objecion dice que se pierde tiempo de clase y la refutacion propone revisar el horario sin sacar lengua",
-        accepted: ["se pierde tiempo de clase", "revisar el horario"],
+        accepted: [
+          "se pierde tiempo de clase y la refutacion propone revisar el horario sin sacar lengua",
+          "organizar mejor el kiosco ayuda pero no reemplaza el tiempo de descanso que hoy no alcanza",
+        ],
+        valid: [
+          "La segunda objeción dice que habría que organizar mejor el kiosco. El texto responde que esa mejora ayuda, pero no reemplaza un recreo que hoy no alcanza.",
+        ],
+        elements: [
+          { rol: "objecion", valor: ["se pierde tiempo de clase", "organizar mejor el kiosco", "organizar la fila"] },
+          { rol: "refutacion", valor: ["revisar el horario", "no reemplaza", "no alcanza"] },
+        ],
         keywords: ["objecion", "horario", "clase"],
         explanation: "La objeción dice que se pierde tiempo de clase. La refutación propone revisar el horario sin quitarle tiempo a Lengua.",
         hints: [
@@ -463,7 +473,7 @@ En síntesis, la discusión útil no enfrenta a quienes quieren leer con quienes
       {
         kind: "comprension",
         points: 1,
-        statement: "¿Cuál es la objeción de organización, la que habla del personal para cubrir la tarde?",
+        statement: "¿Qué dificultad de organización plantea el texto para abrir la biblioteca por la tarde?",
         answer: "no siempre hay personal para cubrir la tarde",
         accepted: ["falta personal", "no hay personal para la tarde"],
         keywords: ["personal", "tarde"],
@@ -560,7 +570,7 @@ En síntesis, la discusión útil no enfrenta a quienes quieren leer con quienes
           fragment:
             "La tesis pide dos tardes hasta las seis, y la objeción del personal se responde con un comienzo acotado.",
           modelAnswer:
-            "Sostengo que la biblioteca escolar debería abrir dos veces por semana hasta las seis de la tarde. No pido una apertura permanente. Pido un horario que alcance a quienes salen de taller cuando la puerta ya está cerrada. El primer argumento es de acceso. Si el único horario coincide con la cursada, la biblioteca queda disponible sobre todo para quien tiene un hueco en ese momento. Quien termina el taller a las cinco encuentra la puerta cerrada y pierde la posibilidad de consultar un libro o terminar un trabajo. El acceso, entonces, no depende solo de las ganas de leer. Depende del horario.\n\nEl segundo argumento es de uso real. Una biblioteca no cumple su función solo por tener libros. La cumple cuando esos libros pueden consultarse. Dejarla cerrada justo cuando algunos estudiantes quedan libres es cuidar el edificio y descuidar la tarea. Pedirle voluntad a quien no puede entrar es confundir responsabilidad con horario.\n\nLa objeción más fuerte es de organización: no siempre hay personal para cubrir la tarde. Es una objeción seria y no conviene descartarla. Sin embargo, reconocer el problema de personal no obliga a mantener el cierre. Se puede empezar con dos días, evaluar la demanda y ajustar. Además, el pedido no exige abrir todos los días. Si alguien dice que dos tardes no alcanzan, esa objeción pide más de lo que la tesis propone. Un comienzo acotado permite medir si hay uso real y corregir después.\n\nPor eso, la discusión no es «biblioteca sí o biblioteca no». Es qué horario vuelve usable un espacio que ya existe. Dos tardes por semana pueden ser un comienzo razonable, si se acuerdan con quienes sostienen el lugar y se revisan con datos.",
+            "Mi postura es que la biblioteca del colegio tiene que abrir dos tardes por semana hasta las seis. No hace falta dejarla abierta todos los días para empezar. Hace falta un horario que alcance a quienes hoy llegan cuando ya no hay nadie del otro lado de la puerta. El primer argumento mira a esas personas. Si el taller termina a las cinco y la biblioteca cierra antes, no sirve decirles que se organicen mejor. No pueden consultar un libro ni terminar un trabajo en un lugar cerrado. El problema no es la falta de ganas: es el horario.\n\nEl segundo argumento mira para qué existe ese espacio. Tener estantes llenos no alcanza si nadie puede usarlos cuando queda libre. Una biblioteca cumple su tarea cuando un estudiante puede entrar, buscar un texto y trabajar con él. Si el único horario coincide con la cursada, el espacio queda reservado para quien tiene un hueco justo en ese momento. Eso deja afuera a una parte del curso, aunque los libros estén ahí.\n\nAlguien puede responder que no hay personal para cubrir la tarde. Esa dificultad es real y no conviene negarla. Pero reconocerla no obliga a mantener el cierre. Se puede probar con dos días, anotar cuántos estudiantes entran y decidir después si el horario se sostiene. También se puede decir que dos tardes son pocas. Esa objeción pide más de lo que propongo. Un comienzo acotado permite medir la demanda sin prometer una apertura que después no se pueda cuidar.\n\nPor eso no planteo la discusión como un sí o un no a la biblioteca. El espacio ya existe. Lo que falta es un horario posible, una prueba corta y una revisión con datos. Si esas dos tardes nadie entra, habrá que cambiar la propuesta. Si se usan, el argumento del acceso habrá quedado demostrado en la práctica.",
           criteria: [
             { name: "Contenido", description: "Presenta una tesis sobre el horario, dos argumentos y una objeción respondida." },
             { name: "Organización", description: "Ordena tesis, argumentos, objeción y cierre." },

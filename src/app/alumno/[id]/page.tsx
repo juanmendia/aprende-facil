@@ -11,6 +11,7 @@ type Item = {
   statement: string;
   answerType: string;
   choices?: string[];
+  fields?: { rol: string; label: string }[];
   hints: string[];
   level?: string;
   selfCheck?: boolean;
@@ -31,7 +32,7 @@ type Exam = {
   id: string;
   title: string;
   suggestedMinutes: number;
-  items: { id: string; statement: string; choices?: string[]; minWords?: number | null; selfCheck?: boolean; points?: number | null }[];
+  items: { id: string; statement: string; choices?: string[]; fields?: { rol: string; label: string }[]; minWords?: number | null; selfCheck?: boolean; points?: number | null }[];
 };
 
 const MODES = [
@@ -266,6 +267,33 @@ export default function TopicStudyPage() {
                   </button>
                 ))}
               </div>
+            ) : practiceItem.fields?.length ? (
+              <div className="mt-3 space-y-2">
+                {practiceItem.fields.map((field) => (
+                  <label key={field.rol} className="block text-sm">
+                    {field.label}
+                    <input
+                      className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-2"
+                      value={(() => {
+                        try {
+                          return (JSON.parse(answer || "{}") as Record<string, string>)[field.rol] ?? "";
+                        } catch {
+                          return "";
+                        }
+                      })()}
+                      onChange={(e) => {
+                        let current: Record<string, string> = {};
+                        try {
+                          current = JSON.parse(answer || "{}") as Record<string, string>;
+                        } catch {
+                          current = {};
+                        }
+                        setAnswer(JSON.stringify({ ...current, [field.rol]: e.target.value }));
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
             ) : practiceItem.selfCheck || (practiceItem.minWords ?? 0) > 20 ? (
               <textarea
                 className="mt-3 min-h-40 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
@@ -352,6 +380,28 @@ export default function TopicStudyPage() {
                               onChange={() => setAnswers((a) => ({ ...a, [item.id]: c }))}
                             />
                             {c}
+                          </label>
+                        ))}
+                      </div>
+                    ) : item.fields?.length ? (
+                      <div className="mt-2 space-y-2">
+                        {item.fields.map((field) => (
+                          <label key={field.rol} className="block text-sm">
+                            {field.label}
+                            <input
+                              className="mt-1 w-full rounded-xl border px-3 py-2"
+                              onChange={(e) =>
+                                setAnswers((prev) => {
+                                  let current: Record<string, string> = {};
+                                  try {
+                                    current = JSON.parse(prev[item.id] || "{}") as Record<string, string>;
+                                  } catch {
+                                    current = {};
+                                  }
+                                  return { ...prev, [item.id]: JSON.stringify({ ...current, [field.rol]: e.target.value }) };
+                                })
+                              }
+                            />
                           </label>
                         ))}
                       </div>

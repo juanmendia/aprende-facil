@@ -32,7 +32,7 @@ test("rechaza la inversión entre adjetivo y sustantivo", () => {
 });
 
 test("acepta un análisis completo de sujeto y predicado", () => {
-  const result = gradeTextAnswer("Inés (sujeto) / leyó la cartelera en voz alta (predicado). Núcleos: Inés y leyó.", {
+  const result = gradeTextAnswer("Sujeto: Inés. Predicado: leyó la cartelera en voz alta. Núcleo del predicado: leyó.", {
     answer: "sujeto Inés predicado leyó la cartelera en voz alta núcleos Inés y leyó",
     elements: [
       { rol: "sujeto", valor: ["ines"] },

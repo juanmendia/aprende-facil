@@ -7,7 +7,11 @@ export type ModeloItem = {
   accepted?: string[];
   keywords?: string[];
   elements?: { rol: string; valor: string[] }[];
+  fields?: { rol: string; valor: string[] }[];
   forbidden?: string[];
+  copies?: string[];
+  valid?: string[];
+  invalid?: { text: string; ratio: number }[];
   explanation: string;
   hints: [string, string, string, string];
   choices?: string[];
