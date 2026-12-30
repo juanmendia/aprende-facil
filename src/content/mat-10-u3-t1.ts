@@ -482,7 +482,7 @@ export const mat10u3t1: HandwrittenTopic = {
             "$\\Delta=36-36=0$, así que hay una raíz real doble.",
             [
               "Calculá $b^2-4ac$.",
-              "Queda $36-36$.",
+              "El discriminante se reduce a la diferencia $36-36$.",
               "El discriminante es cero.",
               "Eso corresponde a una sola raíz, aunque sea doble.",
             ],
@@ -601,7 +601,7 @@ export const mat10u3t1: HandwrittenTopic = {
             [
               "El eje pasa por $x_v$.",
               "El corte con el eje $y$ ocurre cuando $x=0$.",
-              "Reemplazá $x=0$ en la función.",
+              "Evaluá la función cuadrática cuando la abscisa vale $0$.",
               "El par pedido tiene abscisa $0$.",
             ],
             {
@@ -722,7 +722,7 @@ export const mat10u3t1: HandwrittenTopic = {
             "$\\Delta=1-24=-23<0$, así que no hay raíces reales.",
             [
               "Usá $b^2-4ac$ con los coeficientes de esta función.",
-              "Queda $1-24$.",
+              "Después de multiplicar, el discriminante queda $1-24$.",
               "Si el discriminante queda bajo cero, no hay cortes reales.",
               "Si $\\Delta<0$, no hay cortes con el eje $x$.",
             ],

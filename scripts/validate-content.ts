@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { contentWordCount, hintSentences } from "../src/lib/anti-relleno.ts";
 import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
 import { catalog } from "../src/lib/catalog.ts";
@@ -133,6 +134,9 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
         fail(`${topicId}: una pista de ${item.id} contiene la respuesta.`);
       }
       if (hintGivesInitials(hint)) fail(`${topicId}: una pista de ${item.id} da letras iniciales.`);
+    if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && contentWordCount(hint) < 6) {
+      fail(`${topicId}: una pista de ${item.id} tiene menos de 6 palabras de contenido.`);
+    }
       if (answer.length > 2 && hint.toLowerCase().includes(answer) === false) {
         const foldedAnswer = answer.normalize("NFD").replace(/\p{M}/gu, "");
         const foldedHint = hint.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -277,8 +281,15 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
   if (!content.cheatSheet.trim()) fail(`${topicId}: falta el machete.`);
   const words = wordCount(explanationText(content));
   if (words < MIN_EXPLANATION_WORDS) fail(`${topicId}: la explicación tiene ${words} palabras; el mínimo es ${MIN_EXPLANATION_WORDS}.`);
-  if (content.workedExamples.length < 2) fail(`${topicId}: hacen falta al menos 2 ejemplos resueltos.`);
-  if (content.typicalErrors.length < 4) fail(`${topicId}: hacen falta al menos 4 errores típicos.`);
+  const ola1 = (OLA1_TOPIC_IDS as readonly string[]).includes(topicId);
+  if (ola1 && words < 800) fail(`${topicId}: la explicación tiene ${words} palabras; la Ola 1 pide al menos 800.`);
+  if (content.workedExamples.length < (ola1 ? 3 : 2)) fail(`${topicId}: hacen falta al menos ${ola1 ? 3 : 2} ejemplos resueltos.`);
+  if (content.typicalErrors.length < (ola1 ? 5 : 4)) fail(`${topicId}: hacen falta al menos ${ola1 ? 5 : 4} errores típicos.`);
+  if (requireSaleReady) {
+    const modelWords = MODEL_TOPIC_IDS.map((id) => wordCount(explanationText(handwrittenTopics[id].content)));
+    const floor = Math.min(...modelWords) * 0.7;
+    if (words < floor) fail(`${topicId}: la explicación tiene ${words} palabras; un tema comprable necesita al menos el 70 % del modelo más corto (${floor.toFixed(0)}).`);
+  }
   for (const sub of topic.subtopics) {
     const hay = explanationText(content).toLowerCase();
     const token = sub.toLowerCase().split(/[,\s]/).find((part) => part.length > 4);
@@ -359,6 +370,20 @@ for (const id of purchasable) {
     if (result) checked.set(id, result);
   }
   if (errors.length > before) fail(`${id} está aprobado, pero no pasa el validador completo.`);
+}
+
+const hintSentenceCounts = new Map<string, number>();
+for (const topic of checked.values()) {
+  for (const item of collectItems(topic.content, topic.exams)) {
+    for (const hint of item.hints) {
+      for (const sentence of hintSentences(hint)) {
+        hintSentenceCounts.set(sentence, (hintSentenceCounts.get(sentence) ?? 0) + 1);
+      }
+    }
+  }
+}
+for (const [sentence, count] of hintSentenceCounts) {
+  if (count > 2) fail(`La oración de pista «${sentence}» aparece ${count} veces; el máximo es 2.`);
 }
 
 const comparable = [...checked.values()];
