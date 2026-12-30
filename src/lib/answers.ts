@@ -43,7 +43,7 @@ export function answersMatch(
   given: string,
   expected: string,
   answerType?: string,
-  options?: { accepted?: string[]; expectedUnit?: string; requireForm?: boolean },
+  options?: { accepted?: string[]; expectedUnit?: string; requireForm?: boolean; requireOrder?: boolean },
 ) {
   if (!given.trim()) return false;
   const keys = keysOf(expected, options?.accepted);
@@ -62,6 +62,7 @@ export function answersMatch(
   const yesA = yesNoValue(given);
   if (yesA && keys.some((key) => yesNoValue(key) === yesA)) return true;
   if (
+    !options?.requireOrder &&
     keys.some(
       (key) =>
         !/[()]/.test(key) &&
@@ -76,12 +77,13 @@ export function answersMatch(
 
 export function matchItem(
   given: string,
-  item: Pick<PracticeItem, "answer" | "answerType" | "accepted" | "expectedUnit" | "requireForm">,
+  item: Pick<PracticeItem, "answer" | "answerType" | "accepted" | "expectedUnit" | "requireForm" | "requireOrder">,
 ) {
   return answersMatch(given, item.answer, item.answerType, {
     accepted: item.accepted,
     expectedUnit: item.expectedUnit,
     requireForm: item.requireForm,
+    requireOrder: item.requireOrder,
   });
 }
 
@@ -89,6 +91,8 @@ export function matchStep(given: string, step: AnswerStep) {
   return answersMatch(given, step.answer, step.answerType, {
     accepted: step.accepted,
     expectedUnit: step.expectedUnit,
+    requireForm: step.requireForm,
+    requireOrder: step.requireOrder,
   });
 }
 

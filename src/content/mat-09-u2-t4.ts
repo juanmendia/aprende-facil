@@ -116,7 +116,7 @@ export const mat09u2t4: HandwrittenTopic = {
     ],
     typicalErrors: [
       "Error: resolver una sola ecuación y dar un valor de $x$ sin hallar $y$. Causa: se trata el sistema como si fuera una ecuación de primer grado. Corrección: la solución es un par que tiene que cumplir las dos ecuaciones.",
-      "Error: al sustituir, olvidar el paréntesis y escribir $2x+3x-2$ cuando correspondía $2x+(3x-2)$. Causa: se reemplaza $y$ solo en el primer término. Corrección: si $y=3x-2$, toda la expresión $3x-2$ entra entre paréntesis.",
+      "Error: al sustituir $y=3x-2$ en $10-y$, escribir $10-3x-2$. Causa: no se distribuye el signo menos delante del paréntesis. Corrección: hay que escribir $10-(3x-2)=10-3x+2$.",
       "Error: en reducción, restar ecuaciones cuando los coeficientes ya son opuestos. Causa: se aplica siempre la resta. Corrección: si los coeficientes son opuestos, se suman; si son iguales, se restan.",
       "Error: concluir que hay infinitas soluciones cuando las rectas son paralelas. Causa: se confunde indeterminado con incompatible. Corrección: paralelas distintas no se cortan, así que no hay solución; la misma recta sí da infinitas.",
       "Error: no verificar el par en las dos ecuaciones. Causa: se confía en la última cuenta. Corrección: reemplazar $x$ e $y$ en ambas y comprobar que cierran.",
@@ -160,7 +160,7 @@ export const mat09u2t4: HandwrittenTopic = {
               "Fijate si los coeficientes de la segunda son el doble de la primera.",
           "Si lo es, y también coinciden los términos independientes en la misma proporción, las rectas coinciden.",
           "Eso no da una solución única ni ninguna solución.",
-          "El nombre combina compatible con indeterminado.",
+          "Si las rectas coinciden, no hay un único par ni cero soluciones.",
         ],
         { errorTags: ["conceptual"] },
       ),
@@ -284,6 +284,15 @@ export const mat09u2t4: HandwrittenTopic = {
               points: 1,
             },
           ],
+          selfCheck: {
+            prompt: "Justificá por escrito por qué el sistema tiene infinitas soluciones.",
+            rubric: [
+              "Comparé los coeficientes y el término independiente.",
+              "Mostré que la segunda ecuación es múltiplo de la primera.",
+              "Concluí que es la misma recta y hay infinitas soluciones.",
+            ],
+            modelAnswer: "La segunda ecuación es el doble de la primera: $4x+2y=2(2x+y)$ y $14=2\\cdot 7$. Las dos ecuaciones representan la misma recta, así que todo punto de esa recta es solución. Hay infinitas soluciones.",
+          },
         },
       ),
       item(
@@ -548,9 +557,9 @@ export const mat09u2t4: HandwrittenTopic = {
               steps: [
                 {
                   id: "A7-p",
-                  prompt: "Paso 1. Escribí la ecuación de la cantidad de pasajeros.",
+                  prompt: "Paso 1. Si $a$ son los adultos y $e$ los estudiantes, o si usás $x$ e $y$, escribí la ecuación de la cantidad de pasajeros.",
                   answer: "a+e=30",
-                  accepted: ["a+e=30", "a + e = 30"],
+                  accepted: ["a+e=30", "a + e = 30", "e+a=30", "x+y=30", "y+x=30"],
                   invalid: ["a+e=9750"],
                   answerType: "expression",
                   points: 0.5,
@@ -763,11 +772,12 @@ export const mat09u2t4: HandwrittenTopic = {
               steps: [
                 {
                   id: "B7-p",
-                  prompt: "Paso 1. A partir del perímetro, ¿cuánto vale largo más ancho?",
+                  prompt: "Paso 1. A partir del perímetro, ¿cuánto vale largo más ancho, en cm?",
                   answer: "17",
-                  accepted: ["17", "l+a=17"],
+                  accepted: ["17", "17 cm", "l+a=17"],
                   invalid: ["34", "5"],
                   answerType: "numeric",
+                  expectedUnit: "cm",
                   points: 0.75,
                 },
                 {

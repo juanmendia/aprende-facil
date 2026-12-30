@@ -16,6 +16,7 @@ type Item = {
   level?: string;
   figure?: string;
   steps?: { id: string; prompt: string; points: number }[];
+  selfCheck?: { prompt: string };
 };
 type Content = {
   summary60s: string;
@@ -49,6 +50,58 @@ const MODES = [
   ["repaso", "Repaso exprés"],
   ["simulacro", "Simulacro"],
 ] as const;
+
+function SelfCheckPanel({ topicId, itemId, prompt }: { topicId: string; itemId: string; prompt: string }) {
+  const [text, setText] = useState("");
+  const [rubric, setRubric] = useState<string[] | null>(null);
+  const [model, setModel] = useState("");
+  const [marks, setMarks] = useState<Record<number, boolean>>({});
+  return (
+    <section className="mt-4 rounded-xl border border-[#e6e0d4] bg-paper p-3">
+      <p className="text-sm font-semibold">Justificación escrita · autoevaluación</p>
+      <MathText className="mt-2 text-sm" text={prompt} />
+      <textarea
+        className="mt-2 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+        rows={4}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Escribí tu justificación"
+      />
+      <button
+        className="mt-2 rounded-xl bg-ink px-4 py-2 text-white disabled:opacity-50"
+        disabled={!text.trim()}
+        onClick={async () => {
+          const res = await fetch("/api/alumno/practica", {
+            method: "POST",
+            headers: deviceHeaders(),
+            body: JSON.stringify({ topicId, itemId, revealSelfCheck: true }),
+          });
+          const data = await res.json();
+          setRubric(data.rubric ?? []);
+          setModel(data.modelAnswer ?? "");
+        }}
+      >
+        Ver rúbrica y respuesta modelo
+      </button>
+      {rubric && (
+        <div className="mt-3 text-sm">
+          <p className="text-muted">Esta autoevaluación no suma puntos a la nota automática.</p>
+          {rubric.map((line, index) => (
+            <label key={line} className="mt-2 flex gap-2">
+              <input
+                type="checkbox"
+                checked={Boolean(marks[index])}
+                onChange={(e) => setMarks((prev) => ({ ...prev, [index]: e.target.checked }))}
+              />
+              <MathText text={line} />
+            </label>
+          ))}
+          <MathText className="mt-3" text={model} />
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default function TopicStudyPage() {
   const params = useParams<{ id: string }>();
@@ -296,7 +349,7 @@ export default function TopicStudyPage() {
             {practiceItem.steps?.length ? (
               practiceItem.steps.map((step) => (
                 <label key={step.id} className="mt-3 block text-sm">
-                  {step.prompt}
+                  <MathText text={step.prompt} />
                   <input
                     className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
                     value={stepAnswers[step.id] ?? ""}
@@ -334,6 +387,9 @@ export default function TopicStudyPage() {
             </div>
             {hint && <MathText className="mt-3 text-sm text-muted" text={hint} />}
             {feedback && <MathText className="mt-2 text-sm" text={feedback} />}
+            {practiceItem.selfCheck && (
+              <SelfCheckPanel topicId={params.id} itemId={practiceItem.id} prompt={practiceItem.selfCheck.prompt} />
+            )}
             <div className="mt-3 flex gap-2">
               <button
                 className="rounded-xl bg-paper px-4 py-2 disabled:opacity-50"
@@ -377,7 +433,7 @@ export default function TopicStudyPage() {
                 {item.steps?.length ? (
                   item.steps.map((step) => (
                     <label key={step.id} className="mt-3 block text-sm">
-                      {step.prompt}
+                      <MathText text={step.prompt} />
                       <input
                         className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
                         value={checkAnswers[`${item.id}::${step.id}`] ?? ""}
@@ -467,7 +523,7 @@ export default function TopicStudyPage() {
                     {item.steps?.length ? (
                       item.steps.map((step) => (
                         <label key={step.id} className="mt-2 block text-sm">
-                          {step.prompt} · {String(step.points).replace(".", ",")} punto{step.points === 1 ? "" : "s"}
+                          <MathText text={step.prompt} /> · {String(step.points).replace(".", ",")} punto{step.points === 1 ? "" : "s"}
                           <input
                             className="mt-1 w-full rounded-xl border px-3 py-2"
                             onChange={(e) => setAnswers((a) => ({ ...a, [`${item.id}::${step.id}`]: e.target.value }))}

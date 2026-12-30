@@ -20,7 +20,10 @@ export function item(
     invalid: extra?.invalid,
     expectedUnit: extra?.expectedUnit,
     requireForm: extra?.requireForm,
+    requireOrder: extra?.requireOrder,
+    check: extra?.check,
     steps: extra?.steps,
+    selfCheck: extra?.selfCheck,
     figure: extra?.figure,
     explanation,
     hints,
@@ -44,6 +47,9 @@ export function step(
     invalid: extra?.invalid,
     answerType: extra?.answerType ?? "text",
     expectedUnit: extra?.expectedUnit,
+    requireForm: extra?.requireForm,
+    requireOrder: extra?.requireOrder,
+    check: extra?.check,
   };
 }
 

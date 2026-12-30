@@ -46,7 +46,7 @@ export function parabolaSvg(options: {
     .map(
       (n) =>
         `<line x1="${sx(n).toFixed(1)}" y1="${sy(0) - 4}" x2="${sx(n).toFixed(1)}" y2="${sy(0) + 4}" stroke="#1B2A4A"/>
-         ${n === 0 ? "" : `<text x="${sx(n).toFixed(1)}" y="${sy(0) + 16}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`}`,
+         ${n === 0 ? "" : `<text x="${sx(n).toFixed(1)}" y="${bottom + 14}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`}`,
     )
     .join("");
   const yTicks = ticks(yMin, yMax)
@@ -54,7 +54,7 @@ export function parabolaSvg(options: {
     .map(
       (n) =>
         `<line x1="${sx(0) - 4}" y1="${sy(n).toFixed(1)}" x2="${sx(0) + 4}" y2="${sy(n).toFixed(1)}" stroke="#1B2A4A"/>
-         <text x="${sx(0) - 10}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`,
+         <text x="${left - 6}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`,
     )
     .join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="auto">
@@ -77,7 +77,7 @@ export function linesSvg(options: {
   const height = 240;
   const left = 42;
   const right = width - 16;
-  const top = 36;
+  const top = 68;
   const bottom = height - 28;
   const xMin = options.xMin ?? -1;
   const xMax = options.xMax ?? 6;
@@ -86,19 +86,42 @@ export function linesSvg(options: {
   const yMax = Math.max(2, ...ys, 0);
   const sx = (x: number) => scale(x, xMin, xMax, left, right - left);
   const sy = (y: number) => scale(yMax - y, 0, yMax - yMin, top, bottom - top);
+  const grid = [
+    ...ticks(xMin, xMax).map(
+      (n) => `<line x1="${sx(n).toFixed(1)}" y1="${top}" x2="${sx(n).toFixed(1)}" y2="${bottom}" stroke="#e6e0d4" stroke-width="1"/>`,
+    ),
+    ...ticks(yMin, yMax).map(
+      (n) => `<line x1="${left}" y1="${sy(n).toFixed(1)}" x2="${right}" y2="${sy(n).toFixed(1)}" stroke="#e6e0d4" stroke-width="1"/>`,
+    ),
+  ].join("");
+  const labels = [
+    ...ticks(xMin, xMax)
+      .filter((n) => n !== 0)
+      .map((n) => `<text x="${sx(n).toFixed(1)}" y="${Math.min(sy(0) + 16, bottom + 14)}" text-anchor="middle" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
+    ...ticks(yMin, yMax)
+      .filter((n) => n !== 0)
+      .map((n) => `<text x="${left - 6}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`),
+  ].join("");
   const paths = options.lines
     .map((line) => {
       const y1 = line.m * xMin + line.b;
       const y2 = line.m * xMax + line.b;
-      return `<line x1="${sx(xMin).toFixed(1)}" y1="${sy(y1).toFixed(1)}" x2="${sx(xMax).toFixed(1)}" y2="${sy(y2).toFixed(1)}" stroke="${line.color}" stroke-width="3"/>
-      <text x="${Math.min(sx(xMax) - 78, right - 78).toFixed(1)}" y="${Math.max(sy(y2) - 8, top + 12).toFixed(1)}" fill="${line.color}" font-size="12" font-family="sans-serif">${line.label}</text>`;
+      return `<line x1="${sx(xMin).toFixed(1)}" y1="${sy(y1).toFixed(1)}" x2="${sx(xMax).toFixed(1)}" y2="${sy(y2).toFixed(1)}" stroke="${line.color}" stroke-width="3"/>`;
     })
     .join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="auto">
     <rect width="${width}" height="${height}" fill="#fffdf8"/>
     <text x="12" y="20" fill="#1B2A4A" font-size="13" font-family="sans-serif">${options.title}</text>
+    ${grid}
     <line x1="${sx(0).toFixed(1)}" y1="${top}" x2="${sx(0).toFixed(1)}" y2="${bottom}" stroke="#1B2A4A" stroke-width="2"/>
     <line x1="${left}" y1="${sy(0).toFixed(1)}" x2="${right}" y2="${sy(0).toFixed(1)}" stroke="#1B2A4A" stroke-width="2"/>
+    ${labels}
     ${paths}
+    ${options.lines
+      .map(
+        (line, index) =>
+          `<text x="${left}" y="${38 + index * 14}" fill="${line.color}" font-size="12" font-family="sans-serif">${line.label}</text>`,
+      )
+      .join("")}
   </svg>`;
 }

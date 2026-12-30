@@ -41,6 +41,12 @@ describe("text and equivalents", () => {
     assert.equal(answersMatch("2 y 3", "2, 3", "text", { accepted: ["2 y 3"] }), true);
     assert.equal(answersMatch("escaleno y rectángulo", "escaleno rectángulo"), true);
     assert.equal(answersMatch("(x-4)(x-2)", "(x-2)(x-4)", "expression"), true);
+    assert.equal(answersMatch("99(x-4)(x-2)", "(x-2)(x-4)", "expression", { requireForm: true }), false);
+    assert.equal(answersMatch("(x-2)(x-4)+5", "(x-2)(x-4)", "expression", { requireForm: true }), false);
+    assert.equal(answersMatch("(x-2)(x-4) basura", "(x-2)(x-4)", "expression", { requireForm: true }), false);
+    assert.equal(answersMatch("12 cm", "12", "numeric", { expectedUnit: "m" }), false);
+    assert.equal(answersMatch("12 km", "12", "numeric", { expectedUnit: "m" }), false);
+    assert.equal(answersMatch("12 m", "12", "numeric", { expectedUnit: "m" }), true);
     assert.equal(answersMatch("√72", "6√2", "expression"), true);
     assert.equal(answersMatch("√72", "6√2", "expression", { requireForm: true }), false);
     assert.equal(answersMatch("-x+11", "11-x", "expression", { accepted: ["-x+11"] }), true);

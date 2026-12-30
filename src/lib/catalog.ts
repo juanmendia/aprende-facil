@@ -1,13 +1,5 @@
 import catalogJson from "@/data/catalog.json";
-import approvedJson from "@/data/approved-topics.json";
-
-const approvedIds = new Set(
-  (approvedJson.revisado_aprobado ?? []).map((id) => String(id).trim()).filter(Boolean),
-);
-
-function isTopicApproved(topicId: string) {
-  return approvedIds.has(topicId);
-}
+import { isTopicPurchasable } from "@/lib/approved-topics";
 
 export type Jurisdiction = {
   id: string;
@@ -108,9 +100,9 @@ export function publicTopic(topic: Topic, jurisdictionId?: string) {
     estMinutesMin: topic.estMinutesMin,
     estMinutesMax: topic.estMinutesMax,
     status: topic.status,
-    reviewStatus: isTopicApproved(topic.id) ? "revisado_aprobado" : "proximamente",
-    saleLabel: isTopicApproved(topic.id) ? "Disponible" : "Próximamente",
-    selectable: isTopicApproved(topic.id),
+    reviewStatus: isTopicPurchasable(topic.id) ? "revisado_aprobado" : "proximamente",
+    saleLabel: isTopicPurchasable(topic.id) ? "Disponible" : "Próximamente",
+    selectable: isTopicPurchasable(topic.id),
     includes: [
       "Diagnóstico",
       "Explicación",

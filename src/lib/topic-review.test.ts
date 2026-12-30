@@ -12,5 +12,7 @@ describe("sale gate", () => {
     assert.equal(sample.saleLabel, "Próximamente");
     assert.equal(yearFullyApproved("MAT", 8), false);
     assert.equal(yearFullyApproved("ING", 7), false);
+    assert.equal(isTopicPurchasable("MAT-08-U3-T2"), false);
+    assert.equal(isTopicPurchasable("LEN-08-U1-T1"), false);
   });
 });

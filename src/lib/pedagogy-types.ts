@@ -8,6 +8,9 @@ export type AnswerStep = {
   invalid?: string[];
   answerType?: "numeric" | "expression" | "text" | "mc";
   expectedUnit?: string;
+  requireForm?: boolean;
+  requireOrder?: boolean;
+  check?: (answer: string) => boolean;
   points: number;
 };
 
@@ -22,7 +25,14 @@ export type PracticeItem = {
   invalid?: string[];
   expectedUnit?: string;
   requireForm?: boolean;
+  requireOrder?: boolean;
+  check?: (answer: string) => boolean;
   steps?: AnswerStep[];
+  selfCheck?: {
+    prompt: string;
+    rubric: string[];
+    modelAnswer: string;
+  };
   figure?: string;
   explanation: string;
   hints: [string, string, string, string];

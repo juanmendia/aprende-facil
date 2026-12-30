@@ -1,27 +1,18 @@
-import approvedJson from "@/data/approved-topics.json";
 import { catalog, topicsFor, type Topic } from "@/lib/catalog";
+import {
+  approvedTopicIds,
+  approvedTopicRecords,
+  incompleteApprovals,
+  isTopicApproved,
+  isTopicPurchasable,
+} from "@/lib/approved-topics";
 
 export type ReviewStatus = "revisado_aprobado" | "proximamente";
 
-const approvedIds = new Set(
-  (approvedJson.revisado_aprobado ?? []).map((id) => String(id).trim()).filter(Boolean),
-);
-
-export function approvedTopicIds() {
-  return [...approvedIds];
-}
-
-export function isTopicApproved(topicId: string) {
-  return approvedIds.has(topicId);
-}
+export { approvedTopicIds, approvedTopicRecords, incompleteApprovals, isTopicApproved, isTopicPurchasable };
 
 export function reviewStatusOf(topicId: string): ReviewStatus {
-  return isTopicApproved(topicId) ? "revisado_aprobado" : "proximamente";
-}
-
-export function isTopicPurchasable(topic: Topic | string) {
-  const id = typeof topic === "string" ? topic : topic.id;
-  return isTopicApproved(id);
+  return isTopicPurchasable(topicId) ? "revisado_aprobado" : "proximamente";
 }
 
 export function purchasableTopicsFor(subject: string, canonicalYear: number) {
@@ -37,3 +28,5 @@ export function unknownApprovedIds() {
   const known = new Set(catalog.topics.map((topic) => topic.id));
   return approvedTopicIds().filter((id) => !known.has(id));
 }
+
+export type { Topic };

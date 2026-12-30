@@ -37,6 +37,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       errorTags: item.errorTags,
       figure: item.figure,
       steps: item.steps?.map((step) => ({ id: step.id, prompt: step.prompt, points: step.points })),
+      selfCheck: item.selfCheck ? { prompt: item.selfCheck.prompt } : undefined,
     }));
 
   return json({

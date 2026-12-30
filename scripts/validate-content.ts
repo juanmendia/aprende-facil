@@ -11,8 +11,12 @@ const catalog = JSON.parse(readFileSync(path.join(root, "src/data/catalog.json")
   topics: { id: string; title: string; subtopics: string[]; subject: string }[];
 };
 const approved = JSON.parse(readFileSync(path.join(root, "src/data/approved-topics.json"), "utf8")) as {
-  revisado_aprobado: string[];
+  revisado_aprobado: Array<string | { id?: string; revisor?: string; fecha?: string; commit?: string }>;
 };
+
+function approvedIds() {
+  return approved.revisado_aprobado.map((entry) => (typeof entry === "string" ? entry : String(entry.id ?? "").trim())).filter(Boolean);
+}
 
 const SHARE_THRESHOLD = 0.08;
 const SIMILARITY_THRESHOLD = 0.18;
@@ -103,6 +107,10 @@ function statementLeaksAnswer(statement: string, answer: string) {
   if (/escrib[ií]\s*:/i.test(statement) || /correcci[oó]n autom[aá]tica,\s*escrib/i.test(statement)) return true;
   const needle = answer.trim().toLowerCase();
   if (needle.length >= 4 && text.includes(needle) && !/\bo\b/.test(text)) return true;
+  if (/^-?\d+(?:[.,]\d+)?$/.test(needle)) {
+    const numeric = new RegExp(`(?:respuesta\\s+es|resultado\\s+es|vale)\\s+${needle.replace(".", "[.,]")}\\b`, "i");
+    if (numeric.test(statement)) return true;
+  }
   return false;
 }
 
@@ -125,9 +133,21 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
         fail(`${topicId}: una pista de ${item.id} contiene la respuesta.`);
       }
       if (hintGivesInitials(hint)) fail(`${topicId}: una pista de ${item.id} da letras iniciales.`);
+      if (answer.length > 2 && hint.toLowerCase().includes(answer) === false) {
+        const foldedAnswer = answer.normalize("NFD").replace(/\p{M}/gu, "");
+        const foldedHint = hint.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+        if (foldedAnswer.length > 3 && foldedHint.includes(foldedAnswer)) {
+          fail(`${topicId}: una pista de ${item.id} contiene la respuesta.`);
+        }
+      }
     }
     if (statementLeaksAnswer(item.statement, item.answer)) {
       fail(`${topicId}: el enunciado de ${item.id} escribe la respuesta.`);
+    }
+    for (const step of item.steps ?? []) {
+      if (statementLeaksAnswer(step.prompt, step.answer)) {
+        fail(`${topicId}: la consigna del paso ${step.id} escribe la respuesta.`);
+      }
     }
     for (const needle of answerNeedles(item.answer)) {
       if (item.statement.toLowerCase().includes(`escribí: ${needle}`) || item.statement.toLowerCase().includes(`escribi: ${needle}`)) {
@@ -171,19 +191,22 @@ function checkKeys(topicId: string, items: PracticeItem[]) {
       if ("points" in item && Math.abs(stepPoints - (item as PracticeItem & { points?: number }).points!) > 1e-9 && (item as { points?: number }).points != null) {
         fail(`${topicId}: los pasos de ${item.id} no suman el puntaje del ítem.`);
       }
-      for (const step of item.steps) checkOneKey(topicId, item.id, step);
+      for (const step of item.steps) checkOneKey(topicId, `${item.id}::${step.id}`, step);
       const perfect = Object.fromEntries(item.steps.map((step) => [step.id, step.answer]));
       if (!gradeItemResponse(item, "", perfect).ok) fail(`${topicId}: las claves de los pasos de ${item.id} no dan 100 %.`);
       continue;
     }
     checkOneKey(topicId, item.id, item);
+    if (mentionsUnit(item.statement) && !item.steps?.length && !item.expectedUnit && (item.answerType === "numeric" || item.answerType === "expression")) {
+      fail(`${topicId}: ${item.id} pide una magnitud y no declara la unidad esperada.`);
+    }
   }
 }
 
 function checkOneKey(
   topicId: string,
   itemId: string,
-  key: Pick<PracticeItem, "answer" | "answerType" | "accepted" | "invalid" | "expectedUnit" | "requireForm"> | AnswerStep,
+  key: Pick<PracticeItem, "answer" | "answerType" | "accepted" | "invalid" | "expectedUnit" | "requireForm" | "check"> | AnswerStep,
 ) {
   const variants = [key.answer, ...(key.accepted ?? [])];
   for (const variant of variants) {
@@ -200,6 +223,19 @@ function checkOneKey(
         : matchItem(bad, key);
     if (ok) fail(`${topicId}: la respuesta inválida «${bad}» de ${itemId} fue aceptada.`);
   }
+  const numeric = key.answerType === "numeric" || key.answerType === "expression" || /^-?\d/.test(key.answer) || /^\(/.test(key.answer);
+  if (numeric) {
+    if (!key.check) fail(`${topicId}: ${itemId} no tiene verificación independiente de la clave.`);
+    else if (!key.check(key.answer)) fail(`${topicId}: la clave de ${itemId} no pasa la verificación independiente.`);
+  }
+  const prompt = "prompt" in key ? key.prompt : "";
+  if (mentionsUnit(prompt) && !key.expectedUnit) {
+    fail(`${topicId}: ${itemId} pide una magnitud y no declara la unidad esperada.`);
+  }
+}
+
+function mentionsUnit(text: string) {
+  return /\\text\{(?:cm|m|km|mm)\}|en metros|en cm|en km|en segundos|pulgadas|cm²|km²/i.test(text);
 }
 
 function checkItems(topicId: string, items: PracticeItem[], expected: number, label: string) {
@@ -233,6 +269,9 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
     (item) => item.level === "desafio" && (item.steps?.length || /justific/i.test(item.statement)),
   );
   if (!desafioJustifica) fail(`${topicId}: ningún desafío pide justificación o demostración.`);
+  if (!content.practice.some((item) => item.level === "desafio" && item.selfCheck?.modelAnswer && item.selfCheck.rubric.length >= 3)) {
+    fail(`${topicId}: falta un desafío con justificación escrita, rúbrica y respuesta modelo.`);
+  }
   if (content.miniCheck.length < 4) fail(`${topicId}: el mini-check tiene menos de 4 ítems.`);
   if (!content.cheatSheet.trim()) fail(`${topicId}: falta el machete.`);
   const words = wordCount(explanationText(content));
@@ -279,17 +318,19 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
   for (const statement of [...statementsA, ...statementsB]) {
     if (practiceSet.has(statement)) fail(`${topicId}: un simulacro repite una consigna de la práctica.`);
   }
-  if (requireSaleReady && !approved.revisado_aprobado.includes(topicId)) {
+  if (requireSaleReady && !approvedIds().includes(topicId)) {
     fail(`${topicId} se validó como comprable, pero no está en approved-topics.json.`);
   }
   return { topicId, content, exams };
 }
 
-const purchasable = approved.revisado_aprobado;
+const purchasable = approvedIds();
 const unknown = purchasable.filter((id) => !catalog.topics.some((topic) => topic.id === id));
 for (const id of unknown) fail(`approved-topics.json incluye un ID inexistente: ${id}`);
-if (approved.revisado_aprobado.length) {
-  fail("approved-topics.json tiene que seguir vacío hasta una nueva revisión.");
+for (const entry of approved.revisado_aprobado) {
+  if (typeof entry === "string" || !entry.id || !entry.revisor || !entry.fecha || !entry.commit) {
+    fail("Cada aprobación tiene que registrar id, revisor, fecha y commit.");
+  }
 }
 
 const checked = new Map<string, NonNullable<ReturnType<typeof checkTopic>>>();
@@ -298,8 +339,10 @@ for (const id of MODEL_TOPIC_IDS) {
   if (result) checked.set(id, result);
 }
 for (const id of purchasable) {
+  const before = errors.length;
   const result = checkTopic(id, true);
   if (result) checked.set(id, result);
+  if (errors.length > before) fail(`${id} está aprobado, pero no pasa el validador completo.`);
 }
 
 const comparable = [...checked.values()];

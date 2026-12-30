@@ -117,11 +117,118 @@ function radicalValue(value: string) {
   return numericValue(value);
 }
 
-function factorKey(value: string) {
-  const text = compactExpression(value);
-  const factors = [...text.matchAll(/\(([^)]+)\)/g)].map((match) => match[1]);
-  if (factors.length < 2) return null;
-  return factors.sort().join("|");
+type Poly = number[];
+
+function trimPoly(poly: Poly) {
+  const next = [...poly];
+  while (next.length > 1 && Math.abs(next[next.length - 1]) < 1e-9) next.pop();
+  return next;
+}
+
+function addPoly(a: Poly, b: Poly) {
+  const out = Array.from({ length: Math.max(a.length, b.length) }, (_, i) => (a[i] ?? 0) + (b[i] ?? 0));
+  return trimPoly(out);
+}
+
+function mulPoly(a: Poly, b: Poly) {
+  const out = Array(a.length + b.length - 1).fill(0);
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < b.length; j++) out[i + j] += a[i] * b[j];
+  }
+  return trimPoly(out);
+}
+
+function parsePoly(source: string): Poly | null {
+  const text = compactExpression(source).replace(/y=/g, "");
+  if (!text || /[^0-9x+\-*/^().]/.test(text)) return null;
+  let i = 0;
+  const peek = () => text[i];
+  const eat = (ch: string) => {
+    if (text[i] !== ch) return false;
+    i += 1;
+    return true;
+  };
+  function parseExpr(): Poly | null {
+    let left = parseTerm();
+    if (!left) return null;
+    while (peek() === "+" || peek() === "-") {
+      const sign = peek() === "-" ? -1 : 1;
+      i += 1;
+      const right = parseTerm();
+      if (!right) return null;
+      left = addPoly(left, right.map((coef) => coef * sign));
+    }
+    return left;
+  }
+  function parseTerm(): Poly | null {
+    let left = parseFactor();
+    if (!left) return null;
+    while (peek() === "*" || peek() === "(" || peek() === "x" || (peek() >= "0" && peek() <= "9")) {
+      if (peek() === "*") i += 1;
+      const right = parseFactor();
+      if (!right) return null;
+      left = mulPoly(left, right);
+    }
+    return left;
+  }
+  function parseFactor(): Poly | null {
+    let sign = 1;
+    if (eat("+")) sign = 1;
+    else if (eat("-")) sign = -1;
+    let base: Poly | null = null;
+    if (eat("(")) {
+      base = parseExpr();
+      if (!base || !eat(")")) return null;
+    } else if (eat("x")) {
+      base = [0, 1];
+    } else {
+      const start = i;
+      while ((peek() >= "0" && peek() <= "9") || peek() === ".") i += 1;
+      if (start === i) return null;
+      base = [Number(text.slice(start, i))];
+    }
+    if (eat("^")) {
+      const start = i;
+      while (peek() >= "0" && peek() <= "9") i += 1;
+      const exp = Number(text.slice(start, i));
+      if (!Number.isInteger(exp) || exp < 0 || exp > 6) return null;
+      let powered: Poly = [1];
+      for (let k = 0; k < exp; k++) powered = mulPoly(powered, base);
+      base = powered;
+    }
+    return base.map((coef) => coef * sign);
+  }
+  const poly = parseExpr();
+  if (!poly || i !== text.length) return null;
+  return poly;
+}
+
+function samePoly(a: Poly, b: Poly) {
+  if (a.length !== b.length) return false;
+  return a.every((coef, index) => Math.abs(coef - b[index]) < 1e-8);
+}
+
+function leading(poly: Poly) {
+  return poly[poly.length - 1] ?? 0;
+}
+
+function isFactoredForm(value: string) {
+  const text = compactExpression(value).replace(/y=/g, "");
+  return /^[+-]?\d*(\([^()]+\))+$/.test(text) && (text.match(/\(/g) ?? []).length >= 2;
+}
+
+function polynomialsMatch(given: string, expected: string, requireForm?: boolean) {
+  const givenPoly = parsePoly(given);
+  const expectedPoly = parsePoly(expected);
+  if (!givenPoly || !expectedPoly) return false;
+  if (!samePoly(givenPoly, expectedPoly)) return false;
+  if (Math.abs(leading(givenPoly) - leading(expectedPoly)) > 1e-8) return false;
+  if (requireForm && !isFactoredForm(given)) return false;
+  const samples = [-2, -1, 0, 1, 2, 3, 4];
+  return samples.every((x) => {
+    const evalPoly = (poly: Poly) => poly.reduce((sum, coef, power) => sum + coef * x ** power, 0);
+    return Math.abs(evalPoly(givenPoly) - evalPoly(expectedPoly)) < 1e-7;
+  });
 }
 
 export function numericAnswersMatch(
@@ -131,24 +238,26 @@ export function numericAnswersMatch(
 ) {
   if (!given.trim()) return false;
   if (!unitsCompatible(given, options?.expectedUnit)) return false;
-  if (pairMatch(given, expected)) return true;
+  const givenCore = options?.expectedUnit || extractUnit(given) ? stripKnownUnit(given) : given;
+  const expectedCore = extractUnit(expected) ? stripKnownUnit(expected) : expected;
+  if (pairMatch(givenCore, expectedCore)) return true;
+  if (parsePoly(expectedCore) && /x/.test(compactExpression(expectedCore))) {
+    return polynomialsMatch(givenCore, expectedCore, options?.requireForm || isFactoredForm(expectedCore));
+  }
   if (!options?.requireForm) {
-    const givenRadical = radicalValue(given);
-    const expectedRadical = radicalValue(expected);
+    const givenRadical = radicalValue(givenCore);
+    const expectedRadical = radicalValue(expectedCore);
     if (givenRadical != null && expectedRadical != null && Math.abs(givenRadical - expectedRadical) < 1e-9) {
       return true;
     }
-    const givenFactors = factorKey(given);
-    const expectedFactors = factorKey(expected);
-    if (givenFactors && expectedFactors && givenFactors === expectedFactors) return true;
   }
-  const na = numericValue(given);
-  const nb = numericValue(expected);
+  const na = numericValue(givenCore);
+  const nb = numericValue(expectedCore);
   if (na != null && nb != null && Math.abs(na - nb) < 1e-9) return true;
-  const compactGiven = normalizeNumericText(given);
-  const compactExpected = normalizeNumericText(expected);
+  const compactGiven = normalizeNumericText(givenCore);
+  const compactExpected = normalizeNumericText(expectedCore);
   if (compactGiven && compactGiven === compactExpected) return true;
-  return compactExpression(given) === compactExpression(expected);
+  return compactExpression(givenCore) === compactExpression(expectedCore);
 }
 
 export function choiceAnswersMatch(given: string, expected: string) {

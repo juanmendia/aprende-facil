@@ -74,7 +74,7 @@ export const mat10u3t1: HandwrittenTopic = {
           "Recordá las tres formas: polinómica, canónica y factorizada.",
           "La canónica se escribe con un cuadrado y un término independiente.",
           "Esos dos números del paréntesis y de afuera son las coordenadas del vértice.",
-          "Por eso la afirmación es verdadera.",
+          "Compará esa lectura con lo que dice la afirmación.",
         ],
         { errorTags: ["conceptual"], accepted: ["sí", "si", "verdadero", "v"] },
       ),
@@ -182,7 +182,7 @@ export const mat10u3t1: HandwrittenTopic = {
           "Calculá el discriminante.",
           "Si $\\Delta=0$, no hay dos cortes distintos.",
           "La parábola toca el eje $x$ en un solo punto.",
-          "Esa raíz se cuenta como una, aunque sea doble.",
+          "Contá cuántos cortes distintos hay con el eje $x$.",
         ],
         { answerType: "numeric", errorTags: ["conceptual"] },
       ),
@@ -194,11 +194,11 @@ export const mat10u3t1: HandwrittenTopic = {
         "$x^2-5x+6=(x-2)(x-3)=0$, entonces las raíces son $2$ y $3$.",
         [
           "Buscá dos números que multipliquen $6$ y sumen $5$.",
-          "Esos números son $2$ y $3$.",
+          "Esos dos números tienen que multiplicar el término independiente y sumar el opuesto del coeficiente de $x$.",
           "La factorización es $(x-2)(x-3)$.",
           "Cada factor igualado a cero da una raíz.",
         ],
-        { errorTags: ["procedimiento"], accepted: ["2, 3", "2 y 3", "3, 2"] },
+        { errorTags: ["procedimiento"], accepted: ["2, 3", "2 y 3"], requireOrder: true, invalid: ["3, 2"] },
       ),
       item(
         `${topicId}-p6`,
@@ -223,10 +223,10 @@ export const mat10u3t1: HandwrittenTopic = {
         [
           "Primero hallá las raíces.",
           "Buscá dos números que sumen $6$ y multipliquen $8$.",
-          "Esos números son $2$ y $4$.",
+          "Buscá el par que cumple la suma y el producto pedidos.",
           "La forma factorizada usa $(x-r_1)(x-r_2)$.",
         ],
-        { answerType: "expression", errorTags: ["procedimiento"], accepted: ["(x-2)(x-4)", "(x-4)(x-2)"] },
+        { answerType: "expression", errorTags: ["procedimiento"], requireForm: true, accepted: ["(x-2)(x-4)", "(x-4)(x-2)"], invalid: ["99(x-4)(x-2)", "(x-2)(x-4)+5", "(x-2)(x-4) basura"] },
       ),
       item(
         `${topicId}-p8`,
@@ -254,7 +254,7 @@ export const mat10u3t1: HandwrittenTopic = {
           "Escribí $A(x)=-x^2+10x$ y usá $x_v=-b/(2a)$.",
           "El valor pedido es la mitad de $10$.",
         ],
-        { answerType: "numeric", errorTags: ["procedimiento"] },
+        { answerType: "numeric", errorTags: ["procedimiento"] , expectedUnit: "cm"},
       ),
       item(
         `${topicId}-p10`,
@@ -292,8 +292,9 @@ export const mat10u3t1: HandwrittenTopic = {
               prompt: "¿En qué instante, en segundos, se alcanza el vértice?",
               answer: "2",
               accepted: ["2", "2 s"],
-              invalid: ["4", "16"],
+              invalid: ["4", "16", "2 m"],
               answerType: "numeric",
+              expectedUnit: "s",
               points: 1,
             },
             {
@@ -346,6 +347,15 @@ export const mat10u3t1: HandwrittenTopic = {
               points: 1,
             },
           ],
+          selfCheck: {
+            prompt: "Justificá por escrito por qué la imagen de $y=x^2-4x+3$ es $[-1,+\\infty)$.",
+            rubric: [
+              "Hallé el vértice $(2,-1)$.",
+              "Usé que $a>0$, así que el vértice es un mínimo.",
+              "Concluí que la función toma todos los valores desde $-1$ hacia arriba.",
+            ],
+            modelAnswer: "El vértice está en $x_v=2$ e $y_v=4-8+3=-1$. Como $a=1>0$, ese vértice es un mínimo. La parábola baja hasta $-1$ y después sube sin tope, así que la imagen es $[-1,+\\infty)$.",
+          },
         },
       ),
     ],
@@ -434,7 +444,7 @@ export const mat10u3t1: HandwrittenTopic = {
               "Mirá el número que multiplica al término cuadrático.",
               "Ese coeficiente es negativo.",
               "Si $a<0$, las ramas abren hacia abajo.",
-              "En ese caso el vértice es un máximo.",
+              "Relacioná el signo de $a$ con el tipo de vértice.",
             ],
             {
               errorTags: ["conceptual"],
@@ -552,8 +562,9 @@ export const mat10u3t1: HandwrittenTopic = {
                   prompt: "Paso 2. Escribí la forma factorizada.",
                   answer: "(x+1)(x-3)",
                   accepted: ["(x+1)(x-3)", "(x-3)(x+1)"],
-                  invalid: ["(x-1)(x-3)", "(x+1)(x+3)"],
+                  invalid: ["(x-1)(x-3)", "(x+1)(x+3)", "3(x+1)(x-3)", "(x+1)(x-3)+1"],
                   answerType: "expression",
+                  requireForm: true,
                   points: 0.75,
                 },
               ],
@@ -595,7 +606,7 @@ export const mat10u3t1: HandwrittenTopic = {
             ],
             {
               errorTags: ["conceptual"],
-              figure: parabolaSvg({ title: "y = x^2 - 2x - 3", a: 1, b: -2, c: -3, xMin: -1, xMax: 4 }),
+              figure: parabolaSvg({ title: "y = x^2 - 2x - 3", a: 1, b: -2, c: -3, xMin: -2, xMax: 4 }),
               steps: [
                 {
                   id: "A6-e",
@@ -650,11 +661,12 @@ export const mat10u3t1: HandwrittenTopic = {
               steps: [
                 {
                   id: "A7-x",
-                  prompt: "Paso 1. ¿En qué abscisa está el vértice?",
+                  prompt: "Paso 1. ¿En qué abscisa está el vértice, en metros?",
                   answer: "3",
-                  accepted: ["3"],
+                  accepted: ["3", "3 m"],
                   invalid: ["6", "9"],
                   answerType: "numeric",
+                  expectedUnit: "m",
                   points: 0.75,
                 },
                 {
@@ -732,7 +744,7 @@ export const mat10u3t1: HandwrittenTopic = {
               "Hay una raíz positiva y una negativa.",
               "Ordenalas de menor a mayor.",
             ],
-            { errorTags: ["procedimiento"], accepted: ["-3, 3", "-3 y 3", "3, -3"] },
+            { errorTags: ["procedimiento"], requireOrder: true, accepted: ["-3, 3", "-3 y 3"], invalid: ["3, -3"] },
           ),
           "procedimiento",
           1.5,
@@ -853,7 +865,7 @@ export const mat10u3t1: HandwrittenTopic = {
               "El producto es una cuadrática que abre hacia abajo.",
               "Como el producto abre hacia abajo, el máximo coincide con el vértice.",
               "Hallá $x_v$ de $-x^2+12x$.",
-              "Después calculá el producto de $6$ y $6$.",
+              "Después reemplazá ese valor de $x$ en el producto.",
             ],
             {
               answerType: "numeric",

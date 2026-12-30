@@ -1,4 +1,4 @@
 {
-  "comment": "Lista de temas habilitados para la venta. Un tema solo se puede comprar si su ID figura en revisado_aprobado. Después de la revisión pedagógica, agregá el ID exacto del catálogo. Mientras la lista esté vacía, ningún tema de Matemática ni de Inglés es comprable.",
+  "comment": "Única lista de temas habilitados para la venta, para Matemática, Inglés y Lengua. Cada aprobación registra id, revisor, fecha y commit. Un tema solo se compra si su ID figura acá y pasa el validador completo. Mientras la lista esté vacía, ningún tema es comprable.",
   "revisado_aprobado": []
 }

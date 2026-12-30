@@ -15,6 +15,7 @@ export async function POST(request: Request) {
     answer?: string;
     stepAnswers?: Record<string, string>;
     hintLevel?: number;
+    revealSelfCheck?: boolean;
     variant?: number;
   }>(request);
   if (!body?.topicId || !body.itemId) return bad("Faltan el tema o el ejercicio.");
@@ -34,6 +35,11 @@ export async function POST(request: Request) {
     const localHint = item.hints[body.hintLevel - 1];
     const ai = await maybeAiHint(`Pista socrática nivel ${body.hintLevel} para: ${item.statement}`);
     return json({ hint: ai || localHint, revealAnswer: false });
+  }
+
+  if (body.revealSelfCheck) {
+    if (!item.selfCheck) return bad("Este ejercicio no tiene autoevaluación.");
+    return json({ rubric: item.selfCheck.rubric, modelAnswer: item.selfCheck.modelAnswer, automatic: false });
   }
 
   const graded = gradeItemResponse(item, body.answer ?? "", body.stepAnswers);
