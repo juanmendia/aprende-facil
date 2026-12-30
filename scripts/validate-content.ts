@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { handwrittenTopics, MODEL_TOPIC_IDS } from "../src/content/index.ts";
+import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
 import { catalog } from "../src/lib/catalog.ts";
 import { correctChoiceIndex, shuffleChoicesForItem } from "../src/lib/choice-order.ts";
@@ -338,7 +338,7 @@ for (const entry of approved.revisado_aprobado) {
 }
 
 const checked = new Map<string, NonNullable<ReturnType<typeof checkTopic>>>();
-for (const id of MODEL_TOPIC_IDS) {
+for (const id of [...MODEL_TOPIC_IDS, ...OLA1_TOPIC_IDS]) {
   const result = checkTopic(id, false);
   if (result) checked.set(id, result);
 }
@@ -401,7 +401,7 @@ const lengua = spawnSync(
 if (lengua.status !== 0) process.exit(lengua.status ?? 1);
 
 console.log(
-  `validate:content ok. Temas modelo: ${MODEL_TOPIC_IDS.join(", ")}. Temas comprables: ${purchasable.length}.`,
+  `validate:content ok. Temas modelo: ${MODEL_TOPIC_IDS.join(", ")}. Ola 1: ${OLA1_TOPIC_IDS.join(", ")}. Temas comprables: ${purchasable.length}.`,
 );
 
 void answersMatch;
