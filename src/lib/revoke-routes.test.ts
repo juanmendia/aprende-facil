@@ -14,6 +14,7 @@ function signSessionToken(token: string) {
 const PORT = 3461;
 const BASE = `http://127.0.0.1:${PORT}`;
 const TOPIC = "MAT-08-U3-T2";
+const LEN_TOPIC = "LEN-07-U4-T1";
 const DEVICE = "revoke-device";
 
 async function waitForServer() {
@@ -55,8 +56,16 @@ async function seedRevokedPurchase() {
     [randomId("ent"), accountId, TOPIC, "MAT", 8, until, "revocado"],
   );
   await sql(
+    "insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id) values ($1,$2,$3,$4,$5,$6,$7)",
+    [randomId("ent"), accountId, LEN_TOPIC, "LEN", 7, until, "revocado"],
+  );
+  await sql(
     "insert into mock_attempts (id, account_id, exam_id, topic_ids, variant) values ($1,$2,$3,$4,$5)",
     [randomId("att"), accountId, `${TOPIC}-SIM-A`, JSON.stringify([TOPIC]), "A"],
+  );
+  await sql(
+    "insert into mock_attempts (id, account_id, exam_id, topic_ids, variant) values ($1,$2,$3,$4,$5)",
+    [randomId("att"), accountId, `${LEN_TOPIC}-SIM-A`, JSON.stringify([LEN_TOPIC]), "A"],
   );
   await closeLocalDb();
   return signSessionToken(token);
@@ -78,6 +87,7 @@ describe("revoked topic routes", () => {
     const server: ChildProcess = spawn("npx", ["next", "dev", "--turbopack", "-p", String(PORT)], {
       env: { ...process.env, SESSION_SECRET: process.env.SESSION_SECRET, NODE_ENV: "development" },
       stdio: "ignore",
+      detached: true,
     });
     try {
       await waitForServer();
@@ -102,6 +112,22 @@ describe("revoked topic routes", () => {
         headers: headers(cookie),
         body: JSON.stringify({ action: "submit", examId: `${TOPIC}-SIM-A`, answers: {} }),
       });
+      const lenguaTema = await fetch(`${BASE}/api/alumno/tema/${LEN_TOPIC}`, { headers: headers(cookie) });
+      const lenguaPractica = await fetch(`${BASE}/api/alumno/practica`, {
+        method: "POST",
+        headers: headers(cookie),
+        body: JSON.stringify({ topicId: LEN_TOPIC, itemId: `${LEN_TOPIC}-p-v1-0`, answer: "sustantivo" }),
+      });
+      const lenguaSimulacro = await fetch(`${BASE}/api/alumno/simulacro`, {
+        method: "POST",
+        headers: headers(cookie),
+        body: JSON.stringify({ action: "start", topicId: LEN_TOPIC, variant: "A" }),
+      });
+      const lenguaEntrega = await fetch(`${BASE}/api/alumno/simulacro`, {
+        method: "POST",
+        headers: headers(cookie),
+        body: JSON.stringify({ action: "submit", examId: `${LEN_TOPIC}-SIM-A`, answers: {} }),
+      });
       const tablero = await fetch(`${BASE}/api/padre/tablero`, { headers: headers(cookie) });
       const tableroBody = await tablero.json();
       const temaBody = await tema.json();
@@ -109,22 +135,30 @@ describe("revoked topic routes", () => {
       const simulacroBody = await simulacro.json();
       const integradorBody = await integrador.json();
       const entregaBody = await entrega.json();
+      const lenguaTemaBody = await lenguaTema.json();
+      const lenguaPracticaBody = await lenguaPractica.json();
+      const lenguaSimulacroBody = await lenguaSimulacro.json();
+      const lenguaEntregaBody = await lenguaEntrega.json();
       assert.equal(tema.status, 403);
       assert.equal(practica.status, 403);
       assert.equal(simulacro.status, 403);
       assert.ok(integrador.status === 400 || integrador.status === 403);
       assert.equal(entrega.status, 403);
+      assert.equal(lenguaTema.status, 403);
+      assert.equal(lenguaPractica.status, 403);
+      assert.equal(lenguaSimulacro.status, 403);
+      assert.equal(lenguaEntrega.status, 403);
       assert.equal(tablero.status, 200);
       assert.deepEqual(tableroBody.topics, []);
       assert.deepEqual(tableroBody.attempts, []);
-      for (const body of [temaBody, practicaBody, simulacroBody, integradorBody, entregaBody]) {
+      for (const body of [temaBody, practicaBody, simulacroBody, integradorBody, entregaBody, lenguaTemaBody, lenguaPracticaBody, lenguaSimulacroBody, lenguaEntregaBody]) {
         const text = JSON.stringify(body);
         assert.equal(text.includes("explanation"), false);
         assert.equal(text.includes("answer"), false);
         assert.equal(Boolean(body.exam?.items?.length), false);
       }
     } finally {
-      server.kill("SIGTERM");
+      if (server.pid) process.kill(-server.pid, "SIGTERM");
     }
   });
 });

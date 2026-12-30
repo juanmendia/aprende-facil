@@ -3,14 +3,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handwrittenTopics, MODEL_TOPIC_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
+import { catalog } from "../src/lib/catalog.ts";
 import { correctChoiceIndex, shuffleChoicesForItem } from "../src/lib/choice-order.ts";
+import { getLenguaContent, getLenguaExam } from "../src/lib/lengua/index.ts";
 import type { AnswerStep, MockExam, PracticeItem, TopicContent } from "../src/lib/pedagogy-types.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const catalog = JSON.parse(readFileSync(path.join(root, "src/data/catalog.json"), "utf8")) as {
-  topics: { id: string; title: string; subtopics: string[]; subject: string }[];
-};
-const approved = JSON.parse(readFileSync(path.join(root, "src/data/approved-topics.json"), "utf8")) as {
+const approvedPath = process.env.APPROVED_TOPICS_PATH?.trim() || path.join(root, "src/data/approved-topics.json");
+const approved = JSON.parse(readFileSync(approvedPath, "utf8")) as {
   revisado_aprobado: Array<string | { id?: string; revisor?: string; fecha?: string; commit?: string }>;
 };
 
@@ -344,8 +344,20 @@ for (const id of MODEL_TOPIC_IDS) {
 }
 for (const id of purchasable) {
   const before = errors.length;
-  const result = checkTopic(id, true);
-  if (result) checked.set(id, result);
+  const topic = catalog.topics.find((entry) => entry.id === id);
+  if (topic?.subject === "LEN") {
+    const content = getLenguaContent(id);
+    const examA = getLenguaExam(id, "A");
+    const examB = getLenguaExam(id, "B");
+    if (!content || !examA || !examB) {
+      fail(`${id} está aprobado, pero es un borrador de Lengua sin contenido completo.`);
+    } else if (content.practice.length < 12 || examA.items.length < 8 || examB.items.length < 8) {
+      fail(`${id} está aprobado, pero no tiene la práctica o los simulacros completos.`);
+    }
+  } else {
+    const result = checkTopic(id, true);
+    if (result) checked.set(id, result);
+  }
   if (errors.length > before) fail(`${id} está aprobado, pero no pasa el validador completo.`);
 }
 

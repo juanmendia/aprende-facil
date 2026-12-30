@@ -58,7 +58,7 @@ const PUBLISHED = ["LEN-07-U4-T1", "LEN-09-U3-T3", "LEN-11-U1-T2"];
 const tree = await readFile(path.join(process.cwd(), "src/data/lengua-tree.ts"), "utf8");
 const topicIds = [...tree.matchAll(/id: "(LEN-\d{2}-U\d+-T\d+)"/g)].map((match) => match[1]);
 if (topicIds.length !== 63) fail(`Se esperaban 63 temas y hay ${topicIds.length}`);
-if (!tree.includes('"draft"') || !tree.includes("publicado_completo")) fail("El árbol no distingue temas publicados y borradores");
+if (!tree.includes('"draft"') || !tree.includes("publicado_completo")) fail("El árbol no distingue temas con contenido completo y borradores");
 
 const packs = {};
 for (const id of PUBLISHED) {
@@ -312,7 +312,7 @@ for (let i = 0; i < PUBLISHED.length; i += 1) {
 }
 
 const draftCount = 63 - PUBLISHED.length;
-console.log(`Lengua: ${PUBLISHED.length} temas modelo publicados y ${draftCount} en borrador`);
+console.log(`Lengua: ${PUBLISHED.length} temas modelo con contenido completo y ${draftCount} en borrador`);
 for (const id of PUBLISHED) {
   const row = metrics[id];
   console.log(`${id}: explicación ${row.explanation} palabras · texto ${row.reading} · consignas por simulacro ${row.exams}`);

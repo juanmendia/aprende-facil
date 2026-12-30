@@ -228,7 +228,7 @@ export default function HomePage() {
         {coverage && subject === "LEN" && !coverage.complete && (
           <p className="mt-4 rounded-xl bg-[#fff4df] px-3 py-2 text-sm text-ink">
             Próximamente. Lengua y Literatura todavía no se puede comprar: hay {coverage.published} de {coverage.total} temas
-            publicados y el resto sigue en preparación. Podés ver el temario, pero no tildar temas.
+            revisados y aprobados. Los modelos pueden tener contenido completo, pero eso no habilita la venta. Podés ver el temario, pero no tildar temas.
           </p>
         )}
         {coverage && !(subject === "LEN" && !coverage.complete) && (
