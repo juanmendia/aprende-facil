@@ -239,6 +239,14 @@ function isFactoredForm(value: string) {
   return factors.every((factor) => /x/.test(factor) && !/x\^2/.test(factor));
 }
 
+function isWrittenAsProduct(value: string) {
+  const text = compactExpression(unifyMathSigns(value)).replace(/y=/g, "");
+  const factors = [...text.matchAll(/\(([^()]+)\)(?:\^\d+)?/g)].map((match) => match[1]);
+  if (factors.length < 1) return false;
+  if (!/^[+-]?\d*(\([^()]+\))(?:\^\d+)?((\([^()]+\))(?:\^\d+)?)*$/.test(text)) return false;
+  return factors.every((factor) => /x/.test(factor));
+}
+
 function isCanonicalForm(value: string) {
   const text = compactExpression(unifyMathSigns(value)).replace(/y=/g, "");
   return /^[+-]?\d*(\(x[+-]\d+(?:\.\d+)?\))?\^2[+-]\d+(?:\.\d+)?$/.test(text) || /^[+-]?\d*\(x[+-]\d+(?:\.\d+)?\)\^2[+-]\d+(?:\.\d+)?$/.test(text);
@@ -251,7 +259,7 @@ function isPolynomialForm(value: string) {
 
 function formMatches(value: string, form?: string | boolean) {
   if (!form) return true;
-  if (form === true || form === "factored") return isFactoredForm(value);
+  if (form === true || form === "factored") return isWrittenAsProduct(value);
   if (form === "canonical") return isCanonicalForm(value);
   if (form === "polynomial") return isPolynomialForm(value);
   return true;

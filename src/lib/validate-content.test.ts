@@ -54,6 +54,39 @@ describe("independent key checks", () => {
     assert.equal(division("1/8:7/8"), false);
   });
 
+  it("rejects changing both the key and its inline isNum in MAT-07-U3-T1", () => {
+    const check = keyCheckOf("MAT-07-U3-T1-p8");
+    assert.ok(check);
+    assert.equal(check("420"), true);
+    assert.equal(check("421"), false);
+    const dir = mkdtempSync(path.join(tmpdir(), "mutacion-clave-"));
+    try {
+      cpSync("src", path.join(dir, "src"), { recursive: true });
+      cpSync("scripts", path.join(dir, "scripts"), { recursive: true });
+      cpSync("package.json", path.join(dir, "package.json"));
+      symlinkSync(path.resolve("node_modules"), path.join(dir, "node_modules"));
+      const file = path.join(dir, "src/content/mat-07-u3-t1.ts");
+      const original = readFileSync(file, "utf8");
+      const mutated = original.replace(
+        /"420", "La velocidad es \$60\$ km por hora\. En siete horas recorre \$420\$ km\."/,
+        '"421", "La velocidad es $60$ km por hora. En siete horas recorre $420$ km."',
+      ).replace("check: isNum(420)", "check: isNum(421)");
+      assert.notEqual(mutated, original);
+      assert.match(mutated, /"421"/);
+      assert.match(mutated, /isNum\(421\)/);
+      writeFileSync(file, mutated);
+      execFileSync("npm", ["run", "validate:content"], { cwd: dir, encoding: "utf8", stdio: "pipe" });
+      assert.fail("el validador tenía que rechazar la clave mutada 421 junto con isNum(421)");
+    } catch (error) {
+      if (error instanceof assert.AssertionError) throw error;
+      const output = `${(error as { stdout?: string }).stdout ?? ""}${(error as { stderr?: string }).stderr ?? ""}`;
+      assert.match(output, /MAT-07-U3-T1-p8|421|verificación independiente/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    assert.equal(readFileSync("src/content/mat-07-u3-t1.ts", "utf8").includes("isNum(421)"), false);
+  });
+
   it("rejects a mutated system pair and a mutated vertex", () => {
     const system = handwrittenTopics["MAT-09-U2-T4"].content.diagnostic.find((entry) => entry.id.endsWith("-d1"));
     const vertex = handwrittenTopics["MAT-10-U3-T1"].content.practice.find((entry) => entry.id.endsWith("-p6"));
