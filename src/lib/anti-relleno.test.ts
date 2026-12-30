@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { handwrittenTopics } from "../content/index.ts";
-import { contentWordCount, hintLeaksSpokenAnswer, hintSimilarity, repeatedExplanationSentences, repeatedHintSentences } from "./anti-relleno.ts";
+import { contentWordCount, hintLeaksSpokenAnswer, hintSimilarity, hintSimilarityWithFormulas, repeatedExplanationSentences, repeatedHintSentences } from "./anti-relleno.ts";
 
 function hintsFromCommit(commit: string, file: string) {
   const source = execFileSync("git", ["show", `${commit}:${file}`], { encoding: "utf8" });
@@ -89,6 +89,62 @@ describe("anti-relleno", () => {
       assert.equal(repeatedTailProblem(hints), false, topicId);
       const restored = hints.map((hint, index) => `${hint.replace(/\.*$/, "")} En el ejercicio de datos, ${tails[index % tails.length]}`);
       assert.equal(repeatedTailProblem(restored), true, topicId);
+    }
+  });
+
+  it("conserva los pares parecidos de main en los temas de Matemática fuera de los 7", () => {
+    const restTopics = new Set(["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"]);
+    const stopwords = new Set([
+      "a", "al", "como", "con", "cual", "cuando", "de", "del", "el", "ella", "en", "es", "esa", "ese", "eso", "esta", "este", "esto",
+      "hay", "la", "las", "le", "lo", "los", "mas", "me", "mi", "muy", "no", "o", "para", "pero", "por", "que", "se", "si", "sin",
+      "su", "sus", "te", "tu", "un", "una", "uno", "y", "ya",
+    ]);
+    function mainSimilarity(left: string, right: string) {
+      const words = (hint: string) => hint.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+        .replace(/\$[^$]*\$/g, " ")
+        .replace(/[^a-zñ0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter((token) => token.length > 1 && !stopwords.has(token));
+      const grams = (hint: string) => {
+        const tokens = words(hint);
+        const set = new Set<string>();
+        for (let i = 0; i <= tokens.length - 3; i++) set.add(tokens.slice(i, i + 3).join(" "));
+        return set;
+      };
+      const a = grams(left);
+      const b = grams(right);
+      if (!a.size || !b.size) return 0;
+      let shared = 0;
+      for (const gram of a) if (b.has(gram)) shared += 1;
+      return shared / (a.size + b.size - shared);
+    }
+    const rows: { topicId: string; itemId: string; hint: string }[] = [];
+    for (const [topicId, topic] of Object.entries(handwrittenTopics)) {
+      const items = [...topic.content.diagnostic, ...topic.content.practice, ...topic.content.miniCheck, ...topic.exams.A.items, ...topic.exams.B.items];
+      for (const item of items) for (const hint of item.hints) rows.push({ topicId, itemId: item.id, hint });
+    }
+    function pairsFor(topicId: string, useCurrent: boolean) {
+      const pairs: string[] = [];
+      for (let i = 0; i < rows.length; i++) {
+        for (let j = i + 1; j < rows.length; j++) {
+          if (rows[i].topicId !== topicId && rows[j].topicId !== topicId) continue;
+          if (rows[i].hint.trim().toLowerCase() === rows[j].hint.trim().toLowerCase()) continue;
+          const bothRest = restTopics.has(rows[i].topicId) && restTopics.has(rows[j].topicId);
+          const similarity = useCurrent
+            ? (bothRest ? hintSimilarityWithFormulas(rows[i].hint, rows[j].hint) : hintSimilarity(rows[i].hint, rows[j].hint))
+            : mainSimilarity(rows[i].hint, rows[j].hint);
+          if (similarity < 0.72) continue;
+          pairs.push(`${rows[i].itemId}::${rows[i].hint}||${rows[j].itemId}::${rows[j].hint}`);
+        }
+      }
+      return pairs;
+    }
+    for (const topicId of Object.keys(handwrittenTopics)) {
+      if (restTopics.has(topicId)) continue;
+      const original = pairsFor(topicId, false);
+      const current = pairsFor(topicId, true);
+      assert.equal(current.length, original.length, topicId);
+      assert.deepEqual(current, original, topicId);
     }
   });
 

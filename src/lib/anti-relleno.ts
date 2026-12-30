@@ -62,7 +62,7 @@ export function contentWords(hint: string) {
     .filter((token) => token.length > 1 && !STOPWORDS.has(token));
 }
 
-function similarityWords(hint: string) {
+function formulaWords(hint: string) {
   return fold(hint)
     .replace(/\$([^$]*)\$/g, " $1 ")
     .replace(/[^a-zñ0-9\s]/g, " ")
@@ -85,20 +85,25 @@ export function contentWordCount(hint: string) {
   return contentWords(hint).length;
 }
 
-function trigrams(hint: string) {
-  const words = similarityWords(hint);
+function trigrams(hint: string, words = contentWords(hint)) {
   const grams = new Set<string>();
   for (let i = 0; i <= words.length - 3; i++) grams.add(words.slice(i, i + 3).join(" "));
   return grams;
 }
 
-export function hintSimilarity(left: string, right: string) {
-  const a = trigrams(left);
-  const b = trigrams(right);
-  if (!a.size || !b.size) return 0;
+function jaccard(left: Set<string>, right: Set<string>) {
+  if (!left.size || !right.size) return 0;
   let shared = 0;
-  for (const gram of a) if (b.has(gram)) shared += 1;
-  return shared / (a.size + b.size - shared);
+  for (const gram of left) if (right.has(gram)) shared += 1;
+  return shared / (left.size + right.size - shared);
+}
+
+export function hintSimilarity(left: string, right: string) {
+  return jaccard(trigrams(left), trigrams(right));
+}
+
+export function hintSimilarityWithFormulas(left: string, right: string) {
+  return jaccard(trigrams(left, formulaWords(left)), trigrams(right, formulaWords(right)));
 }
 
 export function repeatedHintSentences(hints: string[], limit = 2) {
