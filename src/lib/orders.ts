@@ -2,6 +2,7 @@ import { sql } from "@/lib/db";
 import { randomId } from "@/lib/crypto";
 import { isStillValid, resolveAccessWindow, toIso } from "@/lib/access-validity";
 import { getTopic } from "@/lib/catalog";
+import { isTopicPurchasable } from "@/lib/topic-review";
 
 export async function creditOrder(orderId: string, accountId: string) {
   const order = (
@@ -39,7 +40,7 @@ export async function creditOrder(orderId: string, accountId: string) {
 
   for (const topicId of quote.topicIds) {
     const topic = getTopic(topicId);
-    if (!topic) continue;
+    if (!topic || !isTopicPurchasable(topic)) continue;
     await sql(
       `insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id)
        values ($1,$2,$3,$4,$5,$6,$7)

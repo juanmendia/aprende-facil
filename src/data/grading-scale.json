@@ -1,0 +1,7 @@
+{
+  "comment": "Escala de nota de los simulacros. El puntaje real se muestra siempre sobre 10. Si un colegio exige nota mínima 1 aunque no haya aciertos, poné requireMinimumOne en true.",
+  "minGrade": 0,
+  "maxGrade": 10,
+  "requireMinimumOne": false,
+  "label": "Escala 0 a 10"
+}

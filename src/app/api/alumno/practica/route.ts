@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const practiceLimit = await rateLimit(`practica:${auth.accountId}`, 80, 60_000);
   if (!practiceLimit.ok) return bad("Estás practicando demasiado rápido. Esperá un momento.", 429);
 
-  const content = getTopicContent(body.topicId, body.variant ?? 1);
+  const content = getTopicContent(body.topicId);
   if (!content) return bad("Tema no encontrado.", 404);
   const item = [...content.practice, ...content.diagnostic, ...content.miniCheck].find((p) => p.id === body.itemId);
   if (!item) return bad("Ejercicio no encontrado.", 404);

@@ -8,7 +8,12 @@ import { deviceHeaders } from "@/lib/device";
 export default function IntegradorPage() {
   const [exam, setExam] = useState<{ id: string; title: string; items: { id: string; statement: string; choices?: string[] }[] } | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<{ score: number } | null>(null);
+  const [result, setResult] = useState<{
+    score: number;
+    pointsEarned?: number;
+    pointsTotal?: number;
+    gradeScale?: { label: string };
+  } | null>(null);
   const [error, setError] = useState("");
 
   async function start() {
@@ -60,7 +65,16 @@ export default function IntegradorPage() {
             </button>
           </div>
         )}
-        {result && <p className="mt-4 text-2xl">Nota: {result.score}</p>}
+        {result && (
+          <div className="mt-4">
+            <p className="text-2xl">
+              Puntaje: {result.pointsEarned ?? 0} / {result.pointsTotal ?? 10}
+            </p>
+            <p className="mt-1 text-lg">
+              Nota: {result.score} ({result.gradeScale?.label ?? "Escala 0 a 10"})
+            </p>
+          </div>
+        )}
       </div>
     </Shell>
   );

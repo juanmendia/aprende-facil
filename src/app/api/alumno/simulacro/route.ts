@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       }
       exam = getTopicExam(body.topicId, body.variant === "B" ? "B" : "A");
     }
-    if (!exam) return bad("No se pudo armar el simulacro.");
+    if (!exam) return bad("Este tema todavía no tiene simulacros aprobados.");
 
     const existing = (
       await sql<{ id: string; submitted_at: string | null }>(
@@ -63,6 +63,7 @@ export async function POST(request: Request) {
           statement: it.statement,
           answerType: it.answerType,
           choices: it.choices,
+          points: it.points,
         })),
       },
     });

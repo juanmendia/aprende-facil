@@ -1,6 +1,7 @@
 import { catalog, publicTopic, topicsFor, unitsFor, yearsFor } from "@/lib/catalog";
 import { getPublicPreview } from "@/lib/pedagogy";
 import { json, bad } from "@/lib/http";
+import { yearFullyApproved } from "@/lib/topic-review";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -39,8 +40,9 @@ export async function GET(request: Request) {
     topics,
     coverage: {
       total: topics.length,
-      published: topics.filter((t) => t.status === "publicado_completo").length,
-      complete: topics.every((t) => t.status === "publicado_completo"),
+      published: topics.filter((t) => t.selectable).length,
+      complete: yearFullyApproved(subject, canonicalYear),
+      materiaCompletaAvailable: yearFullyApproved(subject, canonicalYear),
     },
   });
 }

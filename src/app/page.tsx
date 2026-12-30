@@ -16,6 +16,8 @@ type Topic = {
   highlighted: boolean;
   cefr: string | null;
   status: string;
+  reviewStatus?: string;
+  saleLabel?: string;
   selectable: boolean;
   estMinutesMin: number;
   estMinutesMax: number;
@@ -149,7 +151,9 @@ export default function HomePage() {
 
       <section id="catalogo" className="rounded-3xl bg-card p-4 shadow-sm sm:p-6">
         <h2 className="text-2xl">Armá el temario</h2>
-        <p className="mt-1 text-sm text-muted">Sin crear cuenta. Solo se pueden tildar temas publicados completos.</p>
+        <p className="mt-1 text-sm text-muted">
+          Sin crear cuenta. Solo se pueden tildar temas revisados y aprobados. El resto figura como Próximamente.
+        </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
             Provincia
@@ -223,7 +227,10 @@ export default function HomePage() {
         {coverage && (
           <p className="mt-4 rounded-xl bg-[#e8f3ef] px-3 py-2 text-sm text-study">
             Cobertura {coverage.complete ? "100%" : "parcial"}: {coverage.published} de {coverage.total} temas
-            publicados completos.
+            revisados y aprobados.
+            {!coverage.complete
+              ? " Materia completa de este año no se puede comprar hasta que todos los temas estén aprobados."
+              : ""}
           </p>
         )}
 
@@ -252,6 +259,7 @@ export default function HomePage() {
                               {topic.cefr ? ` · MCER ${topic.cefr}` : ""} · {topic.layerLabel} ·{" "}
                               {topic.estMinutesMin}–{topic.estMinutesMax} min
                               {owned.includes(topic.id) ? " · Ya comprado" : ""}
+                              {!topic.selectable ? " · Próximamente" : ""}
                             </p>
                           </button>
                           {topic.highlighted && topic.layerLabel.toLowerCase().includes("delta") && (

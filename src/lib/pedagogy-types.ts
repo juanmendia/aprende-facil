@@ -31,7 +31,10 @@ export type TopicContent = {
   preview: string;
 };
 
-export type MockItem = PracticeItem & { errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion" };
+export type MockItem = PracticeItem & {
+  errorType: "conceptual" | "procedimiento" | "calculo" | "justificacion";
+  points: number;
+};
 
 export type MockExam = {
   id: string;
@@ -39,5 +42,11 @@ export type MockExam = {
   variant: "A" | "B" | "I";
   title: string;
   suggestedMinutes: number;
+  maxPoints: number;
   items: MockItem[];
+};
+
+export type HandwrittenTopic = {
+  content: TopicContent;
+  exams: { A: MockExam; B: MockExam };
 };

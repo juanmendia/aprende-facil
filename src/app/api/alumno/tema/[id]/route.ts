@@ -19,9 +19,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     return bad("Este tema no está habilitado o la vigencia ya venció.", 403);
   }
 
-  const url = new URL(request.url);
-  const variant = Number(url.searchParams.get("variant") || "1");
-  const content = getTopicContent(id, Number.isFinite(variant) ? variant : 1);
+  const content = getTopicContent(id);
   if (!content) return bad("No hay contenido para este tema.", 404);
 
   const attempts = await sql<{ exam_id: string; submitted_at: string | null; score: number | null }>(
