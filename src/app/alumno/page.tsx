@@ -30,7 +30,7 @@ export default function StudentHome() {
       <h1 className="text-3xl">Tus temas</h1>
       <p className="mt-1 text-sm text-muted">
         {owner
-          ? "Acceso dueño: todos los temas publicados de Matemática, Inglés y Lengua están habilitados para probar."
+          ? "Acceso dueño: podés abrir los temas aprobados sin pagar."
           : "Acá no hay precios ni compras. Solo el material habilitado."}
       </p>
       {error && <p className="mt-3 text-terra">{error}</p>}

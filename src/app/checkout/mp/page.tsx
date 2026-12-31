@@ -9,7 +9,7 @@ function PendingCheckout() {
   const params = useSearchParams();
   const orderId = params.get("orden") ?? "";
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("La orden quedó pendiente. Los temas se habilitan cuando el pago se confirma en el servidor.");
+  const [message, setMessage] = useState("La orden quedó pendiente. Los temas se habilitan cuando el dueño aprueba la transferencia.");
 
   async function checkPayment() {
     setError("");
@@ -27,15 +27,14 @@ function PendingCheckout() {
     <Shell>
       <div className="mx-auto max-w-lg rounded-3xl bg-card p-5 shadow-sm">
         <p className="text-xs uppercase tracking-[0.16em] text-muted">Orden pendiente</p>
-        <h1 className="mt-2 text-2xl">Pago en espera de confirmación</h1>
+        <h1 className="mt-2 text-2xl">Transferencia en espera de aprobación</h1>
         <p className="mt-2 text-sm text-muted">
-          Orden {orderId}. El navegador no puede marcar el pago como aprobado. Los temas se acreditan solo si Mercado
-          Pago confirma el cobro, o si el dueño otorga un acceso de prueba.
+          Orden {orderId}. El navegador no puede marcar el pago como aprobado. Los temas se habilitan solo cuando el dueño aprueba la transferencia.
         </p>
         <p className="mt-3 text-sm">{message}</p>
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
-        <button onClick={checkPayment} className="mt-5 w-full rounded-xl bg-ink py-3 text-white">
-          Consultar confirmación del pago
+        <button onClick={checkPayment} className="mt-5 min-h-11 w-full rounded-xl bg-ink text-white">
+          Consultar si la orden ya fue aprobada
         </button>
         <button
           onClick={() => {

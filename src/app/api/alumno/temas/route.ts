@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const auth = gate.auth!;
   if (auth.owner) {
     const validUntil = resolveAccessWindow().validUntil;
-    const topics = catalog.topics.map((topic) => ({
+    const topics = catalog.topics.filter((topic) => assertTopicServable(topic.id, { owner: true })).map((topic) => ({
       id: topic.id,
       title: topic.title,
       subject: topic.subject,

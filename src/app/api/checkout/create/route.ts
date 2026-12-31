@@ -7,20 +7,6 @@ import { randomId } from "@/lib/crypto";
 import { bad, json, readJson } from "@/lib/http";
 import { sameSiteWrite } from "@/lib/rate-limit";
 
-function safeMercadoPagoUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === "https:" &&
-      (url.hostname === "www.mercadopago.com" ||
-        url.hostname.endsWith(".mercadopago.com") ||
-        url.hostname.endsWith(".mercadopago.com.ar"))
-    );
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(request: Request) {
   if (!sameSiteWrite(request)) return bad("No se pudo crear el pago desde ese origen.", 403);
   const gate = await requireAuth(request, "padre");
@@ -55,38 +41,11 @@ export async function POST(request: Request) {
     [orderId, auth.accountId, "pending", quote.price, JSON.stringify({ ...quote, topicIds: body.topicIds })],
   );
 
-  const mpToken = process.env.MP_ACCESS_TOKEN?.trim();
-  if (!mpToken) {
-    return json({
-      orderId,
-      amount: quote.price,
-      checkoutUrl: `/checkout/mp?orden=${orderId}`,
-      message: "La orden quedó pendiente. Los temas se habilitan cuando el pago se confirma.",
-    });
-  }
-
-  const preference = await fetch("https://api.mercadopago.com/checkout/preferences", {
-    method: "POST",
-    headers: { authorization: `Bearer ${mpToken}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      items: [
-        {
-          title: "Aprende Fácil",
-          quantity: 1,
-          unit_price: quote.price,
-          currency_id: "ARS",
-        },
-      ],
-      external_reference: orderId,
-    }),
-  });
-  if (!preference.ok) return bad("No se pudo iniciar el pago.", 502);
-  const data = (await preference.json()) as { init_point?: string };
-  if (!safeMercadoPagoUrl(data.init_point ?? "")) return bad("No se pudo iniciar el pago.", 502);
   return json({
     orderId,
     amount: quote.price,
-    checkoutUrl: data.init_point,
-    message: "Te llevamos a Mercado Pago.",
+    method: "transfer",
+    checkoutUrl: `/checkout/mp?orden=${orderId}`,
+    message: "La orden quedó pendiente. Los temas se habilitan cuando el dueño confirma la transferencia.",
   });
 }

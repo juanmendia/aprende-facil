@@ -84,7 +84,7 @@ function SelfCheckPanel({ topicId, itemId, prompt }: { topicId: string; itemId: 
           });
           const data = await res.json();
           setRubric(data.rubric ?? []);
-          setModel(data.modelAnswer ?? "");
+          setModel("");
         }}
       >
         Ver rúbrica y respuesta modelo

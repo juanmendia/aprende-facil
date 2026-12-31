@@ -1,4 +1,15 @@
 {
   "comment": "Única lista de temas habilitados para la venta, para Matemática, Inglés y Lengua. Cada aprobación registra id, revisor, fecha y commit. Un tema solo se compra si su ID figura acá y pasa el validador completo. Mientras la lista esté vacía, ningún tema es comprable.",
-  "revisado_aprobado": []
+  "revisado_aprobado": [
+    { "id": "LEN-07-U4-T1", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "acc4236" },
+    { "id": "LEN-09-U3-T3", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "acc4236" },
+    { "id": "LEN-11-U1-T2", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "acc4236" },
+    { "id": "MAT-08-U3-T2", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "41e66ca" },
+    { "id": "MAT-09-U2-T4", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "41e66ca" },
+    { "id": "MAT-10-U3-T1", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "41e66ca" },
+    { "id": "MAT-07-U2-T2", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "81dc9a4" },
+    { "id": "MAT-08-U1-T2", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "81dc9a4" },
+    { "id": "MAT-08-U2-T1", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "81dc9a4" },
+    { "id": "MAT-09-U2-T2", "revisor": "Sofía", "fecha": "2026-12-31", "commit": "81dc9a4" }
+  ]
 }

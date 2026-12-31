@@ -14,10 +14,13 @@ const CONTENT_ROUTES = [
 ];
 
 describe("revoked topic", () => {
-  it("does not serve a topic that is not approved, except to the owner", () => {
-    assert.equal(isTopicPurchasable("MAT-08-U3-T2"), false);
-    assert.equal(assertTopicServable("MAT-08-U3-T2", { owner: false }), false);
+  it("serves an approved topic and refuses an unapproved one, including for the owner", () => {
+    assert.equal(isTopicPurchasable("MAT-08-U3-T2"), true);
+    assert.equal(assertTopicServable("MAT-08-U3-T2", { owner: false }), true);
     assert.equal(assertTopicServable("MAT-08-U3-T2", { owner: true }), true);
+    assert.equal(isTopicPurchasable("MAT-07-U1-T1"), false);
+    assert.equal(assertTopicServable("MAT-07-U1-T1", { owner: false }), false);
+    assert.equal(assertTopicServable("MAT-07-U1-T1", { owner: true }), false);
   });
 
   it("covers every content route with the servable check", () => {

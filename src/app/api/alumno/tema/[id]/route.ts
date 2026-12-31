@@ -7,9 +7,9 @@ import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { sql } from "@/lib/db";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
-  if (!sameSiteWrite(request)) return bad("No se pudo abrir el tema desde ese origen.", 403);
   const gate = await requireAuth(request);
   if ("error" in gate && gate.error) return gate.error;
+  if (!sameSiteWrite(request)) return bad("No se pudo abrir el tema desde ese origen.", 403);
   const auth = gate.auth!;
   const rl = await rateLimit(`tema:${auth.accountId}`, 60, 60_000);
   if (!rl.ok) return bad("Estás pidiendo contenido demasiado rápido.", 429);
