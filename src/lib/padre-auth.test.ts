@@ -166,7 +166,13 @@ describe("padre auth", () => {
       });
       assert.match(pageAfter.headers.get("location") ?? "", /\/ingresar/);
     } finally {
-      if (server.pid) process.kill(-server.pid, "SIGTERM");
+      if (server.pid) {
+        try {
+          process.kill(-server.pid, "SIGTERM");
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+        }
+      }
     }
   });
 });

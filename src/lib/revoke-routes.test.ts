@@ -158,7 +158,13 @@ describe("revoked topic routes", () => {
         assert.equal(Boolean(body.exam?.items?.length), false);
       }
     } finally {
-      if (server.pid) process.kill(-server.pid, "SIGTERM");
+      if (server.pid) {
+        try {
+          process.kill(-server.pid, "SIGTERM");
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+        }
+      }
     }
   });
 });
