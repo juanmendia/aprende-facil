@@ -24,16 +24,17 @@ function runValidate(records: unknown[]) {
 }
 
 describe("lengua approval records", () => {
-  it("accepts a valid record for each model topic and leaves approved-topics.json empty", () => {
-    const approved = JSON.parse(readFileSync("src/data/approved-topics.json", "utf8")) as { revisado_aprobado: unknown[] };
-    assert.deepEqual(approved.revisado_aprobado, []);
+  it("accepts a valid record for each model topic and keeps the published approval list", () => {
+    const approved = JSON.parse(readFileSync("src/data/approved-topics.json", "utf8")) as { revisado_aprobado: { id: string }[] };
+    assert.equal(approved.revisado_aprobado.length, 10);
     for (const id of LEN_MODELS) {
+      assert.ok(approved.revisado_aprobado.some((entry) => entry.id === id));
       assert.deepEqual(asApproval(validRecord(id)), validRecord(id));
     }
     const result = runValidate(LEN_MODELS.map(validRecord));
     assert.equal(result.status, 0, result.stderr || result.stdout);
-    const after = JSON.parse(readFileSync("src/data/approved-topics.json", "utf8")) as { revisado_aprobado: unknown[] };
-    assert.deepEqual(after.revisado_aprobado, []);
+    const after = JSON.parse(readFileSync("src/data/approved-topics.json", "utf8")) as { revisado_aprobado: { id: string }[] };
+    assert.equal(after.revisado_aprobado.length, 10);
   });
 
   it("rejects an approved Lengua draft", () => {

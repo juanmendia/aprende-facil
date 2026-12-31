@@ -13,8 +13,8 @@ function signSessionToken(token: string) {
 
 const PORT = 3461;
 const BASE = `http://127.0.0.1:${PORT}`;
-const TOPIC = "MAT-08-U3-T2";
-const LEN_TOPIC = "LEN-07-U4-T1";
+const TOPIC = "MAT-07-U1-T1";
+const LEN_TOPIC = "LEN-07-U1-T1";
 const DEVICE = "revoke-device";
 
 async function waitForServer() {

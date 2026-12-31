@@ -7,9 +7,9 @@ import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { sql } from "@/lib/db";
 
 export async function POST(request: Request) {
-  if (!sameSiteWrite(request)) return bad("No se pudo guardar la práctica desde ese origen.", 403);
   const gate = await requireAuth(request);
   if ("error" in gate && gate.error) return gate.error;
+  if (!sameSiteWrite(request)) return bad("No se pudo guardar la práctica desde ese origen.", 403);
   const auth = gate.auth!;
   const body = await readJson<{
     topicId?: string;
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 
   if (body.revealSelfCheck) {
     if (!item.selfCheck || typeof item.selfCheck === "boolean") return bad("Este ejercicio no tiene autoevaluación.");
-    return json({ rubric: item.selfCheck.rubric, modelAnswer: item.selfCheck.modelAnswer, automatic: false });
+    return json({ rubric: item.selfCheck.rubric, automatic: false });
   }
 
   const graded = item.elements?.length || item.fields?.length

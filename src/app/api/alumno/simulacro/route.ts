@@ -8,9 +8,9 @@ import { bad, json, readJson } from "@/lib/http";
 import { sameSiteWrite } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
-  if (!sameSiteWrite(request)) return bad("No se pudo abrir el simulacro desde ese origen.", 403);
   const gate = await requireAuth(request);
   if ("error" in gate && gate.error) return gate.error;
+  if (!sameSiteWrite(request)) return bad("No se pudo abrir el simulacro desde ese origen.", 403);
   const auth = gate.auth!;
   const body = await readJson<{
     action?: "start" | "submit";
@@ -101,7 +101,15 @@ export async function POST(request: Request) {
         ? getIntegratedExam(topicIds)
         : getTopicExam(topicIds[0], attempt.variant === "B" ? "B" : "A");
     if (!exam) return bad("Simulacro no encontrado.");
-    const result = gradeExam(exam, body.answers);
+    const graded = gradeExam(exam, body.answers);
+    const result = {
+      ...graded,
+      detail: graded.detail.map((row) => {
+        const { expected: _expected, ...safe } = row as typeof row & { expected?: string };
+        void _expected;
+        return safe;
+      }),
+    };
     await sql(
       "update mock_attempts set submitted_at = now(), score = $1, diagnosis_json = $2, answers_json = $3 where id = $4",
       [result.score, JSON.stringify(result.diagnosis), JSON.stringify(body.answers), attempt.id],

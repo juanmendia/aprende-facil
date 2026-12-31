@@ -58,11 +58,15 @@ export default function HomePage() {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [cefr, setCefr] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [availability, setAvailability] = useState<{ subject: string; canonicalYear: number; title: string }[]>([]);
 
   useEffect(() => {
     fetch("/api/catalog")
       .then((r) => r.json())
-      .then((d) => setJurisdictions(d.jurisdictions ?? []));
+      .then((d) => {
+        setJurisdictions(d.jurisdictions ?? []);
+        setAvailability(d.availability ?? []);
+      });
   }, []);
 
   useEffect(() => {
@@ -128,12 +132,13 @@ export default function HomePage() {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
-  function goCheckout() {
+  async function goCheckout() {
     localStorage.setItem(
       "af_cart",
       JSON.stringify({ subject, canonicalYear: year, topicIds: selected, jurisdiction, school }),
     );
-    window.location.href = "/checkout";
+    const me = await fetch("/api/me", { headers: { "x-device-id": localStorage.getItem("af_device_id") ?? "" } }).then((r) => r.json());
+    window.location.href = me.authenticated ? "/checkout" : "/ingresar?next=/checkout";
   }
 
   return (
@@ -153,6 +158,11 @@ export default function HomePage() {
         <h2 className="text-2xl">Armá el temario</h2>
         <p className="mt-1 text-sm text-muted">
           Sin crear cuenta. Solo se pueden tildar temas revisados y aprobados. El resto figura como Próximamente.
+        </p>
+        <p className="mt-3 text-sm">
+          {availability.length
+            ? `Ya hay temas disponibles en: ${[...new Set(availability.map((item) => `${item.subject === "MAT" ? "Matemática" : item.subject === "LEN" ? "Lengua y Literatura" : "Inglés"} ${item.canonicalYear}.º`))].join(", ")}.`
+            : "Todavía no hay temas disponibles para comprar."}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
@@ -197,7 +207,7 @@ export default function HomePage() {
               <option value="">Elegí la materia</option>
               <option value="MAT">Matemática</option>
               <option value="ING">Inglés</option>
-              <option value="LEN">Lengua y Literatura · Próximamente</option>
+              <option value="LEN">Lengua y Literatura</option>
             </select>
           </label>
           <label className="text-sm">
@@ -225,24 +235,20 @@ export default function HomePage() {
           </div>
         )}
 
-        {coverage && subject === "LEN" && !coverage.complete && (
+        {coverage && coverage.published === 0 && (
           <p className="mt-4 rounded-xl bg-[#fff4df] px-3 py-2 text-sm text-ink">
-            Próximamente. Lengua y Literatura todavía no se puede comprar: hay {coverage.published} de {coverage.total} temas
-            revisados y aprobados. Podés ver el temario, pero todavía no se pueden tildar temas.
+            Todavía no hay temas disponibles en esta materia y año. Elegí otra combinación donde ya haya temas aprobados.
           </p>
         )}
-        {coverage && !(subject === "LEN" && !coverage.complete) && (
+        {coverage && coverage.published > 0 && (
           <p className="mt-4 rounded-xl bg-[#e8f3ef] px-3 py-2 text-sm text-study">
-            Cobertura {coverage.complete ? "100%" : "parcial"}: {coverage.published} de {coverage.total} temas
-            revisados y aprobados.
-            {!coverage.complete
-              ? " Materia completa de este año no se puede comprar hasta que todos los temas estén aprobados."
-              : ""}
+            Hay {coverage.published} tema{coverage.published === 1 ? "" : "s"} disponible{coverage.published === 1 ? "" : "s"} en esta materia y año.
+            {!coverage.complete ? " El resto figura como Próximamente." : ""}
           </p>
         )}
 
         <div className="mt-5 space-y-5">
-          {units.map((unit) => (
+          {coverage && coverage.published === 0 ? null : units.map((unit) => (
             <div key={unit.id}>
               <h3 className="text-lg">{unit.title}</h3>
               <div className="mt-2 space-y-2">
@@ -251,20 +257,25 @@ export default function HomePage() {
                   .map((topic) => (
                     <article key={topic.id} className="rounded-2xl border border-[#eee7da] p-3">
                       <div className="flex items-start gap-3">
-                        <input
-                          type="checkbox"
-                          className="mt-1 h-5 w-5"
-                          checked={selected.includes(topic.id)}
-                          disabled={!topic.selectable || owned.includes(topic.id) || (subject === "LEN" && !coverage?.complete)}
-                          onChange={() => toggle(topic.id, topic.selectable && !owned.includes(topic.id) && !(subject === "LEN" && !coverage?.complete))}
-                        />
+                        {topic.selectable && !owned.includes(topic.id) ? (
+                          <label className="flex min-h-11 min-w-11 items-center justify-center">
+                            <input
+                              type="checkbox"
+                              className="h-6 w-6"
+                              checked={selected.includes(topic.id)}
+                              onChange={() => toggle(topic.id, true)}
+                              aria-label={`Elegir ${topic.title}`}
+                            />
+                          </label>
+                        ) : (
+                          <span className="mt-1 text-xs text-muted">{owned.includes(topic.id) ? "Ya comprado" : "Próximamente"}</span>
+                        )}
                         <div className="flex-1">
-                          <button className="text-left" onClick={() => setOpen(open === topic.id ? null : topic.id)}>
+                          <button className="min-h-11 text-left" onClick={() => setOpen(open === topic.id ? null : topic.id)}>
                             <p className="font-semibold">{topic.title}</p>
                             <p className="text-xs text-muted">
-                              {topic.id}
-                              {topic.cefr ? ` · MCER ${topic.cefr}` : ""}
-                              {topic.highlighted ? ` · ${topic.layerLabel}` : ""} ·{" "}
+                              {topic.cefr ? `MCER ${topic.cefr} · ` : ""}
+                              {topic.highlighted ? `${topic.layerLabel} · ` : ""}
                               {topic.estMinutesMin}–{topic.estMinutesMax} min
                               {owned.includes(topic.id) ? " · Ya comprado" : ""}
                               {!topic.selectable ? " · Próximamente" : ""}
@@ -297,6 +308,7 @@ export default function HomePage() {
               <p className="text-base font-semibold">
                 {quote.comboName}
               </p>
+              <p className="text-sm font-semibold text-study">Precio de lanzamiento</p>
               <p className="text-sm text-muted">
                 {formatArs(quote.price)}
                 {quote.savings > 0 ? ` · ahorrás ${formatArs(quote.savings)} (${quote.discountPct}%)` : ""}
@@ -314,10 +326,11 @@ export default function HomePage() {
                 {quote.tutorHours} h de profesora particular: secundaria {formatArs(quote.tutorSecondary)} · matemática{" "}
                 {formatArs(quote.tutorMath)}. Ahorro vs. matemática: {formatArs(quote.tutorSavingsMath)}.
               </p>
+              <p className="text-xs text-muted">Valores de referencia, pueden cambiar.</p>
               <p className="text-xs font-semibold text-study">{quote.seal}</p>
             </div>
-            <button onClick={goCheckout} className="rounded-xl bg-ink px-4 py-3 text-white">
-              Continuar al pago
+            <button onClick={goCheckout} className="min-h-11 rounded-xl bg-ink px-4 py-3 text-white">
+              Avanzar
             </button>
           </div>
         </div>

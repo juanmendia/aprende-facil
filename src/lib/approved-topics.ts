@@ -81,7 +81,7 @@ export function isTopicPurchasable(topic: string | { id: string }) {
   return isTopicApproved(id);
 }
 
-export function assertTopicServable(topicId: string, user: { owner?: boolean }) {
-  if (user.owner) return true;
+export function assertTopicServable(topicId: string, _user?: { owner?: boolean }) {
+  void _user;
   return isTopicPurchasable(topicId);
 }

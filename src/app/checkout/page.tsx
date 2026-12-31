@@ -47,8 +47,7 @@ export default function CheckoutPage() {
     if (!created.ok) return setError(data.error);
     const next = String(data.checkoutUrl ?? "");
     if (next.startsWith("/checkout/mp?")) window.location.href = next;
-    else if (next.startsWith("https://")) window.location.href = next;
-    else setError("No se pudo abrir el pago.");
+    else setError("No se pudo abrir la orden de transferencia.");
   }
 
   return (
@@ -56,12 +55,14 @@ export default function CheckoutPage() {
       <div className="mx-auto max-w-lg rounded-3xl bg-card p-5 shadow-sm">
         <h1 className="text-2xl">Pago único</h1>
         <p className="mt-2 text-sm text-muted">
-          Se crea una orden pendiente. Los temas se habilitan cuando el pago queda confirmado.
+          Se crea una orden pendiente por transferencia. Los temas se habilitan cuando el dueño aprueba esa orden.
         </p>
         {quote && (
           <div className="mt-4 space-y-2">
             <p>{quote.comboName}</p>
+            <p className="text-sm font-semibold text-study">Precio de lanzamiento</p>
             <p className="text-3xl font-semibold">{formatArs(quote.price)}</p>
+            <p className="text-xs text-muted">Valores de referencia, pueden cambiar.</p>
             <p className="text-sm font-semibold text-study">{quote.seal}</p>
             <p className="text-sm text-muted">
               {quote.previasSeason && quote.accessLabel
@@ -72,7 +73,7 @@ export default function CheckoutPage() {
         )}
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
         <button onClick={pay} className="mt-5 w-full rounded-xl bg-ink py-3 text-white">
-          Pagar con Mercado Pago
+          Pedir la transferencia
         </button>
       </div>
     </Shell>
