@@ -9,12 +9,14 @@ export default function CheckoutPage() {
   const [quote, setQuote] = useState<{
     price: number;
     comboName: string;
+    topicTitles?: string[];
     seal: string;
     previasSeason?: boolean;
     accessLabel?: string;
   } | null>(null);
   const [error, setError] = useState("");
   const [cart, setCart] = useState<{ subject: string; canonicalYear: number; topicIds: string[] } | null>(null);
+  const [transferReady, setTransferReady] = useState(true);
 
   useEffect(() => {
     const raw = localStorage.getItem("af_cart");
@@ -27,7 +29,10 @@ export default function CheckoutPage() {
       body: JSON.stringify(parsed),
     })
       .then((r) => r.json())
-      .then((d) => setQuote(d.quote));
+      .then((d) => {
+        setQuote(d.quote ? { ...d.quote, topicTitles: d.topicTitles } : null);
+        setTransferReady(d.transferReady !== false);
+      });
     fetch("/api/me", { headers: deviceHeaders() })
       .then((r) => r.json())
       .then((d) => {
@@ -46,7 +51,7 @@ export default function CheckoutPage() {
     const data = await created.json();
     if (!created.ok) return setError(data.error);
     const next = String(data.checkoutUrl ?? "");
-    if (next.startsWith("/checkout/mp?")) window.location.href = next;
+    if (next.startsWith("/checkout/orden?")) window.location.href = next;
     else setError("No se pudo abrir la orden de transferencia.");
   }
 
@@ -60,6 +65,11 @@ export default function CheckoutPage() {
         {quote && (
           <div className="mt-4 space-y-2">
             <p>{quote.comboName}</p>
+            <ul className="list-disc pl-5 text-sm">
+              {(quote.topicTitles ?? []).map((title) => (
+                <li key={title}>{title}</li>
+              ))}
+            </ul>
             <p className="text-sm font-semibold text-study">Precio de lanzamiento</p>
             <p className="text-3xl font-semibold">{formatArs(quote.price)}</p>
             <p className="text-xs text-muted">Valores de referencia, pueden cambiar.</p>
@@ -72,7 +82,8 @@ export default function CheckoutPage() {
           </div>
         )}
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
-        <button onClick={pay} className="mt-5 w-full rounded-xl bg-ink py-3 text-white">
+        {!transferReady && <p className="mt-3 text-sm text-terra">Pronto vas a poder pagar por transferencia.</p>}
+        <button onClick={pay} disabled={!transferReady} className="mt-5 min-h-11 w-full rounded-xl bg-ink text-white disabled:opacity-40">
           Pedir la transferencia
         </button>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { Figure } from "@/components/Figure";
@@ -154,7 +155,10 @@ export default function TopicStudyPage() {
     fetch(`/api/alumno/tema/${params.id}`, { headers: deviceHeaders() })
       .then(async (r) => {
         const d = await r.json();
-        if (!r.ok) throw new Error(d.error);
+        if (!r.ok) {
+          setError(d.error || "Este tema no está habilitado.");
+          return;
+        }
         setTitle(d.topic.title);
         setContent(d.content);
         setWatermark(d.watermark);
@@ -240,18 +244,27 @@ export default function TopicStudyPage() {
         <div className="watermark" />
         <p className="text-xs text-muted">Material de uso personal · cuenta {watermark}</p>
         <h1 className="text-3xl">{title || "Tema"}</h1>
-        {error && <p className="mt-2 text-terra">{error}</p>}
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-          {MODES.map(([id, label]) => (
-            <button
-              key={id}
-              onClick={() => setMode(id)}
-              className={`whitespace-nowrap rounded-full px-3 py-2 text-sm ${mode === id ? "bg-ink text-white" : "bg-card"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {error && (
+          <div className="mt-4 rounded-2xl bg-card p-4">
+            <p className="text-terra">Este tema todavía no está habilitado en tu cuenta. Para ver el contenido, compralo desde el catálogo.</p>
+            <Link href="/#catalogo" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-white">
+              Comprar este tema
+            </Link>
+          </div>
+        )}
+        {!error && (
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
+            {MODES.map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => setMode(id)}
+                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm ${mode === id ? "bg-ink text-white" : "bg-card"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {content && content.practice.length === 0 && (
           <p className="mt-4 rounded-2xl bg-card p-4 text-sm text-muted">
@@ -541,7 +554,7 @@ export default function TopicStudyPage() {
           </div>
         )}
 
-        {mode === "simulacro" && (
+        {!error && mode === "simulacro" && (
           <div className="mt-4 space-y-3">
             {!exam && (
               <div className="rounded-2xl bg-card p-4">

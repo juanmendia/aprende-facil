@@ -1,0 +1,54 @@
+"use client";
+
+import { useState } from "react";
+import { formatArs } from "@/lib/pricing";
+
+type Details = { alias: string; cbu: string; holder: string; bank: string };
+
+export function TransferInstructions({
+  orderId,
+  amount,
+  transfer,
+}: {
+  orderId: string;
+  amount: number;
+  transfer: Details;
+}) {
+  const [copied, setCopied] = useState("");
+
+  async function copy(label: string, value: string) {
+    await navigator.clipboard.writeText(value);
+    setCopied(label);
+  }
+
+  return (
+    <div className="mt-4 space-y-3 text-sm">
+      <p className="text-lg font-semibold">{formatArs(amount)}</p>
+      <p>Poné este número en el concepto: <span className="font-semibold">{orderId}</span></p>
+      {transfer.alias && (
+        <p className="flex flex-wrap items-center gap-2">
+          Alias: <span className="font-semibold">{transfer.alias}</span>
+          <button type="button" className="min-h-11 rounded-xl bg-paper px-3" onClick={() => copy("alias", transfer.alias)}>
+            Copiar
+          </button>
+        </p>
+      )}
+      {transfer.cbu && (
+        <p className="flex flex-wrap items-center gap-2">
+          CBU/CVU: <span className="font-semibold">{transfer.cbu}</span>
+          <button type="button" className="min-h-11 rounded-xl bg-paper px-3" onClick={() => copy("cbu", transfer.cbu)}>
+            Copiar
+          </button>
+        </p>
+      )}
+      {transfer.holder && <p>Titular: {transfer.holder}</p>}
+      {transfer.bank && <p>Banco o billetera: {transfer.bank}</p>}
+      {copied && <p className="text-study">Copiado.</p>}
+      <ol className="list-decimal space-y-1 pl-5">
+        <li>Transferí el monto exacto.</li>
+        <li>Avisanos o esperá la aprobación.</li>
+        <li>Se habilita el acceso.</li>
+      </ol>
+    </div>
+  );
+}

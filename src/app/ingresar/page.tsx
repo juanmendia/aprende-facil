@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
@@ -14,6 +14,28 @@ export default function LoginPage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [selection, setSelection] = useState<{ titles: string[]; total: string } | null>(null);
+
+  useEffect(() => {
+    const raw = localStorage.getItem("af_cart");
+    if (!raw) return;
+    const cart = JSON.parse(raw) as { subject: string; canonicalYear: number; topicIds: string[] };
+    if (!cart.topicIds?.length) return;
+    fetch("/api/pricing/cotizar", {
+      method: "POST",
+      headers: deviceHeaders(),
+      body: JSON.stringify(cart),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.quote) return;
+        setSelection({
+          titles: d.topicTitles ?? [],
+          total: new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(d.quote.price),
+        });
+      })
+      .catch(() => undefined);
+  }, []);
 
   function goNext() {
     const next = new URLSearchParams(window.location.search).get("next");
@@ -46,6 +68,17 @@ export default function LoginPage() {
       <div className="mx-auto max-w-md space-y-5">
         <div className="rounded-3xl bg-card p-5 shadow-sm">
           <h1 className="text-2xl">Ingreso del adulto</h1>
+          {selection && (
+            <div className="mt-3 rounded-xl bg-paper px-3 py-2 text-sm">
+              <p className="font-semibold">Tu selección</p>
+              <ul className="mt-1 list-disc pl-5">
+                {selection.titles.map((title) => (
+                  <li key={title}>{title}</li>
+                ))}
+              </ul>
+              <p className="mt-1">Total: {selection.total}</p>
+            </div>
+          )}
           <p className="mt-2 text-sm text-muted">
             Entrá con tu correo y contraseña. La contraseña tiene al menos 8 caracteres.
           </p>

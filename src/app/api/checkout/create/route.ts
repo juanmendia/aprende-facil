@@ -6,6 +6,7 @@ import { sql } from "@/lib/db";
 import { randomId } from "@/lib/crypto";
 import { bad, json, readJson } from "@/lib/http";
 import { sameSiteWrite } from "@/lib/rate-limit";
+import { transferReady } from "@/lib/transfer";
 
 export async function POST(request: Request) {
   if (!sameSiteWrite(request)) return bad("No se pudo crear el pago desde ese origen.", 403);
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
     subjectTopicCount: available.length,
   });
   if (quote.billableCount === 0) return bad("Esos temas ya están habilitados en tu cuenta.");
+  if (!transferReady()) return bad("Pronto vas a poder pagar por transferencia.", 503);
 
   const orderId = randomId("ord");
   await sql(
@@ -45,7 +47,7 @@ export async function POST(request: Request) {
     orderId,
     amount: quote.price,
     method: "transfer",
-    checkoutUrl: `/checkout/mp?orden=${orderId}`,
+    checkoutUrl: `/checkout/orden?orden=${orderId}`,
     message: "La orden quedó pendiente. Los temas se habilitan cuando el dueño confirma la transferencia.",
   });
 }

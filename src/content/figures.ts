@@ -70,7 +70,7 @@ export function parabolaSvg(options: {
         `<text x="${left - 8}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`,
     )
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="auto">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="240">
     <rect width="${width}" height="${height}" fill="#fffdf8"/>
     <text x="12" y="20" fill="#1B2A4A" font-size="13" font-family="sans-serif">${options.title}</text>
     ${grid}
@@ -123,7 +123,7 @@ export function curveSvg(options: {
   const yTicks = spacedTicks(ticks(yMin, yMax), sy, 20)
     .map((n) => `<text x="${left - 8}" y="${sy(n) + 4}" text-anchor="end" fill="#1B2A4A" font-size="11" font-family="sans-serif">${n}</text>`)
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="auto">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="240">
     <rect width="${width}" height="${height}" fill="#fffdf8"/>
     <text x="12" y="20" fill="#1B2A4A" font-size="13" font-family="sans-serif">${options.title}</text>
     ${grid}
@@ -197,7 +197,7 @@ export function linesSvg(options: {
       return `<line x1="${sx(xMin).toFixed(1)}" y1="${sy(y1).toFixed(1)}" x2="${sx(xMax).toFixed(1)}" y2="${sy(y2).toFixed(1)}" stroke="${line.color}" stroke-width="3"/>`;
     })
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="auto">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${options.title}" width="100%" height="240">
     <rect width="${width}" height="${height}" fill="#fffdf8"/>
     <text x="12" y="20" fill="#1B2A4A" font-size="13" font-family="sans-serif">${options.title}</text>
     ${grid}

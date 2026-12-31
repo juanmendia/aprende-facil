@@ -80,10 +80,23 @@ export function getJurisdiction(id: string) {
   return catalog.jurisdictions.find((j) => j.id === id) ?? null;
 }
 
+export function yearLabel(canonicalYear: number) {
+  const labels: Record<number, string> = {
+    7: "1.º año (7.º grado)",
+    8: "2.º año",
+    9: "3.º año",
+    10: "4.º año",
+    11: "5.º año",
+    12: "6.º año",
+  };
+  return labels[canonicalYear] ?? `${canonicalYear}`;
+}
+
 export function yearsFor(jurisdictionId: string) {
   return catalog.mappings
     .filter((m) => m.jurisdiction === jurisdictionId)
-    .sort((a, b) => a.canonicalYear - b.canonicalYear);
+    .sort((a, b) => a.canonicalYear - b.canonicalYear)
+    .map((mapping) => ({ ...mapping, label: yearLabel(mapping.canonicalYear) }));
 }
 
 export function topicsFor(subject: string, canonicalYear: number) {

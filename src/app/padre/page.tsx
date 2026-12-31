@@ -4,6 +4,8 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { MathText } from "@/components/MathText";
+import { TransferInstructions } from "@/components/TransferInstructions";
+import { formatArs } from "@/lib/pricing";
 import { deviceHeaders } from "@/lib/device";
 
 type Topic = {
@@ -57,6 +59,7 @@ export default function ParentPage() {
   const [busy, setBusy] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
+  const [orders, setOrders] = useState<{ id: string; status: string; amount: number; topics: string[]; transfer: { alias: string; cbu: string; holder: string; bank: string } | null }[]>([]);
 
   function formatUntil(iso: string) {
     return new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
@@ -76,6 +79,7 @@ export default function ParentPage() {
     setOwner(Boolean(data.owner));
     setAttempts(data.attempts ?? []);
     setAccess(data.access ?? null);
+    setOrders(data.orders ?? []);
     const dev = await fetch("/api/devices", { headers: deviceHeaders() });
     const d = await dev.json();
     setDevices(d.devices ?? []);
@@ -303,6 +307,20 @@ export default function ParentPage() {
       )}
 
       <section className="mt-6 space-y-3">
+        <h2 className="text-2xl">Órdenes</h2>
+        {!orders.length && <p className="text-sm text-muted">Todavía no hay órdenes.</p>}
+        {orders.map((order) => (
+          <article key={order.id} className="rounded-2xl bg-card p-4">
+            <p className="font-semibold">{order.status === "paid" ? "Aprobada" : "Pendiente"} · {formatArs(order.amount)}</p>
+            <p className="text-sm text-muted">{order.topics.join(" · ")}</p>
+            {order.status === "pending" && order.transfer && (
+              <TransferInstructions orderId={order.id} amount={order.amount} transfer={order.transfer} />
+            )}
+          </article>
+        ))}
+      </section>
+
+      <section className="mt-6 space-y-3">
         <h2 className="text-2xl">Progreso por tema</h2>
         {owner && (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -331,7 +349,7 @@ export default function ParentPage() {
           <article key={t.id} className="rounded-2xl bg-card p-4">
             <p className="font-semibold">{t.title}</p>
             <p className="text-sm text-muted">
-              {t.id} · {t.expired ? "Vigencia vencida" : `Hasta ${formatUntil(t.validUntil)}`}
+              {t.expired ? "Vigencia vencida" : `Hasta ${formatUntil(t.validUntil)}`}
               {t.lastScore != null ? ` · Último simulacro: ${t.lastScore}` : " · Sin simulacro todavía"}
               {t.weak ? " · Conviene repasar" : ""}
             </p>
@@ -348,7 +366,7 @@ export default function ParentPage() {
         <ul className="mt-2 space-y-1 text-sm">
           {!attempts.length && <li className="text-muted">Todavía no rindieron simulacros.</li>}
           {attempts.map((a) => (
-            <li key={a.examId}>{a.examId.replace("-SIM-", " · simulacro ")}: {a.score ?? "en curso"}</li>
+            <li key={a.examId}>{a.examId.includes("-SIM-") ? `Simulacro ${a.examId.split("-SIM-")[1]}` : "Simulacro"}: {a.score ?? "en curso"}</li>
           ))}
         </ul>
       </section>
