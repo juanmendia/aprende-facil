@@ -15,7 +15,7 @@ const source = Source_Sans_3({
 
 export const metadata: Metadata = {
   title: "Aprende Fácil",
-  description: "Apoyo escolar online para primaria y secundaria en Argentina. Pago único por tema, sin suscripción.",
+  description: "Apoyo escolar online para secundaria en Argentina. Pago único por tema, sin suscripción.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Aprende Fácil" },
 };

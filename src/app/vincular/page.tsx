@@ -32,13 +32,15 @@ function LinkForm() {
         <h1 className="text-2xl">Vincular el dispositivo del alumno</h1>
         <p className="mt-2 text-sm text-muted">El código es de un solo uso. Pedíselo al adulto de la cuenta.</p>
         <form onSubmit={submit} className="mt-4 space-y-3">
-          <input
-            className="w-full rounded-xl border border-[#e6e0d4] px-3 py-3 uppercase tracking-[0.2em]"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="CÓDIGO"
-          />
-          <button className="w-full rounded-xl bg-study py-3 text-white">Vincular</button>
+          <label className="block text-sm">
+            Código
+            <input
+              className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3 uppercase tracking-[0.2em]"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+          </label>
+          <button className="min-h-11 w-full rounded-xl bg-study text-white">Vincular</button>
         </form>
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
       </div>

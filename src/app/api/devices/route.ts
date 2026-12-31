@@ -1,6 +1,7 @@
 import { requireAuth } from "@/lib/session";
 import { sql } from "@/lib/db";
 import { json } from "@/lib/http";
+import { displayDeviceName } from "@/lib/device-label";
 
 export async function GET(request: Request) {
   const gate = await requireAuth(request, "padre");
@@ -18,7 +19,11 @@ export async function GET(request: Request) {
     [auth.accountId],
   );
   return json({
-    devices,
+    devices: devices.map((device) => ({
+      ...device,
+      displayName: displayDeviceName(device.label, device.role, device.created_at),
+      current: device.id === auth.deviceId,
+    })),
     activeCount: devices.filter((d) => !d.revoked_at).length,
     replacementsUsed: auth.replacementsUsed,
     limit: 2,

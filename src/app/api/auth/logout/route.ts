@@ -13,6 +13,6 @@ export async function POST(request: Request) {
   if (token) {
     await sql("delete from sessions where token_hash = $1", [sha256(token)]);
   }
-  jar.delete(SESSION_COOKIE);
+  jar.set(SESSION_COOKIE, "", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires: new Date(0), maxAge: 0 });
   return json({ ok: true });
 }

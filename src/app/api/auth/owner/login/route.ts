@@ -29,6 +29,6 @@ export async function POST(request: Request) {
     return bad("Correo o contraseña incorrectos.", 401);
   }
 
-  await openOwnerSession(email, deviceId, body?.deviceLabel?.trim() || "Equipo del dueño");
+  await openOwnerSession(email, deviceId, body?.deviceLabel?.trim() || "", request.headers.get("user-agent") ?? "");
   return json({ ok: true, role: "padre", owner: true });
 }

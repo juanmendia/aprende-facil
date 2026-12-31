@@ -3,6 +3,7 @@ import { sql } from "@/lib/db";
 import { randomCode, randomId } from "@/lib/crypto";
 import { cookieOptions, createSession, DEVICE_COOKIE, SESSION_COOKIE } from "@/lib/session";
 import { catalog } from "@/lib/catalog";
+import { deviceLabelFromUserAgent } from "@/lib/device-label";
 
 export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -49,7 +50,7 @@ export async function ensureOwnerAccount(email: string, displayName = "") {
   return id;
 }
 
-export async function openOwnerSession(email: string, deviceFp: string, deviceLabel: string) {
+export async function openOwnerSession(email: string, deviceFp: string, deviceLabel: string, userAgent = "") {
   const accountId = await ensureOwnerAccount(email);
   const devices = await sql<{ id: string; fingerprint: string; revoked_at: string | null }>(
     "select id, fingerprint, revoked_at from devices where account_id = $1",
@@ -60,7 +61,7 @@ export async function openOwnerSession(email: string, deviceFp: string, deviceLa
     deviceRowId = randomId("dev");
     await sql(
       "insert into devices (id, account_id, label, role, fingerprint) values ($1,$2,$3,$4,$5)",
-      [deviceRowId, accountId, deviceLabel || "Equipo del dueño", "padre", deviceFp],
+      [deviceRowId, accountId, deviceLabel || deviceLabelFromUserAgent(userAgent, "dueno"), "padre", deviceFp],
     );
   }
   const session = await createSession(accountId, deviceRowId, "padre");

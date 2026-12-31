@@ -1,7 +1,7 @@
 {
   "name": "Aprende Fácil",
   "short_name": "Aprende Fácil",
-  "description": "Apoyo escolar online para primaria y secundaria en Argentina.",
+  "description": "Apoyo escolar online para secundaria en Argentina.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF7F0",

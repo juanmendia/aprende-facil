@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   if (!limited.ok || !overall.ok) return bad("Demasiados intentos. Esperá unos minutos.", 429);
   const problem = passwordProblem(password, body?.confirm ?? "");
   if (problem) return bad(problem);
-  if (await ownerEmailRegistered(email)) return bad("Ese correo entra por Acceso Dueño.");
+  if (await ownerEmailRegistered(email)) return bad("Ese correo no se puede usar para crear una cuenta familiar.");
 
   const existing = await sql<{ email: string }>("select email from family_credentials where email = $1", [email]);
   if (existing[0]) return bad("Ese correo ya tiene una cuenta. Ingresá con tu contraseña.");
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     [email, passwordHash],
   );
   if (!inserted[0]) return bad("Ese correo ya tiene una cuenta. Ingresá con tu contraseña.");
-  const opened = await openFamilySession(email, body?.displayName ?? "", deviceId);
+  const opened = await openFamilySession(email, body?.displayName ?? "", deviceId, request.headers.get("user-agent") ?? "");
   if ("error" in opened) return json({ error: opened.error, code: "code" in opened ? opened.code : undefined }, opened.status);
   return json({ ok: true, role: "padre", displayName: opened.account.display_name });
 }

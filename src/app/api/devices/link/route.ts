@@ -4,6 +4,7 @@ import { randomId, sha256 } from "@/lib/crypto";
 import { bad, json, readJson } from "@/lib/http";
 import { cookieOptions, createSession, DEVICE_COOKIE, SESSION_COOKIE } from "@/lib/session";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
+import { deviceLabelFromUserAgent } from "@/lib/device-label";
 
 export async function POST(request: Request) {
   if (!sameSiteWrite(request)) return bad("No se pudo vincular desde ese origen.", 403);
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
     deviceRowId = randomId("dev");
     await sql(
       "insert into devices (id, account_id, label, role, fingerprint) values ($1,$2,$3,$4,$5)",
-      [deviceRowId, link.account_id, body?.deviceLabel?.trim() || "Dispositivo del alumno", "alumno", deviceId],
+      [deviceRowId, link.account_id, body?.deviceLabel?.trim() || deviceLabelFromUserAgent(request.headers.get("user-agent") ?? "", "alumno"), "alumno", deviceId],
     );
   }
 
