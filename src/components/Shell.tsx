@@ -42,7 +42,7 @@ export function Shell({
       <header className="sticky top-0 z-30 border-b border-[#e6e0d4] bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <Link href={role === "alumno" && !owner ? "/alumno" : "/"} className="serif text-xl font-semibold tracking-tight">
+            <Link href={role === "alumno" && !owner ? "/alumno" : "/"} className="serif text-2xl font-semibold tracking-tight sm:text-3xl">
               Aprende Fácil
             </Link>
             {name && <p className="truncate text-xs text-muted">{name}</p>}

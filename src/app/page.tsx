@@ -58,7 +58,20 @@ export default function HomePage() {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [cefr, setCefr] = useState("");
   const [open, setOpen] = useState<string | null>(null);
-  const [availability, setAvailability] = useState<{ subject: string; canonicalYear: number; title: string }[]>([]);
+  const [availability, setAvailability] = useState<{ subject: string; canonicalYear: number; title: string }[] | null>(null);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+
+  function yearName(canonicalYear: number) {
+    const labels: Record<number, string> = {
+      7: "1.º año (7.º grado)",
+      8: "2.º año",
+      9: "3.º año",
+      10: "4.º año",
+      11: "5.º año",
+      12: "6.º año",
+    };
+    return labels[canonicalYear] ?? String(canonicalYear);
+  }
 
   useEffect(() => {
     fetch("/api/catalog")
@@ -81,6 +94,10 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!jurisdiction || !year || !subject) return;
+    setCatalogLoading(true);
+    setTopics([]);
+    setUnits([]);
+    setCoverage(null);
     fetch(`/api/catalog?jurisdiction=${jurisdiction}&year=${year}&subject=${subject}`)
       .then((r) => r.json())
       .then((d) => {
@@ -88,6 +105,7 @@ export default function HomePage() {
         setTopics(d.topics ?? []);
         setCoverage(d.coverage ?? null);
         setSelected([]);
+        setCatalogLoading(false);
       });
     fetch("/api/me", { headers: { "x-device-id": localStorage.getItem("af_device_id") ?? "" } })
       .then((r) => r.json())
@@ -160,9 +178,12 @@ export default function HomePage() {
           Sin crear cuenta. Solo se pueden tildar temas revisados y aprobados. El resto figura como Próximamente.
         </p>
         <p className="mt-3 text-sm">
-          {availability.length
-            ? `Ya hay temas disponibles en: ${[...new Set(availability.map((item) => `${item.subject === "MAT" ? "Matemática" : item.subject === "LEN" ? "Lengua y Literatura" : "Inglés"} ${item.canonicalYear}.º`))].join(", ")}.`
-            : "Todavía no hay temas disponibles para comprar."}
+          {availability == null
+            ? "Cargando temas disponibles…"
+            : availability.length
+              ? `Ya hay temas disponibles en: ${[...new Set(availability.map((item) => `${item.subject === "MAT" ? "Matemática" : item.subject === "LEN" ? "Lengua y Literatura" : "Inglés"} ${yearName(item.canonicalYear)}`))].join(", ")}.`
+              : "Todavía no hay temas disponibles para comprar."}
+        <span className="mt-1 block text-xs text-muted">El 1.º año corresponde al 7.º grado en las provincias con secundaria de 6 años.</span>
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="text-sm">
@@ -235,12 +256,13 @@ export default function HomePage() {
           </div>
         )}
 
-        {coverage && coverage.published === 0 && (
+        {catalogLoading && <p className="mt-4 text-sm text-muted">Cargando el temario…</p>}
+        {!catalogLoading && coverage && coverage.published === 0 && (
           <p className="mt-4 rounded-xl bg-[#fff4df] px-3 py-2 text-sm text-ink">
             Todavía no hay temas disponibles en esta materia y año. Elegí otra combinación donde ya haya temas aprobados.
           </p>
         )}
-        {coverage && coverage.published > 0 && (
+        {!catalogLoading && coverage && coverage.published > 0 && (
           <p className="mt-4 rounded-xl bg-[#e8f3ef] px-3 py-2 text-sm text-study">
             Hay {coverage.published} tema{coverage.published === 1 ? "" : "s"} disponible{coverage.published === 1 ? "" : "s"} en esta materia y año.
             {!coverage.complete ? " El resto figura como Próximamente." : ""}
@@ -248,7 +270,7 @@ export default function HomePage() {
         )}
 
         <div className="mt-5 space-y-5">
-          {coverage && coverage.published === 0 ? null : units.map((unit) => (
+          {catalogLoading || (coverage && coverage.published === 0) ? null : units.map((unit) => (
             <div key={unit.id}>
               <h3 className="text-lg">{unit.title}</h3>
               <div className="mt-2 space-y-2">
@@ -337,7 +359,7 @@ export default function HomePage() {
       )}
 
       <p className="mt-8 text-center text-sm text-muted">
-        ¿Ya compraste? <Link href="/ingresar">Ingresá con tu correo</Link> o{" "}
+        ¿Ya compraste? <Link href="/ingresar" className="text-lg font-semibold text-ink">Ingresá con tu correo</Link> o{" "}
         <Link href="/vincular">vinculá el dispositivo del alumno</Link>.
       </p>
     </Shell>

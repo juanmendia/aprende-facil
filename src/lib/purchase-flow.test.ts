@@ -63,7 +63,15 @@ describe("purchase flow", () => {
   it("lets a family buy an approved topic only after the owner approves the transfer", async () => {
     const owner = await seedOwner();
     const server: ChildProcess = spawn("npx", ["next", "dev", "--turbopack", "-p", String(PORT)], {
-      env: { ...process.env, SESSION_SECRET: "purchase-flow-secret", NODE_ENV: "development", MP_ACCESS_TOKEN: "" },
+      env: {
+        ...process.env,
+        SESSION_SECRET: "purchase-flow-secret",
+        NODE_ENV: "development",
+        MP_ACCESS_TOKEN: "",
+        TRANSFER_ALIAS: "alias.prueba",
+        TRANSFER_CBU: "0000000000000000000001",
+        TRANSFER_HOLDER: "Titular de prueba",
+      },
       stdio: "ignore",
       detached: true,
     });
@@ -105,7 +113,7 @@ describe("purchase flow", () => {
       const order = await created.json();
       assert.equal(created.status, 200);
       assert.equal(order.method, "transfer");
-      assert.equal(String(order.checkoutUrl).includes("mercadopago"), false);
+      assert.equal(String(order.checkoutUrl).startsWith("/checkout/orden?"), true);
 
       const before = await fetch(`${BASE}/api/alumno/tema/${APPROVED}`, { headers: familyHeaders });
       assert.equal(before.status, 403);
