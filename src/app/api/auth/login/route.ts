@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   const overall = await rateLimit("family-login:all", 40, 60_000);
   if (!overall.ok) return bad("Demasiados intentos. Esperá unos minutos.", 429);
-  if (await ownerEmailRegistered(email)) return bad("Ese correo entra por Acceso Dueño.");
+  if (await ownerEmailRegistered(email)) return bad("Correo o contraseña incorrectos.", 401);
 
   const rows = await sql<{ password_hash: string }>("select password_hash from family_credentials where email = $1", [
     email,
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     return bad("Correo o contraseña incorrectos.", 401);
   }
 
-  const opened = await openFamilySession(email, body?.displayName ?? "", deviceId);
+  const opened = await openFamilySession(email, body?.displayName ?? "", deviceId, request.headers.get("user-agent") ?? "");
   if ("error" in opened) return json({ error: opened.error, code: "code" in opened ? opened.code : undefined }, opened.status);
   return json({ ok: true, role: "padre", displayName: opened.account.display_name });
 }

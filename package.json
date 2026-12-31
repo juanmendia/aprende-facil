@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
-    "test": "node --experimental-strip-types --import ./scripts/alias-register.mjs --test src/lib/access-validity.test.ts src/lib/answers.test.ts src/lib/topic-review.test.ts src/lib/validate-content.test.ts src/lib/anti-relleno.test.ts src/lib/serve-guard.test.ts src/lib/grading-text.test.ts src/lib/grading-keys.test.ts src/lib/revoke-routes.test.ts src/lib/lengua-approval.test.ts",
+    "test": "node --experimental-strip-types --import ./scripts/alias-register.mjs --test --test-concurrency=1 src/lib/access-validity.test.ts src/lib/answers.test.ts src/lib/topic-review.test.ts src/lib/validate-content.test.ts src/lib/anti-relleno.test.ts src/lib/serve-guard.test.ts src/lib/grading-text.test.ts src/lib/grading-keys.test.ts src/lib/revoke-routes.test.ts src/lib/lengua-approval.test.ts src/lib/padre-auth.test.ts",
     "validate:content": "node --experimental-strip-types --import ./scripts/alias-register.mjs scripts/validate-content.ts",
     "db:migrate": "node scripts/migrate.mjs",
     "catalog": "node scripts/build-catalog.mjs",

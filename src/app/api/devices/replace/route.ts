@@ -18,6 +18,15 @@ export async function POST(request: Request) {
   const attempts = await rateLimit(`replace:${auth.accountId}`, 5, 10 * 60_000);
   if (!attempts.ok) return bad("Demasiados intentos de reemplazo. Esperá unos minutos.", 429);
 
+  const device = (
+    await sql<{ id: string; account_id: string; revoked_at: string | null }>(
+      "select id, account_id, revoked_at from devices where id = $1",
+      [body.deviceId],
+    )
+  )[0];
+  if (device && device.account_id !== auth.accountId) return bad("Ese equipo pertenece a otra familia.", 403);
+  if (!device || device.revoked_at) return bad("Ese dispositivo no está activo en tu cuenta.");
+
   if (!auth.owner) {
     const rows = await sql<{ password_hash: string }>(
       "select password_hash from family_credentials where email = $1",
@@ -26,14 +35,6 @@ export async function POST(request: Request) {
     const ok = rows[0] && body.password ? await verifyPassword(body.password, rows[0].password_hash) : false;
     if (!ok) return bad("La contraseña no es válida.", 401);
   }
-
-  const device = (
-    await sql<{ id: string }>(
-      "select id from devices where id = $1 and account_id = $2 and revoked_at is null",
-      [body.deviceId, auth.accountId],
-    )
-  )[0];
-  if (!device) return bad("Ese dispositivo no está activo en tu cuenta.");
 
   await sql("update devices set revoked_at = now() where id = $1", [device.id]);
   await sql("delete from sessions where device_id = $1", [device.id]);

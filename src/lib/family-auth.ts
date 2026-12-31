@@ -3,8 +3,9 @@ import { sql } from "@/lib/db";
 import { randomCode, randomId } from "@/lib/crypto";
 import { cookieOptions, createSession, DEVICE_COOKIE, SESSION_COOKIE } from "@/lib/session";
 import { normalizeEmail } from "@/lib/owner";
+import { deviceLabelFromUserAgent } from "@/lib/device-label";
 
-export async function openFamilySession(email: string, displayName: string, deviceId: string) {
+export async function openFamilySession(email: string, displayName: string, deviceId: string, userAgent = "") {
   const normalized = normalizeEmail(email);
   let account = (
     await sql<{ id: string; display_name: string; holder_code: string; is_owner: boolean }>(
@@ -12,7 +13,7 @@ export async function openFamilySession(email: string, displayName: string, devi
       [normalized],
     )
   )[0];
-  if (account?.is_owner) return { error: "Ese correo entra por Acceso Dueño.", status: 403 as const };
+  if (account?.is_owner) return { error: "Ese correo no entra por este formulario.", status: 403 as const };
   if (!account) {
     const id = randomId("acc");
     const holder = `AF-${randomCode(6)}`;
@@ -43,7 +44,7 @@ export async function openFamilySession(email: string, displayName: string, devi
     deviceRowId = randomId("dev");
     await sql(
       "insert into devices (id, account_id, label, role, fingerprint) values ($1,$2,$3,$4,$5)",
-      [deviceRowId, account.id, "Equipo del adulto", "padre", deviceId],
+      [deviceRowId, account.id, deviceLabelFromUserAgent(userAgent, "padre"), "padre", deviceId],
     );
   }
 

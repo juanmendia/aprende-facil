@@ -144,7 +144,7 @@ export default function HomePage() {
           El temario completo, visible antes de pagar.
         </h1>
         <p className="mt-3 max-w-2xl text-base text-[#d9deea]">
-          Apoyo escolar serio para primaria y secundaria en Argentina. Elegís provincia, año y materia,
+          Apoyo escolar serio para secundaria en Argentina. Elegís provincia, año y materia,
           ves cada tema y subtema, y pagás una sola vez. Sin suscripción ni débitos automáticos.
         </p>
       </section>
@@ -228,7 +228,7 @@ export default function HomePage() {
         {coverage && subject === "LEN" && !coverage.complete && (
           <p className="mt-4 rounded-xl bg-[#fff4df] px-3 py-2 text-sm text-ink">
             Próximamente. Lengua y Literatura todavía no se puede comprar: hay {coverage.published} de {coverage.total} temas
-            revisados y aprobados. Los modelos pueden tener contenido completo, pero eso no habilita la venta. Podés ver el temario, pero no tildar temas.
+            revisados y aprobados. Podés ver el temario, pero todavía no se pueden tildar temas.
           </p>
         )}
         {coverage && !(subject === "LEN" && !coverage.complete) && (
@@ -263,7 +263,8 @@ export default function HomePage() {
                             <p className="font-semibold">{topic.title}</p>
                             <p className="text-xs text-muted">
                               {topic.id}
-                              {topic.cefr ? ` · MCER ${topic.cefr}` : ""} · {topic.layerLabel} ·{" "}
+                              {topic.cefr ? ` · MCER ${topic.cefr}` : ""}
+                              {topic.highlighted ? ` · ${topic.layerLabel}` : ""} ·{" "}
                               {topic.estMinutesMin}–{topic.estMinutesMax} min
                               {owned.includes(topic.id) ? " · Ya comprado" : ""}
                               {!topic.selectable ? " · Próximamente" : ""}
