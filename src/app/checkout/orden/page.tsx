@@ -9,6 +9,8 @@ import { deviceHeaders } from "@/lib/device";
 function OrderPage() {
   const params = useSearchParams();
   const orderId = params.get("orden") ?? "";
+  const viewToken = params.get("vista") ?? "";
+  const [noted, setNoted] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<{
     status: string;
@@ -18,14 +20,14 @@ function OrderPage() {
   } | null>(null);
 
   useEffect(() => {
-    fetch(`/api/checkout/orden?orden=${encodeURIComponent(orderId)}`, { headers: deviceHeaders() })
+    fetch(`/api/checkout/orden?orden=${encodeURIComponent(orderId)}&vista=${encodeURIComponent(viewToken)}`, { headers: deviceHeaders() })
       .then(async (r) => {
         const data = await r.json();
         if (!r.ok) throw new Error(data.error);
         setOrder(data);
       })
       .catch((e) => setError(e.message));
-  }, [orderId]);
+  }, [orderId, viewToken]);
 
   return (
     <Shell>
@@ -36,10 +38,16 @@ function OrderPage() {
         {order?.status === "pending" && order.transfer && (
           <TransferInstructions orderId={orderId} amount={order.amount} transfer={order.transfer} />
         )}
-        {order?.status === "paid" && <p className="mt-3 text-sm">El acceso ya está habilitado.</p>}
+        {order?.status === "pending" && (
+          <button className="mt-4 min-h-11 w-full rounded-xl bg-study text-white" onClick={() => setNoted(true)}>
+            Ya transferí
+          </button>
+        )}
+        {noted && <p className="mt-3 text-sm">Cuando confirmemos el pago te llega por mail tu código de acceso.</p>}
+        {order?.status === "paid" && <p className="mt-3 text-sm">El pago ya está confirmado. Revisá tu correo para el código de acceso.</p>}
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
-        <a href="/padre" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-white">
-          Volver al tablero
+        <a href="/ingresar" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-white">
+          Ir al ingreso
         </a>
       </div>
     </Shell>

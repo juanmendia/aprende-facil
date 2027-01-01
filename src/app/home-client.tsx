@@ -82,6 +82,13 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
   }
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const nextJurisdiction = params.get("jurisdiction");
+    const nextYear = Number(params.get("year") ?? "");
+    const nextOrientation = params.get("orientation");
+    if (nextJurisdiction) setJurisdiction(nextJurisdiction);
+    if (nextOrientation) setOrientation(nextOrientation);
+    if (nextYear) window.sessionStorage.setItem("af_catalog_year", String(nextYear));
     fetch("/api/catalog")
       .then((r) => {
         if (!r.ok) throw new Error("catalog");
@@ -109,6 +116,11 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
         setYears(d.years ?? []);
         setOrientations((current) => d.orientations ?? current);
         setProvinceMessage(d.message ?? "");
+        const pending = Number(window.sessionStorage.getItem("af_catalog_year") ?? "");
+        if (pending && (d.years ?? []).some((item: Year) => item.canonicalYear === pending)) {
+          setYear(pending);
+          window.sessionStorage.removeItem("af_catalog_year");
+        }
       });
   }, [jurisdiction]);
 
@@ -184,8 +196,7 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
       "af_cart",
       JSON.stringify({ subject, canonicalYear: year, topicIds: selected, jurisdiction, school, orientation }),
     );
-    const me = await fetch("/api/me", { headers: { "x-device-id": localStorage.getItem("af_device_id") ?? "" } }).then((r) => r.json());
-    window.location.href = me.authenticated ? "/checkout" : "/ingresar?next=/checkout";
+    window.location.href = "/checkout";
   }
 
   return (
