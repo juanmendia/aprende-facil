@@ -4,6 +4,7 @@ import { isStillValid, resolveAccessWindow, toIso } from "@/lib/access-validity"
 import { getTopic } from "@/lib/catalog";
 import { isTopicPurchasable } from "@/lib/topic-review";
 import { createStudent, ensureDefaultStudent, findMatchingStudent, type StudentInput } from "@/lib/students";
+import { deliverAccessCode, issueAccessCode } from "@/lib/access-code";
 
 type Quote = {
   subject: string;
@@ -57,6 +58,15 @@ export async function creditOrder(orderId: string, accountId: string) {
   });
   if (!servable.length) return { alreadyPaid: false, credited, alreadyOwned, validUntil: null };
 
+  // Reclamo atómico de la orden para garantizar idempotencia ante webhooks repetidos o simultáneos.
+  const claimed = await sql<{ id: string }>(
+    "update orders set status = 'paid', paid_at = now() where id = $1 and status <> 'paid' returning id",
+    [order.id],
+  );
+  if (!claimed.length) {
+    return { alreadyPaid: true, credited: [] as string[], alreadyOwned: [] as string[], validUntil: null as string | null };
+  }
+
   await sql(
     `insert into subject_access (account_id, subject, canonical_year, valid_until)
      values ($1,$2,$3,$4)
@@ -89,28 +99,56 @@ export async function creditOrder(orderId: string, accountId: string) {
   }
 
   if (!credited.length && !alreadyOwned.length) return { alreadyPaid: false, credited, alreadyOwned, validUntil: null };
-  await sql("update orders set status = 'paid', paid_at = now() where id = $1", [order.id]);
   return { alreadyPaid: false, credited, alreadyOwned, validUntil };
 }
 
-export async function mercadoPagoApproved(orderId: string, amount: number) {
-  const token = process.env.MP_ACCESS_TOKEN?.trim();
-  if (!token) return false;
-  const url = new URL("https://api.mercadopago.com/v1/payments/search");
-  url.searchParams.set("external_reference", orderId);
-  url.searchParams.set("sort", "date_created");
-  url.searchParams.set("criteria", "desc");
-  const res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
-  if (!res.ok) return false;
-  const data = (await res.json()) as {
-    results?: { status?: string; transaction_amount?: number; external_reference?: string }[];
+// Única función compartida de acreditación y envío de código: la usan tanto la aprobación manual del dueño como el webhook de Mercado Pago.
+export async function approveAndDeliverOrder(orderId: string) {
+  const order = (
+    await sql<{ id: string; account_id: string; status: string }>(
+      "select id, account_id, status from orders where id = $1",
+      [orderId],
+    )
+  )[0];
+  if (!order) return null;
+
+  const credited = await creditOrder(order.id, order.account_id);
+  if (!credited || credited.alreadyPaid || !credited.validUntil) {
+    return {
+      ok: true,
+      alreadyPaid: Boolean(credited?.alreadyPaid),
+      credited: credited?.credited ?? [],
+      alreadyOwned: credited?.alreadyOwned ?? [],
+      validUntil: credited?.validUntil ?? null,
+      code: null as string | null,
+      emailed: false,
+    };
+  }
+
+  const account = (
+    await sql<{ email: string; access_code_hash: string | null }>(
+      "select email, access_code_hash from accounts where id = $1",
+      [order.account_id],
+    )
+  )[0];
+  const hadCode = Boolean(account?.access_code_hash);
+  const issued = await issueAccessCode(order.account_id, credited.validUntil, false);
+  const delivered = await deliverAccessCode({
+    accountId: order.account_id,
+    email: account?.email ?? "",
+    code: issued.code,
+    topicIds: [...credited.credited, ...credited.alreadyOwned],
+    validUntil: issued.validUntil,
+    added: hadCode,
+  });
+
+  return {
+    ok: true,
+    alreadyPaid: false,
+    credited: credited.credited,
+    alreadyOwned: credited.alreadyOwned,
+    validUntil: issued.validUntil,
+    code: issued.code,
+    emailed: delivered.emailed,
   };
-  return Boolean(
-    data.results?.some(
-      (payment) =>
-        payment.status === "approved" &&
-        payment.external_reference === orderId &&
-        Number(payment.transaction_amount) === amount,
-    ),
-  );
 }

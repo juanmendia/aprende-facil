@@ -1,5 +1,5 @@
 import { readAuth } from "@/lib/session";
-import { topicsFor } from "@/lib/catalog";
+import { getTopic, topicsFor } from "@/lib/catalog";
 import { isTopicPurchasable, yearFullyApproved } from "@/lib/topic-review";
 import { quoteCart } from "@/lib/pricing";
 import { sql } from "@/lib/db";
@@ -8,6 +8,7 @@ import { randomCode, randomId, sha256 } from "@/lib/crypto";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { transferReady } from "@/lib/transfer";
+import { appOrigin, createMpPreference, mpReady } from "@/lib/mercadopago";
 import { normalizeEmail, ownerEmailRegistered } from "@/lib/owner";
 import { clientIp } from "@/lib/password-reset";
 import { createStudent, ensureDefaultStudent, normalizeStudent, studentForAccount } from "@/lib/students";
@@ -20,11 +21,13 @@ export async function POST(request: Request) {
     topicIds?: string[];
     email?: string;
     displayName?: string;
+    method?: "mp" | "transfer";
     studentId?: string;
     student?: { name?: string; jurisdiction?: string; canonicalYear?: number; orientation?: string; school?: string };
   }>(request);
   if (!body?.subject || !body.canonicalYear || !body.topicIds?.length) return bad("Faltan datos del carrito.");
 
+  const method = body.method === "mp" ? "mp" : "transfer";
   const auth = await readAuth(request);
   const email = normalizeEmail(body.email ?? auth?.email ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad("Ingresá el correo de la cuenta.");
@@ -40,7 +43,8 @@ export async function POST(request: Request) {
   if (!yearFullyApproved(body.subject, body.canonicalYear) && body.topicIds.length >= available.length) {
     return bad("Materia completa no está disponible hasta que todos los temas del año estén aprobados.");
   }
-  if (!transferReady()) return bad("Pronto vas a poder pagar por transferencia.", 503);
+  if (method === "mp" && !mpReady()) return bad("Mercado Pago no está disponible en este momento.", 503);
+  if (method === "transfer" && !transferReady()) return bad("Pronto vas a poder pagar por transferencia.", 503);
 
   let account = (await sql<{ id: string; is_owner: boolean; email: string }>("select id, is_owner, email from accounts where email = $1", [email]))[0];
   if (account?.is_owner) return bad("Ese correo no se puede usar para una compra.");
@@ -88,7 +92,8 @@ export async function POST(request: Request) {
   const orderId = randomId("ord");
   const viewToken = randomBytes(24).toString("base64url");
   await sql(
-    "insert into orders (id, account_id, status, amount_ars, quote_json, view_token_hash, buyer_email, student_id) values ($1,$2,$3,$4,$5,$6,$7,$8)",
+    `insert into orders (id, account_id, status, amount_ars, quote_json, view_token_hash, buyer_email, student_id, payment_provider, mp_status)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
     [
       orderId,
       account.id,
@@ -103,14 +108,46 @@ export async function POST(request: Request) {
       sha256(viewToken),
       email,
       studentId,
+      method,
+      method === "mp" ? "pending" : null,
     ],
   );
+
+  const orderUrl = `/checkout/orden?orden=${orderId}&vista=${viewToken}`;
+
+  if (method === "mp") {
+    const topicTitles = body.topicIds.map((id) => getTopic(id)?.title ?? id);
+    try {
+      const preference = await createMpPreference({
+        orderId,
+        viewToken,
+        topicTitles,
+        amountArs: quote.price,
+        payerEmail: email,
+        origin: appOrigin(request),
+      });
+      await sql("update orders set mp_preference_id = $2 where id = $1", [orderId, preference.id]);
+      return json({
+        orderId,
+        amount: quote.price,
+        method: "mp",
+        preferenceId: preference.id,
+        initPoint: preference.initPoint,
+        checkoutUrl: preference.initPoint,
+        orderUrl,
+      });
+    } catch {
+      await sql("update orders set mp_status = 'preference_error' where id = $1", [orderId]);
+      return bad("No pudimos iniciar el pago con Mercado Pago. Intentá de nuevo o usá transferencia.", 502);
+    }
+  }
 
   return json({
     orderId,
     amount: quote.price,
     method: "transfer",
-    checkoutUrl: `/checkout/orden?orden=${orderId}&vista=${viewToken}`,
+    checkoutUrl: orderUrl,
+    orderUrl,
     message: "Cuando confirmemos el pago te llega por mail tu código de acceso.",
   });
 }

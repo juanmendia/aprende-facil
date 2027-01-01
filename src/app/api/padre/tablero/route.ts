@@ -52,20 +52,32 @@ export async function GET(request: Request) {
     };
   });
 
-  const orders = await sql<{ id: string; status: string; amount_ars: number; quote_json: string }>(
-    "select id, status, amount_ars, quote_json from orders where account_id = $1 order by created_at desc limit 20",
+  const orders = await sql<{
+    id: string;
+    status: string;
+    amount_ars: number;
+    quote_json: string;
+    payment_provider: string | null;
+    mp_payment_id: string | null;
+    mp_status: string | null;
+  }>(
+    "select id, status, amount_ars, quote_json, payment_provider, mp_payment_id, mp_status from orders where account_id = $1 order by created_at desc limit 20",
     [auth.accountId],
   );
   const access = resolveAccessWindow();
   return json({
     orders: orders.map((order) => {
       const quote = JSON.parse(order.quote_json) as { topicIds?: string[] };
+      const provider = order.payment_provider === "mp" ? "mp" : "transfer";
       return {
         id: order.id,
         status: order.status,
+        provider,
+        mpPaymentId: order.mp_payment_id,
+        mpStatus: order.mp_status,
         amount: order.amount_ars,
         topics: (quote.topicIds ?? []).map((id) => getTopic(id)?.title ?? id),
-        transfer: order.status === "pending" ? transferDetails() : null,
+        transfer: order.status === "pending" && provider === "transfer" ? transferDetails() : null,
       };
     }),
     holderCode: auth.holderCode,

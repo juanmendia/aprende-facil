@@ -2,14 +2,13 @@ import { requireAuth } from "@/lib/session";
 import { sql } from "@/lib/db";
 import { bad, json, readJson } from "@/lib/http";
 import { sameSiteWrite } from "@/lib/rate-limit";
-import { creditOrder } from "@/lib/orders";
+import { approveAndDeliverOrder } from "@/lib/orders";
 import { normalizeEmail } from "@/lib/owner";
 import { getTopic } from "@/lib/catalog";
 import { isTopicPurchasable } from "@/lib/topic-review";
 import { assertTopicServable } from "@/lib/approved-topics";
 import { randomId } from "@/lib/crypto";
 import { isStillValid, resolveAccessWindow, toIso } from "@/lib/access-validity";
-import { deliverAccessCode, issueAccessCode } from "@/lib/access-code";
 
 export async function GET(request: Request) {
   const gate = await requireAuth(request, "padre");
@@ -19,7 +18,7 @@ export async function GET(request: Request) {
     `select o.id, a.email, o.amount_ars, o.created_at, o.status
        from orders o
        join accounts a on a.id = o.account_id
-      where o.status = 'pending'
+      where o.status = 'pending' and coalesce(o.payment_provider, 'transfer') = 'transfer'
       order by o.created_at desc
       limit 50`,
   );
@@ -43,49 +42,16 @@ export async function POST(request: Request) {
 
   const body = await readJson<{ orderId?: string; email?: string; topicIds?: string[] }>(request);
   if (body?.orderId) {
-    const order = (
-      await sql<{ id: string; account_id: string; status: string }>(
-        "select id, account_id, status from orders where id = $1",
-        [body.orderId],
-      )
-    )[0];
-    if (!order) return bad("Orden no encontrada.", 404);
-    const credited = await creditOrder(order.id, order.account_id);
-    if (!credited || credited.alreadyPaid || !credited.validUntil) {
-      return json({
-        ok: true,
-        credited: credited?.credited ?? [],
-        alreadyOwned: credited?.alreadyOwned ?? [],
-        validUntil: credited?.validUntil ?? null,
-        warning: credited?.alreadyOwned?.length
-          ? "Algunos temas ya estaban vigentes. No se duplicaron los accesos."
-          : null,
-      });
-    }
-    const account = (
-      await sql<{ email: string; access_code_hash: string | null }>(
-        "select email, access_code_hash from accounts where id = $1",
-        [order.account_id],
-      )
-    )[0];
-    const hadCode = Boolean(account?.access_code_hash);
-    const issued = await issueAccessCode(order.account_id, credited.validUntil, false);
-    const delivered = await deliverAccessCode({
-      accountId: order.account_id,
-      email: account?.email ?? "",
-      code: issued.code,
-      topicIds: [...credited.credited, ...credited.alreadyOwned],
-      validUntil: issued.validUntil,
-      added: hadCode,
-    });
+    const result = await approveAndDeliverOrder(body.orderId);
+    if (!result) return bad("Orden no encontrada.", 404);
     return json({
       ok: true,
-      credited: credited.credited,
-      validUntil: issued.validUntil,
-      code: issued.code,
-      emailed: delivered.emailed,
-      alreadyOwned: credited.alreadyOwned,
-      warning: credited.alreadyOwned.length
+      credited: result.credited,
+      validUntil: result.validUntil,
+      code: result.code,
+      emailed: result.emailed,
+      alreadyOwned: result.alreadyOwned,
+      warning: result.alreadyOwned.length
         ? "Algunos temas ya estaban vigentes. No se duplicaron los accesos."
         : null,
     });

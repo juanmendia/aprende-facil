@@ -65,7 +65,16 @@ export default function ParentPage() {
   const [busy, setBusy] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
-  const [orders, setOrders] = useState<{ id: string; status: string; amount: number; topics: string[]; transfer: { alias: string; cbu: string; holder: string; bank: string } | null }[]>([]);
+  const [orders, setOrders] = useState<{
+    id: string;
+    status: string;
+    provider?: "mp" | "transfer";
+    mpPaymentId?: string | null;
+    mpStatus?: string | null;
+    amount: number;
+    topics: string[];
+    transfer: { alias: string; cbu: string; holder: string; bank: string } | null;
+  }[]>([]);
   const [students, setStudents] = useState<{ id: string; name: string }[]>([]);
   const [linkStudentId, setLinkStudentId] = useState("");
   const [studentOnly, setStudentOnly] = useState(false);
@@ -238,10 +247,10 @@ export default function ParentPage() {
           Desde acá podés probar todos los temas publicados y revisar las órdenes pendientes.
         </p>
       )}
-      {paid && (
+      {paid && topics.some((t) => !t.expired) && (
         <p className="mt-3 rounded-xl bg-[#e8f3ef] px-3 py-2 text-sm text-study">
           {access?.previasSeason
-            ? `El pago se acreditó. Acceso hasta el ${formatUntil(topics.find((t) => !t.expired)?.validUntil ?? access.validUntil)}.`
+            ? `El pago se acreditó. ${accessDateLabel(topics.find((t) => !t.expired)!.validUntil)}.`
             : "El pago se acreditó. Los temas ya están habilitados por 15 días."}
         </p>
       )}
@@ -330,9 +339,21 @@ export default function ParentPage() {
         {!orders.length && <p className="text-sm text-muted">Todavía no hay órdenes.</p>}
         {orders.map((order) => (
           <article key={order.id} className="rounded-2xl bg-card p-4">
-            <p className="font-semibold">{order.status === "paid" ? "Aprobada" : "Pendiente"} · {formatArs(order.amount)}</p>
+            <p className="font-semibold">
+              {order.status === "paid"
+                ? order.provider === "mp"
+                  ? "Pagada con Mercado Pago (automático)"
+                  : "Aprobada"
+                : order.status === "rejected"
+                  ? "Rechazada"
+                  : "Pendiente"}{" "}
+              · {formatArs(order.amount)}
+            </p>
             <p className="text-sm text-muted">{order.topics.join(" · ")}</p>
-            {order.status === "pending" && order.transfer && (
+            {order.provider === "mp" && order.mpPaymentId && (
+              <p className="mt-1 text-xs text-muted">Comprobante de Mercado Pago #{order.mpPaymentId}</p>
+            )}
+            {order.status === "pending" && order.provider !== "mp" && order.transfer && (
               <TransferInstructions orderId={order.id} amount={order.amount} transfer={order.transfer} />
             )}
           </article>
@@ -363,19 +384,47 @@ export default function ParentPage() {
             </label>
           </div>
         )}
-        {!visibleTopics.length && !error && !loading && <p className="text-sm text-muted">Todavía no hay temas para mostrar.</p>}
+        {!visibleTopics.length && !error && !loading && (
+          owner ? (
+            <p className="text-sm text-muted">Todavía no hay temas para mostrar con ese filtro.</p>
+          ) : (
+            <div className="rounded-2xl bg-card p-5 text-center shadow-sm" data-testid="sin-temas">
+              <p className="text-lg font-semibold">Todavía no tenés temas. Elegí qué estudiar</p>
+              <Link
+                prefetch={false}
+                href="/#catalogo"
+                className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-ink px-6 py-3 text-base font-semibold text-white sm:w-auto"
+              >
+                Sumar temas
+              </Link>
+            </div>
+          )
+        )}
         {visibleTopics.map((t) => (
           <article key={t.id} className="rounded-2xl bg-card p-4">
-            <p className="font-semibold">{t.title}</p>
-            <p className="text-sm text-muted">
+            <p className="text-lg font-semibold">{t.title}</p>
+            <p className="mt-1 text-sm text-muted">
               {t.expired ? "Vigencia vencida" : accessDateLabel(t.validUntil)}
               {t.lastScore != null ? ` · Último simulacro: ${t.lastScore}` : " · Sin simulacro todavía"}
               {t.weak ? " · Conviene repasar" : ""}
             </p>
-            <details className="mt-2">
-              <summary className="min-h-11 cursor-pointer text-sm text-study">{studentView || studentOnly ? "Consejo para estudiar · 2 minutos" : "Estudiar juntos · 2 minutos"}</summary>
-              <MathText className="mt-2 text-sm" text={t.studyTogether} />
-            </details>
+            {!t.expired && (
+              <div className="mt-3">
+                <Link
+                  prefetch={false}
+                  href={`/alumno/${t.id}#explicacion`}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-ink px-5 py-3 text-base font-semibold text-white sm:w-auto"
+                >
+                  Estudiar el tema
+                </Link>
+              </div>
+            )}
+            {t.studyTogether && (
+              <details className="mt-3">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-muted">Para repasar juntos</summary>
+                <MathText className="mt-1 text-xs text-muted" text={t.studyTogether} />
+              </details>
+            )}
           </article>
         ))}
       </section>

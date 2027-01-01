@@ -44,7 +44,7 @@ describe("Checkout: temas y monto antes del botón final", () => {
   it("sin temas elegidos muestra aviso con link al temario y deshabilita el botón", () => {
     assert.match(source, /Todavía no elegiste ningún tema/);
     assert.match(source, /href="\/#catalogo"/);
-    assert.match(source, /disabled=\{!canPay\}/);
+    assert.match(source, /disabled=\{!canPay/);
     assert.match(source, /const canPay = hasTopics && Boolean\(quote\) && transferReady/);
   });
 

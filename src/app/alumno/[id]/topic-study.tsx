@@ -112,7 +112,7 @@ function SelfCheckPanel({ topicId, itemId, prompt }: { topicId: string; itemId: 
 
 export function TopicStudy({ catalogTitle }: { catalogTitle: string }) {
   const params = useParams<{ id: string }>();
-  const [mode, setMode] = useState<(typeof MODES)[number][0]>("explicame");
+  const [mode, setMode] = useState<(typeof MODES)[number][0]>("diagnostico");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState<Content | null>(null);
   const [watermark, setWatermark] = useState("");
@@ -166,6 +166,13 @@ export function TopicStudy({ catalogTitle }: { catalogTitle: string }) {
       })
       .catch((e) => setError(e.message));
   }, [params.id]);
+
+  useEffect(() => {
+    if (!content) return;
+    if (window.location.hash === "#explicacion") {
+      document.getElementById("explicacion")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [content]);
 
   useEffect(() => {
     if (!clock || !exam || result) return;
@@ -254,24 +261,78 @@ export function TopicStudy({ catalogTitle }: { catalogTitle: string }) {
             </Link>
           </div>
         )}
-        {!error && (
-          <div className="mt-4 flex max-w-full flex-wrap gap-2 pb-2">
-            {MODES.map(([id, label]) => (
-              <button
-                key={id}
-                onClick={() => setMode(id)}
-                className={`inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm ${mode === id ? "bg-ink text-white" : "bg-card"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-
         {content && content.practice.length === 0 && (
           <p className="mt-4 rounded-2xl bg-card p-4 text-sm text-muted">
             Este tema está en revisión pedagógica. Todavía no hay explicación, práctica ni simulacros aprobados.
           </p>
+        )}
+
+        {content && (
+          <section id="explicacion" aria-labelledby="explicacion-tema" className="mt-5 space-y-4">
+            <h2 id="explicacion-tema" className="text-2xl">Explicación del tema</h2>
+            <section className="rounded-2xl bg-card p-4">
+              <h3 className="text-xl">Resumen de 60 segundos</h3>
+              <MathText className="mt-2" text={content.summary60s} />
+            </section>
+            {content.readings?.map((reading) => (
+              <section key={reading.id} className="rounded-2xl bg-card p-4">
+                <h3 className="text-lg">{reading.title}</h3>
+                <p className="text-xs text-muted">{reading.source}</p>
+                <MathText className="mt-2 whitespace-pre-wrap" text={reading.body} />
+              </section>
+            ))}
+            {content.microSteps.map((s) => (
+              <section key={s.title} className="rounded-2xl bg-card p-4">
+                <h3 className="text-lg">{s.title}</h3>
+                <MathText className="mt-2" text={s.body} />
+                <Figure svg={s.figure} />
+              </section>
+            ))}
+            {content.workedExamples.map((s) => (
+              <section key={s.title} className="rounded-2xl bg-card p-4">
+                <h3 className="text-lg">{s.title}</h3>
+                <MathText className="mt-2" text={s.body} />
+                <Figure svg={s.figure} />
+              </section>
+            ))}
+            <section className="rounded-2xl bg-card p-4">
+              <h3 className="text-lg">Ojo con esto en la prueba</h3>
+              <ul className="mt-2 list-disc pl-5">
+                {content.typicalErrors.map((e) => (
+                  <li key={e}>
+                    <MathText text={e} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="rounded-2xl border border-amber bg-[#fff8ea] p-4">
+              <h3 className="text-lg">Machete legal</h3>
+              <p className="text-xs text-muted">Solo visible en la app. No se descarga ni se imprime.</p>
+              <MathText className="mt-2" text={content.cheatSheet} />
+            </section>
+          </section>
+        )}
+
+        {!error && (
+          <section id="practica" aria-labelledby="practica-tema" className="mt-8">
+            <h2 id="practica-tema" className="text-2xl">Practicá</h2>
+            <div className="mt-3 flex max-w-full flex-wrap gap-2 pb-2">
+              {MODES.map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => {
+                    if (id === "explicame") {
+                      document.getElementById("explicacion")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                    setMode(id);
+                  }}
+                  className={`inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm ${mode === id ? "bg-ink text-white" : "bg-card"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
         )}
 
         {content && mode === "diagnostico" && (
@@ -311,50 +372,7 @@ export function TopicStudy({ catalogTitle }: { catalogTitle: string }) {
           </div>
         )}
 
-        {content && mode === "explicame" && (
-          <div className="mt-4 space-y-4">
-            <section className="rounded-2xl bg-card p-4">
-              <h2 className="text-xl">Resumen de 60 segundos</h2>
-              <MathText className="mt-2" text={content.summary60s} />
-            </section>
-            {content.readings?.map((reading) => (
-              <section key={reading.id} className="rounded-2xl bg-card p-4">
-                <h3 className="text-lg">{reading.title}</h3>
-                <p className="text-xs text-muted">{reading.source}</p>
-                <MathText className="mt-2 whitespace-pre-wrap" text={reading.body} />
-              </section>
-            ))}
-            {content.microSteps.map((s) => (
-              <section key={s.title} className="rounded-2xl bg-card p-4">
-                <h3 className="text-lg">{s.title}</h3>
-                <MathText className="mt-2" text={s.body} />
-                <Figure svg={s.figure} />
-              </section>
-            ))}
-            {content.workedExamples.map((s) => (
-              <section key={s.title} className="rounded-2xl bg-card p-4">
-                <h3 className="text-lg">{s.title}</h3>
-                <MathText className="mt-2" text={s.body} />
-                <Figure svg={s.figure} />
-              </section>
-            ))}
-            <section className="rounded-2xl bg-card p-4">
-              <h3 className="text-lg">Ojo con esto en la prueba</h3>
-              <ul className="mt-2 list-disc pl-5">
-                {content.typicalErrors.map((e) => (
-                  <li key={e}>
-                    <MathText text={e} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className="rounded-2xl border border-amber bg-[#fff8ea] p-4">
-              <h3 className="text-lg">Machete legal</h3>
-              <p className="text-xs text-muted">Solo visible en la app. No se descarga ni se imprime.</p>
-              <MathText className="mt-2" text={content.cheatSheet} />
-            </section>
-          </div>
-        )}
+
 
         {content && (mode === "pistas" || mode === "practica") && practiceItem && (
           <div className="mt-4 rounded-2xl bg-card p-4">

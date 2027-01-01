@@ -22,6 +22,8 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [cart, setCart] = useState<{ subject: string; canonicalYear: number; topicIds: string[] } | null>(null);
   const [transferReady, setTransferReady] = useState(true);
+  const [mpReady, setMpReady] = useState(false);
+  const [busyMethod, setBusyMethod] = useState<"" | "mp" | "transfer">("");
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [students, setStudents] = useState<{ id: string; name: string }[]>([]);
@@ -60,6 +62,7 @@ export default function CheckoutPage() {
         setQuote(d.quote ? { ...d.quote, topicTitles: d.topicTitles } : null);
         setQuoteFailed(!d.quote);
         setTransferReady(d.transferReady !== false);
+        setMpReady(Boolean(d.mpReady));
       })
       .catch(() => setQuoteFailed(true));
     fetch("/api/me", { headers: deviceHeaders() })
@@ -81,25 +84,46 @@ export default function CheckoutPage() {
   const topicTitles = (quote?.topicTitles ?? []).filter((title) => title && !INTERNAL_CODE.test(title));
   const hasTopics = Boolean(cart && Array.isArray(cart.topicIds) && cart.topicIds.length > 0);
   const canPay = hasTopics && Boolean(quote) && transferReady;
+  const canPayMp = hasTopics && Boolean(quote) && mpReady;
 
-  async function pay() {
-    if (!cart || !canPay) return;
-    const created = await fetch("/api/checkout/create", {
-      method: "POST",
-      headers: deviceHeaders(),
-      body: JSON.stringify({
-        ...cart,
-        email,
-        displayName,
-        studentId: studentId || undefined,
-        student: studentId ? undefined : { name: studentName, jurisdiction: province, canonicalYear: Number(year), orientation, school },
-      }),
-    });
-    const data = await created.json();
-    if (!created.ok) return setError(data.error);
-    const next = String(data.checkoutUrl ?? "");
-    if (next.startsWith("/checkout/orden?")) window.location.href = next;
-    else setError("No se pudo abrir la orden de transferencia.");
+  async function pay(method: "mp" | "transfer") {
+    if (!cart || busyMethod) return;
+    if (method === "mp" && !canPayMp) return;
+    if (method === "transfer" && !canPay) return;
+    setError("");
+    setBusyMethod(method);
+    try {
+      const created = await fetch("/api/checkout/create", {
+        method: "POST",
+        headers: deviceHeaders(),
+        body: JSON.stringify({
+          ...cart,
+          method,
+          email,
+          displayName,
+          studentId: studentId || undefined,
+          student: studentId ? undefined : { name: studentName, jurisdiction: province, canonicalYear: Number(year), orientation, school },
+        }),
+      });
+      const data = await created.json();
+      setBusyMethod("");
+      if (!created.ok) return setError(data.error ?? "No se pudo crear la orden.");
+      if (method === "mp") {
+        const initPoint = String(data.initPoint ?? data.checkoutUrl ?? "");
+        if (/^https?:\/\//.test(initPoint)) {
+          window.location.href = initPoint;
+          return;
+        }
+        setError("No se pudo abrir Mercado Pago.");
+        return;
+      }
+      const next = String(data.checkoutUrl ?? "");
+      if (next.startsWith("/checkout/orden?")) window.location.href = next;
+      else setError("No se pudo abrir la orden de transferencia.");
+    } catch {
+      setBusyMethod("");
+      setError("No se pudo iniciar el pago. Intentá de nuevo.");
+    }
   }
 
   return (
@@ -107,7 +131,9 @@ export default function CheckoutPage() {
       <div className="mx-auto w-full max-w-lg overflow-x-clip rounded-3xl bg-card p-4 shadow-sm sm:p-5">
         <h1 className="text-2xl">Pago único</h1>
         <p className="mt-2 text-sm text-muted">
-          Cuando confirmemos el pago te llega por mail tu código de acceso.
+          {mpReady
+            ? "Pagás con Mercado Pago y el acceso se habilita automáticamente, o podés elegir transferencia con aprobación manual."
+            : "Cuando confirmemos el pago te llega por mail tu código de acceso."}
         </p>
         <label className="mt-4 block text-sm">
           Correo de la cuenta
@@ -167,7 +193,7 @@ export default function CheckoutPage() {
           </div>
         )}
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
-        {!transferReady && <p className="mt-3 text-sm text-terra">Pronto vas a poder pagar por transferencia.</p>}
+        {!mpReady && !transferReady && <p className="mt-3 text-sm text-terra">Pronto vas a poder pagar por transferencia.</p>}
         <section aria-labelledby="resumen-compra" className="mt-5 rounded-2xl border border-[#e6e0d4] bg-paper p-3" data-testid="resumen-compra">
           <h2 id="resumen-compra" className="text-lg">Resumen de tu compra</h2>
           {!cartChecked ? (
@@ -189,7 +215,7 @@ export default function CheckoutPage() {
               </ul>
               {quote.comboName && <p className="text-sm text-muted">{quote.comboName}</p>}
               <p className="text-sm font-semibold text-study">Precio de lanzamiento</p>
-              <p className="text-sm">Total a transferir</p>
+              <p className="text-sm">{mpReady ? "Total a pagar" : "Total a transferir"}</p>
               <p className="text-3xl font-semibold">{formatArs(quote.price)}</p>
               <p className="text-xs text-muted">Valores de referencia, pueden cambiar.</p>
               <p className="text-sm font-semibold text-study">{quote.seal}</p>
@@ -210,9 +236,37 @@ export default function CheckoutPage() {
             <p className="mt-2 text-sm text-muted">Cargando los temas y el monto…</p>
           )}
         </section>
-        <button onClick={pay} disabled={!canPay} className="mt-5 min-h-11 w-full rounded-xl bg-ink text-white disabled:opacity-40">
-          Avanzar
-        </button>
+        {mpReady ? (
+          <div className="mt-5 space-y-3">
+            <button
+              type="button"
+              onClick={() => pay("mp")}
+              disabled={!canPayMp || Boolean(busyMethod)}
+              className="min-h-11 w-full rounded-xl bg-study px-4 py-3 font-semibold text-white disabled:opacity-40"
+            >
+              {busyMethod === "mp" ? "Abriendo Mercado Pago…" : "Pagar con Mercado Pago"}
+            </button>
+            {transferReady && (
+              <button
+                type="button"
+                onClick={() => pay("transfer")}
+                disabled={!canPay || Boolean(busyMethod)}
+                className="min-h-11 w-full rounded-xl border border-[#e6e0d4] bg-paper px-4 py-3 text-sm font-semibold text-ink disabled:opacity-40"
+              >
+                {busyMethod === "transfer" ? "Creando orden…" : "Pagar por transferencia (aprobación manual)"}
+              </button>
+            )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => pay("transfer")}
+            disabled={!canPay || Boolean(busyMethod)}
+            className="mt-5 min-h-11 w-full rounded-xl bg-ink text-white disabled:opacity-40"
+          >
+            {busyMethod === "transfer" ? "Creando orden…" : "Avanzar"}
+          </button>
+        )}
       </div>
     </Shell>
   );

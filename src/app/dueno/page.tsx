@@ -8,6 +8,7 @@ import { accessDateLabel, formatArgentinaDateTime } from "@/lib/access-validity"
 
 type ResetRequest = { id: string; email: string; url: string | null; owner: boolean; kind?: string; expiresAt: string };
 type PendingOrder = { id: string; email: string; amount: number; topics: string[]; warning?: string | null };
+type MpOrder = { id: string; email: string; amount: number; status: string; mpPaymentId: string | null; mpStatus: string | null; topics: string[] };
 type AccessRow = { accountId: string; email: string; code: string | null; validUntil: string | null; mailStatus: string | null; topics: string[]; whatsapp: string; text: string };
 type FamilyDevice = { id: string; name: string; createdAt: string; lastSeenAt: string; revoked: boolean };
 type FamilyLookup = {
@@ -37,6 +38,7 @@ export default function OwnerLoginPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [familyReleased, setFamilyReleased] = useState(false);
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
+  const [mpOrders, setMpOrders] = useState<MpOrder[]>([]);
   const [codes, setCodes] = useState<AccessRow[]>([]);
 
   useEffect(() => {
@@ -56,6 +58,7 @@ export default function OwnerLoginPage() {
         if (!data) return;
         setRequests(data[0]?.requests ?? []);
         setPendingOrders(data[1]?.pending ?? []);
+        setMpOrders(data[1]?.mpOrders ?? []);
         setCodes(data[1]?.codes ?? []);
       })
       .catch(() => undefined);
@@ -292,7 +295,25 @@ export default function OwnerLoginPage() {
             )}
           </section>
           <section className="space-y-3">
-            <h2 className="text-2xl">Órdenes pendientes</h2>
+            <h2 className="text-2xl">Órdenes con Mercado Pago</h2>
+            {!mpOrders.length && <p className="text-sm text-muted">Todavía no hay órdenes con Mercado Pago.</p>}
+            {mpOrders.map((order) => (
+              <article key={order.id} className="rounded-2xl bg-card p-4 text-sm">
+                <p className="break-words font-semibold">{order.email} · ${order.amount}</p>
+                <p className="break-words text-muted">{order.topics.join(" · ")}</p>
+                <p className="mt-1 text-study">
+                  {order.status === "paid"
+                    ? "Pagada con Mercado Pago (automático)"
+                    : order.status === "rejected"
+                      ? "Rechazada en Mercado Pago"
+                      : "Pendiente en Mercado Pago"}
+                  {order.mpPaymentId ? ` · Pago #${order.mpPaymentId}` : ""}
+                </p>
+              </article>
+            ))}
+          </section>
+          <section className="space-y-3">
+            <h2 className="text-2xl">Órdenes pendientes (transferencia)</h2>
             {!pendingOrders.length && <p className="text-sm text-muted">No hay órdenes pendientes.</p>}
             {pendingOrders.map((order) => (
               <article key={order.id} className="rounded-2xl bg-card p-4 text-sm">

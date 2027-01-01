@@ -7,6 +7,7 @@ import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { resolveAccessWindow } from "@/lib/access-validity";
 import { transferReady } from "@/lib/transfer";
+import { mpReady } from "@/lib/mercadopago";
 
 export async function POST(request: Request) {
   if (!sameSiteWrite(request)) return bad("No se pudo cotizar desde ese origen.", 403);
@@ -70,5 +71,6 @@ export async function POST(request: Request) {
     ownedTopicIds: owned,
     topicTitles: topicIds.map((id) => getTopic(id)?.title ?? id),
     transferReady: transferReady(),
+    mpReady: mpReady(),
   });
 }

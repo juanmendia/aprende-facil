@@ -13,6 +13,7 @@ export default function StudentHome() {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [integrated, setIntegrated] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   const [owner, setOwner] = useState(false);
   const [studentAccount, setStudentAccount] = useState(false);
 
@@ -29,7 +30,8 @@ export default function StudentHome() {
         setOwner(Boolean(d.owner));
         setIntegrated(Boolean(d.integratedAvailable));
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -51,14 +53,32 @@ export default function StudentHome() {
       {error && <p className="mt-3 text-terra">{error}</p>}
       <div className="mt-5 space-y-3">
         {topics.map((t) => (
-          <Link prefetch={false} key={t.id} href={`/alumno/${t.id}`} className="block rounded-2xl bg-card p-4 shadow-sm">
-            <p className="font-semibold">{t.title}</p>
-            <p className="text-xs text-muted">
-              {accessDateLabel(t.validUntil)}
-            </p>
-          </Link>
+          <article key={t.id} className="rounded-2xl bg-card p-4 shadow-sm">
+            <p className="text-lg font-semibold">{t.title}</p>
+            <p className="mt-1 text-xs text-muted">{accessDateLabel(t.validUntil)}</p>
+            <div className="mt-3">
+              <Link
+                prefetch={false}
+                href={`/alumno/${t.id}#explicacion`}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-ink px-5 py-3 text-base font-semibold text-white sm:w-auto"
+              >
+                Estudiar el tema
+              </Link>
+            </div>
+          </article>
         ))}
-        {!topics.length && !error && <p className="text-muted">Todavía no hay temas habilitados en este dispositivo.</p>}
+        {!loading && !topics.length && !error && (
+          <div className="rounded-2xl bg-card p-5 text-center shadow-sm" data-testid="sin-temas">
+            <p className="text-lg font-semibold">Todavía no tenés temas. Elegí qué estudiar</p>
+            <Link
+              prefetch={false}
+              href="/#catalogo"
+              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-ink px-6 py-3 text-base font-semibold text-white sm:w-auto"
+            >
+              Sumar temas
+            </Link>
+          </div>
+        )}
       </div>
       {integrated && (
         <Link prefetch={false} href="/alumno/integrador" className="mt-6 inline-block rounded-xl bg-ink px-4 py-3 text-white">
