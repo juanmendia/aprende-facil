@@ -232,10 +232,10 @@ export default function ParentPage() {
         </p>
       )}
       {error && <p className="mt-3 text-terra">{error}</p>}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link href="/#catalogo" className={`${action} bg-ink text-white`}>Sumar más temas</Link>
-        <Link href="/pruebas" className={`${action} bg-study text-white`}>Subir foto de prueba</Link>
-        <Link href="/alumno" className={`${action} bg-card`}>Vista alumno</Link>
+      <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
+        <Link href="/#catalogo" className={`${action} w-full bg-ink text-white sm:w-auto`}>Sumar más temas</Link>
+        <Link href="/pruebas" className={`${action} w-full bg-study text-white sm:w-auto`}>Subir foto de prueba</Link>
+        <Link href="/alumno" className={`${action} w-full bg-card sm:w-auto`}>Vista alumno</Link>
       </div>
 
       {owner && (
@@ -296,8 +296,8 @@ export default function ParentPage() {
             <ul className="mt-3 space-y-2">
               {pending.map((order) => (
                 <li key={order.id} className="rounded-xl bg-paper px-3 py-2 text-sm">
-                  {order.id} · {order.email} · ${order.amount}
-                  <button className={`${action} ml-2 text-study`} onClick={() => approveOrder(order.id)}>Aprobar orden de prueba</button>
+                  <p className="break-all">{order.id} · {order.email} · ${order.amount}</p>
+                  <button className={`${action} mt-2 text-study`} onClick={() => approveOrder(order.id)}>Aprobar orden de prueba</button>
                 </li>
               ))}
             </ul>

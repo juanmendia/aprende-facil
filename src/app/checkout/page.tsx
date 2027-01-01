@@ -57,7 +57,7 @@ export default function CheckoutPage() {
 
   return (
     <Shell>
-      <div className="mx-auto max-w-lg rounded-3xl bg-card p-5 shadow-sm">
+      <div className="mx-auto max-w-lg overflow-x-clip rounded-3xl bg-card p-5 shadow-sm">
         <h1 className="text-2xl">Pago único</h1>
         <p className="mt-2 text-sm text-muted">
           Se crea una orden pendiente por transferencia. Los temas se habilitan cuando el dueño aprueba esa orden.
@@ -65,7 +65,7 @@ export default function CheckoutPage() {
         {quote && (
           <div className="mt-4 space-y-2">
             <p>{quote.comboName}</p>
-            <ul className="list-disc pl-5 text-sm">
+            <ul className="list-disc break-words pl-5 text-sm">
               {(quote.topicTitles ?? []).map((title) => (
                 <li key={title}>{title}</li>
               ))}

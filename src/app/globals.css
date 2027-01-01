@@ -28,6 +28,20 @@ body {
   background: var(--paper);
   color: var(--ink);
   min-height: 100%;
+  max-width: 100%;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 body {
