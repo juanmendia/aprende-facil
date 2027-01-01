@@ -99,7 +99,7 @@ export default function HomePage() {
       .then((r) => r.json())
       .then((d) => {
         setYears(d.years ?? []);
-        setOrientations(d.orientations ?? orientations);
+        setOrientations((current) => d.orientations ?? current);
         setProvinceMessage(d.message ?? "");
       });
   }, [jurisdiction]);
