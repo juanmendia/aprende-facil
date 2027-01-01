@@ -25,7 +25,7 @@ function appUrl(request: Request) {
 
 async function sendResetEmail(to: string, url: string) {
   const key = process.env.RESEND_API_KEY?.trim() ?? "";
-  const from = process.env.RESET_FROM_EMAIL?.trim() ?? "";
+  const from = process.env.EMAIL_FROM?.trim() ?? "";
   if (!key || !from) return false;
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -68,7 +68,7 @@ export async function requestPasswordReset(emailRaw: string, ip: string, request
     const url = `${appUrl(request)}/restablecer?token=${encodeURIComponent(token)}`;
     await sql("update password_resets set used_at = now(), pending_url = null where email = $1 and used_at is null", [email]);
     const emailed = await sendResetEmail(email, url);
-    const delivery = emailed ? "email" : account.owner ? "owner-log" : "pending";
+    const delivery = emailed ? "email" : "pending";
     if (!emailed && account.owner) {
       console.info(`Pedido de contraseña del dueño. Link de un solo uso, vence en 60 minutos: ${url}`);
     }
@@ -81,7 +81,7 @@ export async function requestPasswordReset(emailRaw: string, ip: string, request
         sha256(token),
         new Date(Date.now() + ttl).toISOString(),
         delivery,
-        delivery === "pending" ? url : null,
+        delivery === "pending" && !account.owner ? url : null,
         account.owner,
       ],
     );
@@ -132,14 +132,39 @@ export async function consumePasswordReset(token: string, password: string, conf
 }
 
 export async function pendingPasswordRequests() {
-  return sql<{ id: string; email: string; pending_url: string; expires_at: string; created_at: string }>(
-    `select id, email, pending_url, expires_at, created_at
+  return sql<{ id: string; email: string; pending_url: string | null; expires_at: string; created_at: string; is_owner: boolean }>(
+    `select id, email, pending_url, expires_at, created_at, is_owner
        from password_resets
       where delivery = 'pending'
-        and is_owner = false
         and used_at is null
-        and pending_url is not null
         and expires_at > now()
       order by created_at desc`,
   );
+}
+
+export async function resendPasswordReset(id: string, request: Request) {
+  const rows = await sql<{ id: string; email: string; expires_at: string; used_at: string | null; is_owner: boolean; delivery: string }>(
+    "select id, email, expires_at, used_at, is_owner, delivery from password_resets where id = $1",
+    [id],
+  );
+  const row = rows[0];
+  if (!row || row.delivery !== "pending" || row.used_at) return { ok: false as const, error: "Ese pedido ya no está pendiente.", status: 400 as const };
+  if (new Date(row.expires_at).getTime() <= Date.now()) return { ok: false as const, error: "Ese pedido venció. Hay que pedir un link nuevo.", status: 400 as const };
+
+  const token = randomBytes(32).toString("base64url");
+  const url = `${appUrl(request)}/restablecer?token=${encodeURIComponent(token)}`;
+  const emailed = await sendResetEmail(row.email, url);
+  if (!emailed && row.is_owner) {
+    console.info(`Pedido de contraseña del dueño. Link de un solo uso, vence en 60 minutos: ${url}`);
+  }
+  await sql(
+    `update password_resets
+        set token_hash = $2,
+            delivery = $3,
+            pending_url = $4
+      where id = $1`,
+    [row.id, sha256(token), emailed ? "email" : "pending", emailed || row.is_owner ? null : url],
+  );
+  if (!emailed) return { ok: false as const, error: "No se pudo mandar el correo. El pedido sigue pendiente.", status: 502 as const };
+  return { ok: true as const };
 }

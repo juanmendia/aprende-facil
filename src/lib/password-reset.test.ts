@@ -58,8 +58,8 @@ describe("password reset", () => {
         OWNER_INITIAL_PASSWORD: OWNER_PASSWORD,
         NEXT_PUBLIC_APP_URL: BASE,
         NODE_ENV: "development",
-        RESEND_API_KEY: "",
-        RESET_FROM_EMAIL: "",
+        RESEND_API_KEY: "re_prueba_invalida",
+        EMAIL_FROM: "Aprende Fácil <codigos@aprende-facil.com.ar>",
         PASSWORD_RESET_TTL_MS: "20000",
       },
       stdio: "ignore",
@@ -120,12 +120,25 @@ describe("password reset", () => {
       const pending = await fetch(`${BASE}/api/padre/password-requests`, { headers: headers("owner-reset-device", ownerCookie) });
       const pendingBody = await pending.json();
       assert.equal(pending.status, 200);
-      assert.equal(pendingBody.requests.length, 1);
-      assert.equal(pendingBody.requests[0].email, FAMILY_EMAIL);
-      assert.equal(JSON.stringify(pendingBody).includes(OWNER_EMAIL), false);
-      const resetUrl = String(pendingBody.requests[0].url);
+      assert.equal(pendingBody.requests.length, 2);
+      const familyRequest = pendingBody.requests.find((item: { email: string }) => item.email === FAMILY_EMAIL);
+      const ownerRequest = pendingBody.requests.find((item: { email: string }) => item.email === OWNER_EMAIL);
+      assert.ok(familyRequest?.url);
+      assert.equal(ownerRequest?.owner, true);
+      assert.equal(ownerRequest?.url, null);
+      const resetUrl = String(familyRequest.url);
       const token = new URL(resetUrl).searchParams.get("token") ?? "";
       assert.ok(token);
+
+      const resent = await fetch(`${BASE}/api/padre/password-requests`, {
+        method: "POST",
+        headers: headers("owner-reset-device", ownerCookie),
+        body: JSON.stringify({ id: ownerRequest.id }),
+      });
+      assert.equal(resent.status, 502);
+      const stillPending = await fetch(`${BASE}/api/padre/password-requests`, { headers: headers("owner-reset-device", ownerCookie) });
+      const stillBody = await stillPending.json();
+      assert.equal(stillBody.requests.some((item: { email: string; url: string | null }) => item.email === OWNER_EMAIL && item.url == null), true);
 
       const reset = await fetch(`${BASE}/api/auth/reset`, {
         method: "POST",
@@ -161,7 +174,8 @@ describe("password reset", () => {
       assert.equal(expiredForgot.status, 200);
       const expiredPending = await fetch(`${BASE}/api/padre/password-requests`, { headers: headers("owner-reset-device", ownerCookie) });
       const expiredBody = await expiredPending.json();
-      const expiredToken = new URL(String(expiredBody.requests[0].url)).searchParams.get("token") ?? "";
+      const expiredFamily = expiredBody.requests.find((item: { email: string; url: string | null }) => item.email === FAMILY_EMAIL && item.url);
+      const expiredToken = new URL(String(expiredFamily.url)).searchParams.get("token") ?? "";
       await new Promise((resolve) => setTimeout(resolve, 21000));
       const expired = await fetch(`${BASE}/api/auth/reset`, {
         method: "POST",
