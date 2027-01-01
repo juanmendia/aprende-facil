@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { handwrittenTopics } from "../content/index.ts";
-import { contentWordCount, hintLeaksSpokenAnswer, hintSimilarity, hintSimilarityWithFormulas, repeatedExplanationSentences, repeatedHintSentences } from "./anti-relleno.ts";
+import { briefHintsNearlyEqual, contentWordCount, hintHasFillerTail, hintLeaksSpokenAnswer, hintSimilarity, hintSimilarityWithFormulas, repeatedExplanationSentences, repeatedHintSentences } from "./anti-relleno.ts";
 
 function hintsFromCommit(commit: string, file: string) {
   const source = execFileSync("git", ["show", `${commit}:${file}`], { encoding: "utf8" });
@@ -162,5 +162,31 @@ describe("anti-relleno", () => {
         for (const hint of item.hints) assert.equal(mold.test(hint), false, `${item.id}: ${hint}`);
       }
     }
+  });
+
+  it("detecta una cola de relleno en una sola pista y deja pasar una pista con un paso concreto", () => {
+    assert.equal(hintHasFillerTail("Derivá $x^2$ y después reemplazá. Comprobá que el resultado tenga sentido."), true);
+    assert.equal(hintHasFillerTail("En $f(x)=5x$ la pendiente es constante, así que mirá el número que multiplica a $x$."), false);
+  });
+
+  it("detecta tres pistas breves casi iguales y deja pasar tres pistas distintas", () => {
+    assert.equal(
+      briefHintsNearlyEqual([
+        "Sumá los dos números del problema.",
+        "Sumá los dos números del ejercicio.",
+        "Sumá los dos números de la cuenta.",
+        "Después revisá el signo.",
+      ]),
+      true,
+    );
+    assert.equal(
+      briefHintsNearlyEqual([
+        "La derivada de una constante es cero.",
+        "En $x^3$ el exponente baja como factor.",
+        "El nuevo exponente es uno menos que el original.",
+        "Escribí la función derivada, no un número.",
+      ]),
+      false,
+    );
   });
 });

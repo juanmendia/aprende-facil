@@ -170,6 +170,47 @@ export function hintLeaksSpokenAnswer(hint: string, answer: string) {
   return false;
 }
 
+const FILLER_TAILS = [
+  "empezá ubicando esos datos",
+  "seguí el orden de la cuenta",
+  "relacioná esos datos entre sí",
+  "comprobá que el resultado tenga sentido",
+  "en el ejercicio de",
+  "recién después armá la respuesta",
+  "sin adelantar la respuesta",
+];
+
+export function hintHasFillerTail(hint: string) {
+  const folded = fold(hint);
+  return FILLER_TAILS.some((tail) => folded.includes(fold(tail)));
+}
+
+function wordOverlap(left: string, right: string) {
+  const a = new Set(contentWords(left));
+  const b = new Set(contentWords(right));
+  if (!a.size || !b.size) return 0;
+  let shared = 0;
+  for (const word of a) if (b.has(word)) shared += 1;
+  return shared / (a.size + b.size - shared);
+}
+
+export function briefHintsNearlyEqual(hints: string[], threshold = 0.6) {
+  const brief = hints.filter((hint) => contentWordCount(hint) <= 6);
+  if (brief.length < 3) return false;
+  for (let i = 0; i < brief.length; i++) {
+    for (let j = i + 1; j < brief.length; j++) {
+      for (let k = j + 1; k < brief.length; k++) {
+        const close =
+          wordOverlap(brief[i], brief[j]) >= threshold &&
+          wordOverlap(brief[i], brief[k]) >= threshold &&
+          wordOverlap(brief[j], brief[k]) >= threshold;
+        if (close) return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function repeatedExplanationSentences(text: string, limit = 1) {
   const counts = new Map<string, number>();
   for (const sentence of text.split(/[.!?]+/)) {
