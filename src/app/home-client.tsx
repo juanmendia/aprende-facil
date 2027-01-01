@@ -393,16 +393,16 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
                 <span className="text-lg font-semibold leading-tight">{formatArs(quote.price)}</span>
                 <span className="text-xs font-semibold text-study">Precio de lanzamiento</span>
               </p>
-              <p className="truncate text-xs text-muted">
+              <p className="text-xs leading-snug text-muted">
                 {quote.billableCount} tema{quote.billableCount === 1 ? "" : "s"} · {quote.comboName}
                 {quote.savings > 0 ? ` · ahorrás ${formatArs(quote.savings)}` : ""}
               </p>
-              <p className="truncate text-xs text-muted">
+              <p className="text-xs leading-snug text-muted">
                 {quote.previasSeason && quote.accessLabel
-                  ? `${quote.accessLabel} · materias pendientes / Escuela de Verano`
+                  ? quote.accessLabel
                   : `Vigencia ${quote.validityDays} días`}
                 {quote.nextStep
-                  ? ` · faltan ${quote.nextStep.missing} para ${quote.nextStep.name} (${formatArs(quote.nextStep.price)})`
+                  ? ` · +${quote.nextStep.missing} para ${quote.nextStep.name} (${formatArs(quote.nextStep.price)})`
                   : ""}
               </p>
             </div>

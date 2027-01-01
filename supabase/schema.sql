@@ -103,9 +103,16 @@ create table if not exists orders (
   view_token_hash text,
   buyer_email text,
   student_id text,
+  payment_provider text not null default 'transfer',
+  mp_preference_id text,
+  mp_payment_id text,
+  mp_status text,
+  mp_status_detail text,
   created_at timestamptz not null default now(),
   paid_at timestamptz
 );
+
+create index if not exists orders_mp_payment_id_idx on orders (mp_payment_id);
 
 create table if not exists progress (
   account_id text not null references accounts(id),

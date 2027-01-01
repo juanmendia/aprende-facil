@@ -32,7 +32,7 @@ Sin `DATABASE_URL`, el desarrollo local usa PGlite en `.pglite/`. Ese modo no se
    - `RESEND_API_KEY` y `EMAIL_FROM` para mandar el link de «olvidé mi contraseña» por correo. Si el envío falla, el pedido queda en `/dueno` para reenviarlo. El link del dueño no se muestra en `/dueno`.
    - `PREVIAS_ACCESS_UNTIL`: fecha `YYYY-MM-DD` en hora argentina. Mientras esa fecha no haya pasado, las compras y habilitaciones de la temporada de materias pendientes / Escuela de Verano vencen ese día a las 23:59:59, salvo que compra + 15 días sea posterior.
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_STORAGE_BUCKET` si usás el bucket. El bucket por defecto es `exam-photos`.
-   - `MP_ACCESS_TOKEN` si vas a cobrar con Mercado Pago. Sin ese valor, el checkout crea una orden pendiente y el dueño puede otorgar un acceso de prueba.
+   - `MP_ACCESS_TOKEN`, `MP_PUBLIC_KEY` y `MP_WEBHOOK_SECRET` para cobrar automáticamente con Mercado Pago Checkout Pro. Si `MP_ACCESS_TOKEN` no está cargado, la opción de Mercado Pago no se muestra y queda solo transferencia con aprobación manual. Ver guía completa en `docs/mercadopago-sandbox.md`.
    - `AI_API_KEY` y `AI_API_URL` solo si conectás el servicio de pistas.
 7. Desplegá. El build de Vercel usa `npm run build`.
 8. Verificá:

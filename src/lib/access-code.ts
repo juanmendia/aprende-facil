@@ -21,25 +21,38 @@ export function publicAppUrl() {
   return "https://aprende-facil.com.ar";
 }
 
+export function topicStudyEmailUrl(topicId: string) {
+  const base = publicAppUrl();
+  return `${base}/ingresar?next=${encodeURIComponent(`/alumno/${topicId}#explicacion`)}`;
+}
+
 export function accessMailText(input: {
   email: string;
   code: string;
   topics: string[];
+  topicLinks?: { id: string; title: string }[];
   validUntil: string;
   added?: boolean;
 }) {
-  const link = `${publicAppUrl()}/ingresar`;
+  const base = publicAppUrl();
+  const link = `${base}/ingresar`;
   const topicLine = input.topics.length ? input.topics.join(", ") : "los temas de tu compra";
   const intro = input.added
     ? "Se sumaron temas a tu cuenta de Aprende Fácil."
     : "Tu pago de Aprende Fácil quedó confirmado.";
+  const directLines = (input.topicLinks ?? [])
+    .filter((item) => item.id)
+    .map((item) => `- ${item.title}: ${topicStudyEmailUrl(item.id)}`);
+  const directBlock = directLines.length
+    ? `\n\nEntrá directo a estudiar cada tema:\n${directLines.join("\n")}`
+    : "";
   return `${intro}
 
 Correo: ${input.email}
 Código de acceso: ${input.code}
 Temas: ${topicLine}
 ${accessDateLabel(input.validUntil)}
-Ingreso: ${link}
+Ingreso: ${link}${directBlock}
 
 El código funciona como contraseña.`;
 }
@@ -93,11 +106,13 @@ export async function deliverAccessCode(input: {
   validUntil: string;
   added?: boolean;
 }) {
-  const topics = input.topicIds.map((id) => getTopic(id)?.title ?? id);
+  const topicLinks = input.topicIds.map((id) => ({ id, title: getTopic(id)?.title ?? id }));
+  const topics = topicLinks.map((item) => item.title);
   const text = accessMailText({
     email: input.email,
     code: input.code,
     topics,
+    topicLinks,
     validUntil: input.validUntil,
     added: input.added,
   });

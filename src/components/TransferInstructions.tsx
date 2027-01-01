@@ -9,10 +9,12 @@ export function TransferInstructions({
   orderId,
   amount,
   transfer,
+  showAmount = true,
 }: {
   orderId: string;
   amount: number;
   transfer: Details;
+  showAmount?: boolean;
 }) {
   const [copied, setCopied] = useState("");
 
@@ -23,7 +25,7 @@ export function TransferInstructions({
 
   return (
     <div className="mt-4 space-y-3 text-sm">
-      <p className="text-lg font-semibold">{formatArs(amount)}</p>
+      {showAmount && <p className="text-lg font-semibold">{formatArs(amount)}</p>}
       <p className="break-all">Poné este número en el concepto: <span className="font-semibold">{orderId}</span></p>
       {transfer.alias && (
         <p className="flex flex-wrap items-center gap-2">

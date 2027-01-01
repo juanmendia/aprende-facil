@@ -3,7 +3,7 @@ import { sql } from "@/lib/db";
 import { getTopic } from "@/lib/catalog";
 import { sha256 } from "@/lib/crypto";
 import { bad, json } from "@/lib/http";
-import { transferDetails } from "@/lib/transfer";
+import { transferDetails, transferReady } from "@/lib/transfer";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -12,8 +12,21 @@ export async function GET(request: Request) {
   if (!orderId) return bad("Falta la orden.");
   const auth = await readAuth(request);
   const order = (
-    await sql<{ id: string; account_id: string; status: string; amount_ars: number; quote_json: string; view_token_hash: string | null }>(
-      "select id, account_id, status, amount_ars, quote_json, view_token_hash from orders where id = $1",
+    await sql<{
+      id: string;
+      account_id: string;
+      status: string;
+      amount_ars: number;
+      quote_json: string;
+      view_token_hash: string | null;
+      payment_provider: string | null;
+      mp_payment_id: string | null;
+      mp_status: string | null;
+      mp_status_detail: string | null;
+    }>(
+      `select id, account_id, status, amount_ars, quote_json, view_token_hash,
+              payment_provider, mp_payment_id, mp_status, mp_status_detail
+         from orders where id = $1`,
       [orderId],
     )
   )[0];
@@ -22,11 +35,17 @@ export async function GET(request: Request) {
   const tokenOk = Boolean(viewToken && order.view_token_hash && order.view_token_hash === sha256(viewToken));
   if (!owns && !tokenOk) return bad("Orden no encontrada.", 404);
   const quote = JSON.parse(order.quote_json) as { topicIds?: string[] };
+  const provider = order.payment_provider === "mp" ? "mp" : "transfer";
   return json({
     orderId: order.id,
     status: order.status,
+    provider,
+    mpPaymentId: order.mp_payment_id,
+    mpStatus: order.mp_status,
+    mpStatusDetail: order.mp_status_detail,
     amount: order.amount_ars,
     topics: (quote.topicIds ?? []).map((id) => getTopic(id)?.title ?? id),
-    transfer: order.status === "pending" ? transferDetails() : null,
+    transfer: order.status === "pending" && provider === "transfer" ? transferDetails() : null,
+    transferReady: transferReady(),
   });
 }
