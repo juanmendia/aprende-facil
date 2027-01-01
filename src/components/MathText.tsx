@@ -22,5 +22,5 @@ function render(text: string) {
 }
 
 export function MathText({ text, className }: { text: string; className?: string }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: render(text) }} />;
+  return <div className={`max-w-full overflow-x-auto ${className ?? ""}`} dangerouslySetInnerHTML={{ __html: render(text) }} />;
 }

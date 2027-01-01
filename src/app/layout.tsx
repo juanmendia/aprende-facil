@@ -18,10 +18,19 @@ export const metadata: Metadata = {
   description: "Apoyo escolar online para secundaria en Argentina. Pago único por tema, sin suscripción.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Aprende Fácil" },
+  other: { "apple-mobile-web-app-capable": "yes" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1B2A4A",
+  themeColor: "#5B3DF5",
   width: "device-width",
   initialScale: 1,
 };

@@ -192,7 +192,7 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
     <Shell>
       <section className="mb-8 rounded-3xl bg-ink px-5 py-8 text-paper">
         <p className="text-sm uppercase tracking-[0.18em] text-amber">Secundaria de La Pampa</p>
-        <h1 className="mt-2 max-w-2xl text-3xl leading-tight sm:text-4xl">
+        <h1 className="mt-2 max-w-2xl break-words text-3xl leading-tight sm:text-4xl">
           El temario de secundaria, visible antes de pagar.
         </h1>
         <p className="mt-3 max-w-2xl text-base text-[#d9deea]">
@@ -341,9 +341,9 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
                         ) : (
                           <span className="mt-1 text-xs text-muted">{owned.includes(topic.id) ? "Ya comprado" : "Próximamente"}</span>
                         )}
-                        <div className="flex-1">
-                          <button className="min-h-11 text-left" onClick={() => setOpen(open === topic.id ? null : topic.id)}>
-                            <p className="font-semibold">{topic.title}</p>
+                        <div className="min-w-0 flex-1">
+                          <button className="min-h-11 w-full text-left" onClick={() => setOpen(open === topic.id ? null : topic.id)}>
+                            <p className="break-words font-semibold">{topic.title}</p>
                             <p className="text-xs text-muted">
                               {topic.cefr ? `MCER ${topic.cefr} · ` : ""}
                               {topic.highlighted ? `${topic.layerLabel} · ` : ""}

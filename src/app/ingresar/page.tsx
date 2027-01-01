@@ -79,7 +79,7 @@ export default function LoginPage() {
     setLoading(false);
     if (!res.ok) return setError(data.error);
     if (data.owner) {
-      window.location.href = "/padre";
+      window.location.href = "/dueno";
       return;
     }
     goNext();
@@ -104,17 +104,17 @@ export default function LoginPage() {
           <p className="mt-2 text-sm text-muted">
             Entrá con tu correo y contraseña. La contraseña tiene al menos 8 caracteres.
           </p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
-              className={`min-h-11 rounded-xl px-3 text-sm ${mode === "login" ? "bg-ink text-white" : "bg-paper"}`}
+              className={`min-h-11 min-w-0 flex-1 rounded-xl px-3 text-sm ${mode === "login" ? "bg-ink text-white" : "bg-paper"}`}
               onClick={() => setMode("login")}
             >
               Ya tengo cuenta
             </button>
             <button
               type="button"
-              className={`min-h-11 rounded-xl px-3 text-sm ${mode === "register" ? "bg-ink text-white" : "bg-paper"}`}
+              className={`min-h-11 min-w-0 flex-1 rounded-xl px-3 text-sm ${mode === "register" ? "bg-ink text-white" : "bg-paper"}`}
               onClick={() => setMode("register")}
             >
               Crear cuenta

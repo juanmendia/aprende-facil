@@ -46,7 +46,7 @@ export function SchoolSelect({
             <li key={school.id}>
               <button
                 type="button"
-                className="min-h-11 w-full px-3 py-2 text-left text-sm"
+                className="min-h-11 w-full break-words px-3 py-2 text-left text-sm"
                 onClick={() => {
                   setQuery(school.name);
                   onChange(school.name);

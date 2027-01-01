@@ -6,6 +6,16 @@ import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
 
 type ResetRequest = { id: string; email: string; url: string | null; owner: boolean; expiresAt: string };
+type FamilyDevice = { id: string; name: string; createdAt: string; lastSeenAt: string; revoked: boolean };
+type FamilyLookup = {
+  email: string;
+  displayName: string;
+  owner: boolean;
+  canReset: boolean;
+  warning: string | null;
+  replacementsUsed: number;
+  devices: FamilyDevice[];
+};
 
 export default function OwnerLoginPage() {
   const [email, setEmail] = useState("");
@@ -16,6 +26,12 @@ export default function OwnerLoginPage() {
   const [requests, setRequests] = useState<ResetRequest[]>([]);
   const [copied, setCopied] = useState("");
   const [resendMsg, setResendMsg] = useState("");
+  const [familyEmail, setFamilyEmail] = useState("");
+  const [family, setFamily] = useState<FamilyLookup | null>(null);
+  const [familyError, setFamilyError] = useState("");
+  const [familyMsg, setFamilyMsg] = useState("");
+  const [familyBusy, setFamilyBusy] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     fetch("/api/me", { headers: deviceHeaders() })
@@ -58,6 +74,54 @@ export default function OwnerLoginPage() {
     setCopied(url);
   }
 
+  function formatWhen(iso: string) {
+    return new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+  }
+
+  async function searchFamily(event: FormEvent) {
+    event.preventDefault();
+    setFamilyError("");
+    setFamilyMsg("");
+    setConfirmReset(false);
+    setFamilyBusy("search");
+    const response = await fetch(`/api/padre/family-devices?email=${encodeURIComponent(familyEmail)}`, {
+      headers: deviceHeaders(),
+    });
+    const data = await response.json();
+    setFamilyBusy("");
+    if (!response.ok) {
+      setFamily(null);
+      setFamilyError(data.error ?? "No se pudo buscar esa cuenta.");
+      return;
+    }
+    setFamily(data);
+  }
+
+  async function resetFamilyDevices() {
+    if (!family) return;
+    setFamilyError("");
+    setFamilyMsg("");
+    setFamilyBusy("reset");
+    const response = await fetch("/api/padre/family-devices", {
+      method: "POST",
+      headers: { ...deviceHeaders(), "content-type": "application/json" },
+      body: JSON.stringify({ email: family.email, confirm: true }),
+    });
+    const data = await response.json();
+    setFamilyBusy("");
+    setConfirmReset(false);
+    if (!response.ok) {
+      setFamilyError(data.error ?? "No se pudieron liberar los dispositivos.");
+      return;
+    }
+    setFamilyMsg(data.message);
+    const refreshed = await fetch(`/api/padre/family-devices?email=${encodeURIComponent(family.email)}`, {
+      headers: deviceHeaders(),
+    });
+    const next = await refreshed.json();
+    if (refreshed.ok) setFamily(next);
+  }
+
   async function resend(id: string) {
     setResendMsg("");
     const response = await fetch("/api/padre/password-requests", {
@@ -87,7 +151,7 @@ export default function OwnerLoginPage() {
           <ul className="space-y-3">
             {requests.map((item) => (
               <li key={item.id} className="rounded-2xl bg-card p-4 text-sm">
-                <p className="font-semibold">{item.email}</p>
+                <p className="break-all font-semibold">{item.email}</p>
                 {item.url && <p className="mt-1 break-all text-muted">{item.url}</p>}
                 {item.owner && <p className="mt-1 text-muted">Pedido del dueño. El link solo sale por correo o por el log del servidor.</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -103,6 +167,75 @@ export default function OwnerLoginPage() {
               </li>
             ))}
           </ul>
+          <section className="space-y-3 rounded-2xl bg-card p-4">
+            <h2 className="text-2xl">Dispositivos de una familia</h2>
+            <p className="text-sm text-muted">
+              Buscá por el correo exacto para ver los equipos y liberar los lugares. No se toca la cuenta, la contraseña, las compras ni los accesos.
+            </p>
+            <form onSubmit={searchFamily} className="space-y-3">
+              <label className="block text-sm">
+                Correo de la familia
+                <input
+                  className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
+                  type="email"
+                  value={familyEmail}
+                  onChange={(event) => setFamilyEmail(event.target.value)}
+                  required
+                />
+              </label>
+              <button className="min-h-11 rounded-xl bg-ink px-4 text-white" disabled={familyBusy === "search"}>
+                {familyBusy === "search" ? "Buscando…" : "Buscar dispositivos"}
+              </button>
+            </form>
+            {familyError && <p className="text-sm text-terra">{familyError}</p>}
+            {familyMsg && <p className="text-sm text-study">{familyMsg}</p>}
+            {family && (
+              <div className="space-y-3">
+                <p className="break-words text-sm">
+                  {family.displayName} · {family.email}
+                </p>
+                {family.warning && <p className="text-sm text-terra">{family.warning}</p>}
+                {!family.devices.length && <p className="text-sm text-muted">Esta cuenta no tiene dispositivos registrados.</p>}
+                <ul className="space-y-2">
+                  {family.devices.map((device) => (
+                    <li key={device.id} className="rounded-xl bg-paper px-3 py-2 text-sm">
+                      <p className="font-semibold">{device.name}</p>
+                      <p className="text-muted">Alta: {formatWhen(device.createdAt)}</p>
+                      {device.revoked && <p className="text-muted">Dado de baja</p>}
+                    </li>
+                  ))}
+                </ul>
+                {family.canReset && !confirmReset && (
+                  <button
+                    className="min-h-11 rounded-xl bg-terra px-4 text-white"
+                    onClick={() => setConfirmReset(true)}
+                    disabled={familyBusy === "reset"}
+                  >
+                    Liberar todos los dispositivos
+                  </button>
+                )}
+                {family.canReset && confirmReset && (
+                  <div className="space-y-2 rounded-xl bg-paper p-3">
+                    <p className="text-sm">
+                      Vas a borrar todos los dispositivos y las sesiones de {family.email}. La familia va a tener que volver a entrar. ¿Confirmás?
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        className="min-h-11 rounded-xl bg-terra px-4 text-white"
+                        onClick={resetFamilyDevices}
+                        disabled={familyBusy === "reset"}
+                      >
+                        {familyBusy === "reset" ? "Liberando…" : "Confirmar liberación"}
+                      </button>
+                      <button className="min-h-11 rounded-xl bg-card px-4" onClick={() => setConfirmReset(false)}>
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
           <Link href="/padre" className="inline-block text-sm underline">Ir al panel del dueño</Link>
         </div>
       </Shell>

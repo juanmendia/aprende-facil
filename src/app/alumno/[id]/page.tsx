@@ -240,10 +240,10 @@ export default function TopicStudyPage() {
 
   return (
     <Shell>
-      <div className="study-lock">
+      <div className="study-lock max-w-full overflow-x-clip">
         <div className="watermark" />
-        <p className="text-xs text-muted">Material de uso personal · cuenta {watermark}</p>
-        <h1 className="text-3xl">{title || "Tema"}</h1>
+        <p className="break-words text-xs text-muted">Material de uso personal · cuenta {watermark}</p>
+        <h1 className="break-words text-3xl">{title || "Tema"}</h1>
         {error && (
           <div className="mt-4 rounded-2xl bg-card p-4">
             <p className="text-terra">Este tema todavía no está habilitado en tu cuenta. Para ver el contenido, compralo desde el catálogo.</p>
@@ -253,12 +253,12 @@ export default function TopicStudyPage() {
           </div>
         )}
         {!error && (
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
+          <div className="mt-4 flex max-w-full flex-wrap gap-2 pb-2">
             {MODES.map(([id, label]) => (
               <button
                 key={id}
                 onClick={() => setMode(id)}
-                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm ${mode === id ? "bg-ink text-white" : "bg-card"}`}
+                className={`rounded-full px-3 py-2 text-sm ${mode === id ? "bg-ink text-white" : "bg-card"}`}
               >
                 {label}
               </button>
@@ -450,11 +450,11 @@ export default function TopicStudyPage() {
                 placeholder="Tu respuesta"
               />
             )}
-            <div className="mt-3 flex gap-2">
-              <button onClick={askHint} disabled={hintLevel >= 4} className="rounded-xl bg-paper px-4 py-2 disabled:opacity-50">
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={askHint} disabled={hintLevel >= 4} className="min-h-11 rounded-xl bg-paper px-4 py-2 disabled:opacity-50">
                 {hintLevel >= 4 ? "Ya viste las 4 pistas" : `Pedir pista ${hintLevel + 1}/4`}
               </button>
-              <button onClick={check} className="rounded-xl bg-ink px-4 py-2 text-white">
+              <button onClick={check} className="min-h-11 rounded-xl bg-ink px-4 py-2 text-white">
                 Comprobar
               </button>
             </div>
@@ -463,9 +463,9 @@ export default function TopicStudyPage() {
             {practiceItem.selfCheck && typeof practiceItem.selfCheck === "object" && (
               <SelfCheckPanel topicId={params.id} itemId={practiceItem.id} prompt={practiceItem.selfCheck.prompt} />
             )}
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               <button
-                className="rounded-xl bg-paper px-4 py-2 disabled:opacity-50"
+                className="min-h-11 rounded-xl bg-paper px-4 py-2 disabled:opacity-50"
                 disabled={itemIndex <= 0}
                 onClick={() => {
                   setItemIndex((n) => Math.max(0, n - 1));
@@ -478,7 +478,7 @@ export default function TopicStudyPage() {
                 Anterior
               </button>
               <button
-                className="rounded-xl bg-paper px-4 py-2 disabled:opacity-50"
+                className="min-h-11 rounded-xl bg-paper px-4 py-2 disabled:opacity-50"
                 disabled={itemIndex >= practiceItems.length - 1}
                 onClick={() => {
                   setItemIndex((n) => Math.min(practiceItems.length - 1, n + 1));

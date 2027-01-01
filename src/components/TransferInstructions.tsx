@@ -24,10 +24,10 @@ export function TransferInstructions({
   return (
     <div className="mt-4 space-y-3 text-sm">
       <p className="text-lg font-semibold">{formatArs(amount)}</p>
-      <p>Poné este número en el concepto: <span className="font-semibold">{orderId}</span></p>
+      <p className="break-all">Poné este número en el concepto: <span className="font-semibold">{orderId}</span></p>
       {transfer.alias && (
         <p className="flex flex-wrap items-center gap-2">
-          Alias: <span className="font-semibold">{transfer.alias}</span>
+          Alias: <span className="break-all font-semibold">{transfer.alias}</span>
           <button type="button" className="min-h-11 rounded-xl bg-paper px-3" onClick={() => copy("alias", transfer.alias)}>
             Copiar
           </button>
@@ -35,7 +35,7 @@ export function TransferInstructions({
       )}
       {transfer.cbu && (
         <p className="flex flex-wrap items-center gap-2">
-          CBU/CVU: <span className="font-semibold">{transfer.cbu}</span>
+          CBU/CVU: <span className="break-all font-semibold">{transfer.cbu}</span>
           <button type="button" className="min-h-11 rounded-xl bg-paper px-3" onClick={() => copy("cbu", transfer.cbu)}>
             Copiar
           </button>
