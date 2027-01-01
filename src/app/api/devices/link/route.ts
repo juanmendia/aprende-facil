@@ -18,13 +18,13 @@ export async function POST(request: Request) {
   const overall = await rateLimit("link:all", 30, 60_000);
   if (!byDevice.ok || !overall.ok) return bad("Demasiados intentos de vinculación.", 429);
 
-  const rows = await sql<{ id: string; account_id: string; expires_at: string; consumed_at: string | null }>(
-    "select id, account_id, expires_at, consumed_at from link_codes where code_hash = $1",
+  const rows = await sql<{ id: string; account_id: string; expires_at: string; consumed_at: string | null; student_id: string | null }>(
+    "select id, account_id, expires_at, consumed_at, student_id from link_codes where code_hash = $1",
     [sha256(code)],
   );
   const link = rows[0];
   if (!link || link.consumed_at) return bad("Ese código ya se usó o no existe.");
-  if (new Date(link.expires_at).getTime() < Date.now()) return bad("El código venció. Pedile uno nuevo al adulto.");
+  if (new Date(link.expires_at).getTime() < Date.now()) return bad("El código venció. Pedí uno nuevo a quien administra la cuenta.");
 
   const devices = await sql<{ id: string; fingerprint: string; revoked_at: string | null }>(
     "select id, fingerprint, revoked_at from devices where account_id = $1",
@@ -44,9 +44,11 @@ export async function POST(request: Request) {
     }
     deviceRowId = randomId("dev");
     await sql(
-      "insert into devices (id, account_id, label, role, fingerprint) values ($1,$2,$3,$4,$5)",
-      [deviceRowId, link.account_id, body?.deviceLabel?.trim() || deviceLabelFromUserAgent(request.headers.get("user-agent") ?? "", "alumno"), "alumno", deviceId],
+      "insert into devices (id, account_id, label, role, fingerprint, student_id) values ($1,$2,$3,$4,$5,$6)",
+      [deviceRowId, link.account_id, body?.deviceLabel?.trim() || deviceLabelFromUserAgent(request.headers.get("user-agent") ?? "", "alumno"), "alumno", deviceId, link.student_id],
     );
+  } else if (link.student_id) {
+    await sql("update devices set student_id = $2, role = $3 where id = $1", [deviceRowId, link.student_id, "alumno"]);
   }
 
   await sql("update link_codes set consumed_at = now() where id = $1", [link.id]);

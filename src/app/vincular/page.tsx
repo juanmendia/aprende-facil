@@ -30,7 +30,7 @@ function LinkForm() {
     <Shell>
       <div className="mx-auto max-w-md rounded-3xl bg-card p-5 shadow-sm">
         <h1 className="text-2xl">Vincular el dispositivo del alumno</h1>
-        <p className="mt-2 text-sm text-muted">El código es de un solo uso. Pedíselo al adulto de la cuenta.</p>
+        <p className="mt-2 text-sm text-muted">El código es de un solo uso. Pedíselo a quien administra la cuenta.</p>
         <form onSubmit={submit} className="mt-4 space-y-3">
           <label className="block text-sm">
             Código

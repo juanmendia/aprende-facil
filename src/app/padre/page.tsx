@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { MathText } from "@/components/MathText";
 import { TransferInstructions } from "@/components/TransferInstructions";
+import { StudentBoard } from "@/components/StudentBoard";
 import { formatArs } from "@/lib/pricing";
 import { deviceHeaders } from "@/lib/device";
 
@@ -60,6 +61,8 @@ export default function ParentPage() {
   const [subjectFilter, setSubjectFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
   const [orders, setOrders] = useState<{ id: string; status: string; amount: number; topics: string[]; transfer: { alias: string; cbu: string; holder: string; bank: string } | null }[]>([]);
+  const [students, setStudents] = useState<{ id: string; name: string }[]>([]);
+  const [linkStudentId, setLinkStudentId] = useState("");
 
   function formatUntil(iso: string) {
     return new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
@@ -118,7 +121,11 @@ export default function ParentPage() {
       return;
     }
     setBusy("link");
-    const res = await fetch("/api/devices/link-code", { method: "POST", headers: deviceHeaders() });
+    const res = await fetch("/api/devices/link-code", {
+      method: "POST",
+      headers: { ...deviceHeaders(), "content-type": "application/json" },
+      body: JSON.stringify({ studentId: linkStudentId || students[0]?.id }),
+    });
     const data = await res.json();
     setBusy("");
     if (!res.ok) return setError(data.error);
@@ -217,7 +224,7 @@ export default function ParentPage() {
 
   return (
     <Shell>
-      <h1 className="text-3xl">{owner ? "Panel del dueño" : "Tablero de la familia"}</h1>
+      <h1 className="break-words text-3xl">{owner ? "Panel del dueño" : "Tablero de la familia"}</h1>
       {loading && <p className="mt-3 text-sm text-muted" role="status" aria-live="polite">Cargando el tablero…</p>}
       {owner && (
         <p className="mt-2 text-sm text-muted">
@@ -237,6 +244,10 @@ export default function ParentPage() {
         <Link href="/pruebas" className={`${action} w-full bg-study text-white sm:w-auto`}>Subir foto de prueba</Link>
         <Link href="/alumno" className={`${action} w-full bg-card sm:w-auto`}>Vista alumno</Link>
       </div>
+      {!owner && <StudentBoard onStudents={(next) => {
+        setStudents(next);
+        setLinkStudentId((current) => current || next[0]?.id || "");
+      }} />}
 
       {owner && (
         <section className="mt-6 space-y-4">
@@ -376,7 +387,7 @@ export default function ParentPage() {
         <p className="text-sm text-muted">
           {owner
             ? "El dueño no tiene límite de equipos. Podés reemplazar cualquiera cuando haga falta."
-            : "La cuenta admite 2 equipos: el del adulto y el del alumno. Cerrar sesión no libera un lugar."}
+            : "La cuenta admite 2 equipos: el de quien administra la cuenta y el del alumno. Cerrar sesión no libera un lugar."}
           {owner ? "" : replacementsUsed >= 1 ? " Ya usaste el único reemplazo disponible." : " Hay un solo reemplazo disponible."}
         </p>
         <ul className="mt-3 space-y-2">
@@ -409,6 +420,16 @@ export default function ParentPage() {
             <p className="text-sm text-terra">
               Los 2 lugares ya están ocupados. Para sumar otro equipo, primero reemplazá uno de los actuales.
             </p>
+          )}
+          {students.length > 0 && (
+            <label className="block text-sm">
+              Alumno de este equipo
+              <select className="mt-1 min-h-11 w-full rounded-xl border px-3" value={linkStudentId} onChange={(e) => setLinkStudentId(e.target.value)}>
+                {students.map((student) => (
+                  <option key={student.id} value={student.id}>{student.name}</option>
+                ))}
+              </select>
+            </label>
           )}
           <div className="flex flex-wrap gap-2">
             <button onClick={makeLink} className={`${action} bg-ink text-white`} disabled={busy === "link" || slotsFull}>

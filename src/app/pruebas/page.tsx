@@ -68,7 +68,7 @@ export default function ExamUploadPage() {
             </p>
             <label className="flex items-start gap-2">
               <input type="checkbox" onChange={(e) => setOk(e.target.checked)} />
-              Ya tapé nombre y firma, y soy el adulto responsable.
+              Ya tapé nombre y firma, y soy responsable de esta cuenta.
             </label>
           </div>
         ) : (

@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       if (ownedIds.length < 3) return bad("El simulacro integrador se habilita con 3 o más temas.");
       exam = getIntegratedExam(ownedIds);
     } else {
-      if (!body.topicId || !(await topicEntitled(auth.accountId, body.topicId))) {
+      if (!body.topicId || !(await topicEntitled(auth.accountId, body.topicId, auth.role === "alumno" ? auth.studentId : null))) {
         return bad("Tema no habilitado.", 403);
       }
       exam = getTopicExam(body.topicId, body.variant === "B" ? "B" : "A");
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
     }
     if (!auth.owner) {
       for (const id of topicIds) {
-        if (!(await topicEntitled(auth.accountId, id))) return bad("Tema no habilitado.", 403);
+        if (!(await topicEntitled(auth.accountId, id, auth.role === "alumno" ? auth.studentId : null))) return bad("Tema no habilitado.", 403);
       }
     }
     const exam =

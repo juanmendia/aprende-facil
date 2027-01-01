@@ -6,8 +6,8 @@ import { isTopicPurchasable } from "@/lib/topic-review";
 
 export async function creditOrder(orderId: string, accountId: string) {
   const order = (
-    await sql<{ id: string; status: string; quote_json: string }>(
-      "select id, status, quote_json from orders where id = $1 and account_id = $2",
+    await sql<{ id: string; status: string; quote_json: string; student_id: string | null }>(
+      "select id, status, quote_json, student_id from orders where id = $1 and account_id = $2",
       [orderId, accountId],
     )
   )[0];
@@ -50,11 +50,11 @@ export async function creditOrder(orderId: string, accountId: string) {
     if (!topic || !isTopicPurchasable(topic)) continue;
     credited.push(topicId);
     await sql(
-      `insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id)
-       values ($1,$2,$3,$4,$5,$6,$7)
-       on conflict (account_id, topic_id)
+      `insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id, student_id)
+       values ($1,$2,$3,$4,$5,$6,$7,$8)
+       on conflict (student_id, topic_id)
        do update set valid_until = excluded.valid_until, order_id = excluded.order_id`,
-      [randomId("ent"), accountId, topicId, topic.subject, topic.canonicalYear, validUntil, order.id],
+      [randomId("ent"), accountId, topicId, topic.subject, topic.canonicalYear, validUntil, order.id, order.student_id],
     );
   }
 
