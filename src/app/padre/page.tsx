@@ -8,6 +8,9 @@ import { TransferInstructions } from "@/components/TransferInstructions";
 import { StudentBoard } from "@/components/StudentBoard";
 import { formatArs } from "@/lib/pricing";
 import { deviceHeaders } from "@/lib/device";
+import { dashboardTitle, STUDENT_HOME } from "@/lib/student-landing";
+import { usePathname } from "next/navigation";
+import { accessDateLabel, formatAccessDate, formatArgentinaDateTime } from "@/lib/access-validity";
 
 type Topic = {
   id: string;
@@ -35,6 +38,8 @@ type LinkInfo = { code: string; qrDataUrl: string; expiresAt: string };
 const action = "inline-flex min-h-11 items-center justify-center rounded-xl px-4";
 
 export default function ParentPage() {
+  const pathname = usePathname();
+  const studentView = pathname === STUDENT_HOME;
   const [topics, setTopics] = useState<Topic[]>([]);
   const [attempts, setAttempts] = useState<{ examId: string; score: number | null }[]>([]);
   const [devices, setDevices] = useState<Device[]>([]);
@@ -63,10 +68,9 @@ export default function ParentPage() {
   const [orders, setOrders] = useState<{ id: string; status: string; amount: number; topics: string[]; transfer: { alias: string; cbu: string; holder: string; bank: string } | null }[]>([]);
   const [students, setStudents] = useState<{ id: string; name: string }[]>([]);
   const [linkStudentId, setLinkStudentId] = useState("");
+  const [studentOnly, setStudentOnly] = useState(false);
 
-  function formatUntil(iso: string) {
-    return new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
-  }
+  const formatUntil = formatAccessDate;
 
   async function load() {
     setLoading(true);
@@ -224,7 +228,10 @@ export default function ParentPage() {
 
   return (
     <Shell>
-      <h1 className="break-words text-3xl">{owner ? "Panel del dueño" : "Tablero de la familia"}</h1>
+      <h1 className="break-words text-3xl">{dashboardTitle(owner, studentView || studentOnly)}</h1>
+      {(studentView || studentOnly) && !owner && (
+        <p className="mt-2 text-sm text-muted">Desde acá ves tus temas, tus compras y tu cursada, y podés sumar temas para estudiar.</p>
+      )}
       {loading && <p className="mt-3 text-sm text-muted" role="status" aria-live="polite">Cargando el tablero…</p>}
       {owner && (
         <p className="mt-2 text-sm text-muted">
@@ -242,9 +249,10 @@ export default function ParentPage() {
       <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
         <Link prefetch={false} href="/#catalogo" className={`${action} w-full bg-ink text-white sm:w-auto`}>Sumar más temas</Link>
         <Link prefetch={false} href="/pruebas" className={`${action} w-full bg-study text-white sm:w-auto`}>Subir foto de prueba</Link>
-        <Link prefetch={false} href="/alumno" className={`${action} w-full bg-card sm:w-auto`}>Vista alumno</Link>
+        <Link prefetch={false} href="/alumno" className={`${action} w-full bg-card sm:w-auto`}>{studentView || studentOnly ? "Ir a estudiar" : "Vista alumno"}</Link>
       </div>
-      {!owner && <StudentBoard onStudents={(next) => {
+      {!owner && <StudentBoard onStudents={(next, kind) => {
+        setStudentOnly(kind === "alumno");
         setStudents(next);
         setLinkStudentId((current) => current || next[0]?.id || "");
       }} />}
@@ -318,7 +326,7 @@ export default function ParentPage() {
       )}
 
       <section className="mt-6 space-y-3">
-        <h2 className="text-2xl">Órdenes</h2>
+        <h2 className="text-2xl">{studentView || studentOnly ? "Tus órdenes" : "Órdenes"}</h2>
         {!orders.length && <p className="text-sm text-muted">Todavía no hay órdenes.</p>}
         {orders.map((order) => (
           <article key={order.id} className="rounded-2xl bg-card p-4">
@@ -332,7 +340,7 @@ export default function ParentPage() {
       </section>
 
       <section className="mt-6 space-y-3">
-        <h2 className="text-2xl">Progreso por tema</h2>
+        <h2 className="text-2xl">{studentView || studentOnly ? "Tu progreso por tema" : "Progreso por tema"}</h2>
         {owner && (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm">
@@ -360,12 +368,12 @@ export default function ParentPage() {
           <article key={t.id} className="rounded-2xl bg-card p-4">
             <p className="font-semibold">{t.title}</p>
             <p className="text-sm text-muted">
-              {t.expired ? "Vigencia vencida" : `Hasta ${formatUntil(t.validUntil)}`}
+              {t.expired ? "Vigencia vencida" : accessDateLabel(t.validUntil)}
               {t.lastScore != null ? ` · Último simulacro: ${t.lastScore}` : " · Sin simulacro todavía"}
               {t.weak ? " · Conviene repasar" : ""}
             </p>
             <details className="mt-2">
-              <summary className="min-h-11 cursor-pointer text-sm text-study">Estudiar juntos · 2 minutos</summary>
+              <summary className="min-h-11 cursor-pointer text-sm text-study">{studentView || studentOnly ? "Consejo para estudiar · 2 minutos" : "Estudiar juntos · 2 minutos"}</summary>
               <MathText className="mt-2 text-sm" text={t.studyTogether} />
             </details>
           </article>
@@ -445,7 +453,7 @@ export default function ParentPage() {
         {link && (
           <div className="mt-3">
             <p className="font-semibold tracking-[0.2em]">{link.code}</p>
-            <p className="text-sm text-muted">Vence el {formatUntil(link.expiresAt)}.</p>
+            <p className="text-sm text-muted">Vence el {formatArgentinaDateTime(link.expiresAt)}.</p>
             <ol className="mt-2 list-decimal pl-5 text-sm">
               <li>En el equipo del alumno, abrí Aprende Fácil.</li>
               <li>Entrá a Vincular el dispositivo del alumno.</li>

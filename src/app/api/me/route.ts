@@ -1,6 +1,7 @@
 import { readAuth } from "@/lib/session";
 import { json } from "@/lib/http";
 import { sql } from "@/lib/db";
+import { isStudentOnlyAccount } from "@/lib/student-account";
 
 export async function GET(request: Request) {
   const auth = await readAuth(request);
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
     authenticated: true,
     role: auth.role,
     owner: auth.owner,
+    studentAccount: await isStudentOnlyAccount(auth),
     displayName: auth.displayName,
     holderCode: auth.holderCode,
     email: auth.role === "padre" || auth.owner ? auth.email : undefined,

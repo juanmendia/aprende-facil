@@ -6,6 +6,7 @@ import { Shell } from "@/components/Shell";
 import { formatArs } from "@/lib/pricing";
 import { deviceHeaders } from "@/lib/device";
 import { SchoolSelect } from "@/components/SchoolSelect";
+import { JurisdictionOptions } from "@/components/JurisdictionOptions";
 
 const INTERNAL_CODE = /^[A-Z]{2,4}-\d{2}-/;
 
@@ -138,8 +139,7 @@ export default function CheckoutPage() {
             <label className="block text-sm">
               Provincia
               <select className="mt-1 min-h-11 w-full min-w-0 rounded-xl border px-3 py-3" value={province} onChange={(e) => setProvince(e.target.value)}>
-                <option value="LPA">La Pampa</option>
-                <option value="BA">Buenos Aires · Próximamente</option>
+                <JurisdictionOptions />
               </select>
             </label>
             <label className="block text-sm">

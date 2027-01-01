@@ -1,4 +1,5 @@
 import catalogJson from "@/data/catalog.json";
+import { DEFAULT_JURISDICTION, JURISDICTIONS } from "@/lib/jurisdictions";
 import temario from "@/data/temario-secundaria.json";
 import { isTopicPurchasable } from "@/lib/approved-topics";
 
@@ -133,15 +134,14 @@ const subjects = [...new Map(syllabus.map((row) => [row.materia_id, { id: row.ma
   .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 const base = catalogJson as {
-  jurisdictions: Jurisdiction[];
   mappings: YearMapping[];
 };
 
-export const ACTIVE_PROVINCE = "LPA";
+export const ACTIVE_PROVINCE = DEFAULT_JURISDICTION;
 
 export const catalog = {
   subjects,
-  jurisdictions: base.jurisdictions.map((jurisdiction) => ({
+  jurisdictions: JURISDICTIONS.map((jurisdiction) => ({
     ...jurisdiction,
     active: jurisdiction.id === ACTIVE_PROVINCE,
   })),

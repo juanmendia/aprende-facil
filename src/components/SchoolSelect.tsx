@@ -36,8 +36,7 @@ export function SchoolSelect({
           setQuery(event.target.value);
           onChange(event.target.value);
         }}
-        placeholder={province === "LPA" ? "Buscá el colegio" : "Próximamente"}
-        disabled={province !== "LPA"}
+        placeholder={province === "LPA" ? "Buscá el colegio" : "Escribí el nombre del colegio (opcional)"}
         autoComplete="off"
       />
       {province === "LPA" && query && options.length > 0 && value !== options.find((school) => school.name === value)?.name && (

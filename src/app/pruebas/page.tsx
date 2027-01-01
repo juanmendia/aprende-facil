@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { SchoolSelect } from "@/components/SchoolSelect";
+import { JurisdictionOptions } from "@/components/JurisdictionOptions";
 import { Shell } from "@/components/Shell";
 import { getDeviceId } from "@/lib/device";
 
@@ -76,8 +77,7 @@ export default function ExamUploadPage() {
             <p className="rounded-xl bg-[#fff4df] px-3 py-2 text-sm">Recordá: la foto no puede mostrar nombre ni firma.</p>
             <label className="block text-sm">Provincia
               <select name="jurisdiction" required className="mt-1 min-h-11 w-full rounded-xl border px-3 py-3" value={province} onChange={(e) => setProvince(e.target.value)}>
-                <option value="LPA">La Pampa</option>
-                <option value="BA">Buenos Aires · Próximamente</option>
+                <JurisdictionOptions />
               </select>
             </label>
             <label className="block text-sm">Localidad (opcional)<input name="locality" className="mt-1 min-h-11 w-full rounded-xl border px-3 py-3" /></label>

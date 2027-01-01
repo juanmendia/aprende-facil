@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { deviceHeaders } from "@/lib/device";
+import { STUDENT_HOME } from "@/lib/student-landing";
 
 const navItem = "inline-flex min-h-11 items-center px-2 text-sm text-muted";
 const menuItem = "flex min-h-11 w-full items-center rounded-xl px-3 text-base text-ink";
@@ -20,6 +21,7 @@ export function Shell({
   const [owner, setOwner] = useState(false);
   const [name, setName] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [studentAccount, setStudentAccount] = useState(false);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -30,6 +32,7 @@ export function Shell({
       .then((d) => {
         setRole(d.authenticated ? d.role : null);
         setOwner(Boolean(d.owner));
+        setStudentAccount(Boolean(d.authenticated && d.studentAccount));
         setName(d.authenticated ? d.displayName ?? "" : "");
       })
       .catch(() => {
@@ -72,6 +75,12 @@ export function Shell({
       ]
     : role === "alumno"
       ? [{ href: "/alumno", label: "Mis temas" }]
+      : role === "padre" && studentAccount
+        ? [
+            { href: "/#catalogo", label: "Temario" },
+            { href: STUDENT_HOME, label: "Mi tablero" },
+            { href: "/alumno", label: "Mis temas" },
+          ]
       : role === "padre"
         ? [
             { href: "/#catalogo", label: "Temario" },

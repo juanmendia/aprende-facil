@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
-import { safeNext } from "@/lib/safe-next";
+import { afterLogin } from "@/lib/student-landing";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -29,7 +29,14 @@ export default function LoginPage() {
       return;
     }
     const next = new URLSearchParams(window.location.search).get("next");
-    window.location.href = safeNext(next);
+    let studentOnly = false;
+    try {
+      const me = await fetch("/api/me", { headers: deviceHeaders() }).then((r) => r.json());
+      studentOnly = Boolean(me.studentAccount);
+    } catch {
+      // Si no se puede consultar, /padre redirige a la vista que corresponde.
+    }
+    window.location.href = afterLogin(next, studentOnly);
   }
 
   return (

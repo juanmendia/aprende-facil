@@ -124,8 +124,24 @@ export function formatAccessDate(value: string | Date): string {
   }).format(new Date(value));
 }
 
+export function accessDateLabel(value: string | Date): string {
+  return `Acceso hasta el ${formatAccessDate(value)}`;
+}
+
+export function formatArgentinaDateTime(value: string | Date): string {
+  const parts = new Intl.DateTimeFormat("es-AR", {
+    timeZone: ARGENTINA_TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(value));
+  const hour = (parts.find((part) => part.type === "hour")?.value ?? "00").replace("24", "00");
+  const minute = parts.find((part) => part.type === "minute")?.value ?? "00";
+  return formatAccessDate(value) + ", " + hour + ":" + minute;
+}
+
 export function accessUntilLabel(validUntil: string | Date, previasSeason: boolean): string {
-  if (previasSeason) return `Acceso hasta el ${formatAccessDate(validUntil)}`;
+  if (previasSeason) return accessDateLabel(validUntil);
   return `Vigencia fija: ${VALIDITY_DAYS} días corridos por materia.`;
 }
 
@@ -144,7 +160,7 @@ export function resolveAccessWindow(input: {
       previasSeason,
       keptExisting: true,
       accessLabel: previasSeason
-        ? `Acceso hasta el ${formatAccessDate(validUntil)}`
+        ? accessDateLabel(validUntil)
         : `Vigencia fija: ${VALIDITY_DAYS} días corridos por materia.`,
     };
   }

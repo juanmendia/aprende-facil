@@ -3,8 +3,10 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { SchoolSelect } from "@/components/SchoolSelect";
+import { JurisdictionOptions } from "@/components/JurisdictionOptions";
 import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
+import { STUDENT_HOME } from "@/lib/student-landing";
 
 export default function CreateAccountPage() {
   const [kind, setKind] = useState<"familia" | "alumno" | "">("");
@@ -39,7 +41,7 @@ export default function CreateAccountPage() {
     const data = await response.json();
     setLoading(false);
     if (!response.ok) return setError(data.error);
-    window.location.href = "/padre";
+    window.location.href = kind === "alumno" ? STUDENT_HOME : "/padre";
   }
 
   return (
@@ -64,8 +66,7 @@ export default function CreateAccountPage() {
             <label className="block text-sm">
               Provincia
               <select className="mt-1 min-h-11 w-full min-w-0 rounded-xl border px-3 py-3" value={province} onChange={(e) => setProvince(e.target.value)}>
-                <option value="LPA">La Pampa</option>
-                <option value="BA">Buenos Aires · Próximamente</option>
+                <JurisdictionOptions />
               </select>
             </label>
             <label className="block text-sm">
