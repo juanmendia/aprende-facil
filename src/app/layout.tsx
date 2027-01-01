@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Lora, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { RegisterSW } from "@/components/RegisterSW";
+import { PrefetchGuard } from "@/components/PrefetchGuard";
 
 const lora = Lora({
   variable: "--font-lora",
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="es-AR">
       <body className={`${lora.variable} ${source.variable} antialiased`}>
         <RegisterSW />
+        <PrefetchGuard />
         {children}
       </body>
     </html>

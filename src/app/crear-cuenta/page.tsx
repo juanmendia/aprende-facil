@@ -106,7 +106,7 @@ export default function CreateAccountPage() {
           </form>
         )}
         {error && <p className="mt-3 break-words text-sm text-terra">{error}</p>}
-        <p className="mt-4 text-sm"><Link href="/ingresar" className="underline">Ya tengo cuenta</Link></p>
+        <p className="mt-4 text-sm"><Link prefetch={false} href="/ingresar" className="underline">Ya tengo cuenta</Link></p>
       </div>
     </Shell>
   );

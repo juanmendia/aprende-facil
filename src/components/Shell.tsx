@@ -89,7 +89,7 @@ export function Shell({
       <header className="sticky top-0 z-30 border-b border-[#5B3DF5]/20 bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <Link href={role === "alumno" && !owner ? "/alumno" : "/"} className="inline-flex min-h-11 max-w-full items-center">
+            <Link prefetch={false} href={role === "alumno" && !owner ? "/alumno" : "/"} className="inline-flex min-h-11 max-w-full items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo-horizontal.svg"
@@ -103,7 +103,7 @@ export function Shell({
           </div>
           <nav className="hidden items-center justify-end gap-1 text-sm md:flex">
             {links.map((item) => (
-              <Link key={item.href + item.label} href={item.href} className={navItem}>
+              <Link prefetch={false} key={item.href + item.label} href={item.href} className={navItem}>
                 {item.label}
               </Link>
             ))}
@@ -137,7 +137,7 @@ export function Shell({
           <div id={menuId} ref={panelRef} className="border-t border-[#5B3DF5]/15 bg-card px-4 py-3 md:hidden">
             <nav className="mx-auto flex max-w-5xl flex-col gap-1">
               {links.map((item) => (
-                <Link key={item.href + item.label} href={item.href} className={menuItem} onClick={closeMenu}>
+                <Link prefetch={false} key={item.href + item.label} href={item.href} className={menuItem} onClick={closeMenu}>
                   {item.label}
                 </Link>
               ))}

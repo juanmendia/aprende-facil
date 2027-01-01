@@ -240,9 +240,9 @@ export default function ParentPage() {
       )}
       {error && <p className="mt-3 text-terra">{error}</p>}
       <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap">
-        <Link href="/#catalogo" className={`${action} w-full bg-ink text-white sm:w-auto`}>Sumar más temas</Link>
-        <Link href="/pruebas" className={`${action} w-full bg-study text-white sm:w-auto`}>Subir foto de prueba</Link>
-        <Link href="/alumno" className={`${action} w-full bg-card sm:w-auto`}>Vista alumno</Link>
+        <Link prefetch={false} href="/#catalogo" className={`${action} w-full bg-ink text-white sm:w-auto`}>Sumar más temas</Link>
+        <Link prefetch={false} href="/pruebas" className={`${action} w-full bg-study text-white sm:w-auto`}>Subir foto de prueba</Link>
+        <Link prefetch={false} href="/alumno" className={`${action} w-full bg-card sm:w-auto`}>Vista alumno</Link>
       </div>
       {!owner && <StudentBoard onStudents={(next) => {
         setStudents(next);
@@ -256,11 +256,11 @@ export default function ParentPage() {
             <p className="text-sm text-muted">Definila o cambiala desde esta sesión.</p>
             <label className="block text-sm">
               Nueva contraseña
-              <input className="mt-1 w-full rounded-xl border px-3 py-2" type="password" value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)} minLength={8} required />
+              <input className="mt-1 min-h-11 w-full rounded-xl border px-3 py-2" type="password" value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)} minLength={8} required />
             </label>
             <label className="block text-sm">
               Confirmar contraseña
-              <input className="mt-1 w-full rounded-xl border px-3 py-2" type="password" value={ownerConfirm} onChange={(e) => setOwnerConfirm(e.target.value)} minLength={8} required />
+              <input className="mt-1 min-h-11 w-full rounded-xl border px-3 py-2" type="password" value={ownerConfirm} onChange={(e) => setOwnerConfirm(e.target.value)} minLength={8} required />
             </label>
             <button className={`${action} bg-ink text-white`}>Guardar contraseña</button>
           </form>
@@ -274,10 +274,10 @@ export default function ParentPage() {
             </label>
             <label className="block text-sm">
               Contraseña de la cuenta de prueba
-              <input className="mt-1 w-full rounded-xl border px-3 py-2" type="password" value={qaPassword} onChange={(e) => setQaPassword(e.target.value)} minLength={8} required />
+              <input className="mt-1 min-h-11 w-full rounded-xl border px-3 py-2" type="password" value={qaPassword} onChange={(e) => setQaPassword(e.target.value)} minLength={8} required />
             </label>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="checkbox" checked={qaOwner} onChange={(e) => setQaOwner(e.target.checked)} />
+            <label className="flex min-h-11 items-center cursor-pointer gap-3 text-sm">
+              <input type="checkbox" className="h-6 w-6 shrink-0" checked={qaOwner} onChange={(e) => setQaOwner(e.target.checked)} />
               Admin de prueba
             </label>
             <button className={`${action} bg-study text-white`}>Guardar cuenta de prueba</button>
@@ -409,7 +409,7 @@ export default function ParentPage() {
         {!owner && (
           <label className="mt-3 block text-sm">
             Contraseña para reemplazar un equipo
-            <input className="mt-1 w-full rounded-xl border px-3 py-2" type="password" value={replacePassword} onChange={(e) => setReplacePassword(e.target.value)} />
+            <input className="mt-1 min-h-11 w-full rounded-xl border px-3 py-2" type="password" value={replacePassword} onChange={(e) => setReplacePassword(e.target.value)} />
           </label>
         )}
         <div className="mt-3 space-y-2">

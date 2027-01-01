@@ -357,7 +357,6 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
                             <p className="break-words font-semibold">{topic.title}</p>
                             <p className="text-xs text-muted">
                               {topic.cefr ? `MCER ${topic.cefr} · ` : ""}
-                              {topic.highlighted ? `${topic.layerLabel} · ` : ""}
                               {topic.estMinutesMin}–{topic.estMinutesMax} min
                               {owned.includes(topic.id) ? " · Ya comprado" : ""}
                               {` · ${topic.saleLabel ?? (topic.selectable ? "Disponible" : "Próximamente")}`}
@@ -384,34 +383,30 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
       </section>
 
       {quote && quote.billableCount > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e6e0d4] bg-card/95 p-3 shadow-[0_-8px_24px_rgba(27,42,74,0.08)] backdrop-blur">
-          <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-base font-semibold">
-                {quote.comboName}
+        <div
+          data-testid="panel-precio"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e6e0d4] bg-card/95 px-3 py-2 shadow-[0_-8px_24px_rgba(27,42,74,0.08)] backdrop-blur"
+        >
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-lg font-semibold leading-tight">{formatArs(quote.price)}</span>
+                <span className="text-xs font-semibold text-study">Precio de lanzamiento</span>
               </p>
-              <p className="text-sm font-semibold text-study">Precio de lanzamiento</p>
-              <p className="text-sm text-muted">
-                {formatArs(quote.price)}
-                {quote.savings > 0 ? ` · ahorrás ${formatArs(quote.savings)} (${quote.discountPct}%)` : ""}
+              <p className="truncate text-xs text-muted">
+                {quote.billableCount} tema{quote.billableCount === 1 ? "" : "s"} · {quote.comboName}
+                {quote.savings > 0 ? ` · ahorrás ${formatArs(quote.savings)}` : ""}
+              </p>
+              <p className="truncate text-xs text-muted">
                 {quote.previasSeason && quote.accessLabel
-                  ? ` · ${quote.accessLabel} · materias pendientes / Escuela de Verano`
-                  : ` · vigencia ${quote.validityDays} días`}
+                  ? `${quote.accessLabel} · materias pendientes / Escuela de Verano`
+                  : `Vigencia ${quote.validityDays} días`}
+                {quote.nextStep
+                  ? ` · faltan ${quote.nextStep.missing} para ${quote.nextStep.name} (${formatArs(quote.nextStep.price)})`
+                  : ""}
               </p>
-              {quote.nextStep && (
-                <p className="text-xs text-terra">
-                  Te falta {quote.nextStep.missing} tema{quote.nextStep.missing === 1 ? "" : "s"} para {quote.nextStep.name}{" "}
-                  ({formatArs(quote.nextStep.price)}).
-                </p>
-              )}
-              <p className="text-xs text-muted">
-                {quote.tutorHours} h de profesora particular: secundaria {formatArs(quote.tutorSecondary)} · matemática{" "}
-                {formatArs(quote.tutorMath)}. Ahorro vs. matemática: {formatArs(quote.tutorSavingsMath)}.
-              </p>
-              <p className="text-xs text-muted">Valores de referencia, pueden cambiar.</p>
-              <p className="text-xs font-semibold text-study">{quote.seal}</p>
             </div>
-            <button onClick={goCheckout} className="min-h-11 rounded-xl bg-ink px-4 py-3 text-white">
+            <button onClick={goCheckout} className="min-h-11 shrink-0 rounded-xl bg-ink px-4 py-2 text-white">
               Avanzar
             </button>
           </div>
@@ -419,8 +414,8 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
       )}
 
       <p className="mt-8 text-center text-sm text-muted">
-        ¿Ya compraste? <Link href="/ingresar" className="text-lg font-semibold text-ink">Ingresá con tu correo</Link> o{" "}
-        <Link href="/vincular">vinculá el dispositivo del alumno</Link>.
+        ¿Ya compraste? <Link prefetch={false} href="/ingresar" className="inline-flex min-h-11 items-center text-lg font-semibold text-ink">Ingresá con tu correo</Link> o{" "}
+        <Link prefetch={false} href="/vincular">vinculá el dispositivo del alumno</Link>.
       </p>
     </Shell>
   );

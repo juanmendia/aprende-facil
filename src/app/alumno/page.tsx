@@ -36,7 +36,7 @@ export default function StudentHome() {
       {error && <p className="mt-3 text-terra">{error}</p>}
       <div className="mt-5 space-y-3">
         {topics.map((t) => (
-          <Link key={t.id} href={`/alumno/${t.id}`} className="block rounded-2xl bg-card p-4 shadow-sm">
+          <Link prefetch={false} key={t.id} href={`/alumno/${t.id}`} className="block rounded-2xl bg-card p-4 shadow-sm">
             <p className="font-semibold">{t.title}</p>
             <p className="text-xs text-muted">
               Vigente hasta{" "}
@@ -47,7 +47,7 @@ export default function StudentHome() {
         {!topics.length && !error && <p className="text-muted">Todavía no hay temas habilitados en este dispositivo.</p>}
       </div>
       {integrated && (
-        <Link href="/alumno/integrador" className="mt-6 inline-block rounded-xl bg-ink px-4 py-3 text-white">
+        <Link prefetch={false} href="/alumno/integrador" className="mt-6 inline-block rounded-xl bg-ink px-4 py-3 text-white">
           Rendir simulacro integrador
         </Link>
       )}

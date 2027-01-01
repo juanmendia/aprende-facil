@@ -53,14 +53,14 @@ export default function LoginPage() {
           </form>
           {error && <p className="mt-3 break-words text-sm text-terra">{error}</p>}
           <p className="mt-3 text-sm">
-            <Link href="/recuperar" className="underline">¿Olvidaste tu contraseña?</Link>
+            <Link prefetch={false} href="/recuperar" className="inline-flex min-h-11 items-center underline">¿Olvidaste tu contraseña?</Link>
           </p>
           <p className="mt-3 text-sm">
-            <Link href="/crear-cuenta" className="underline">Crear cuenta</Link>
+            <Link prefetch={false} href="/crear-cuenta" className="inline-flex min-h-11 items-center underline">Crear cuenta</Link>
           </p>
         </div>
         <p className="text-center text-xs text-muted">
-          <Link href="/dueno" className="underline-offset-2 hover:underline">Acceso interno</Link>
+          <Link prefetch={false} href="/dueno" className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">Acceso interno</Link>
         </p>
       </div>
     </Shell>

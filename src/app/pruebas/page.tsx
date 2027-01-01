@@ -66,8 +66,8 @@ export default function ExamUploadPage() {
               Antes de sacar la foto, tapá el nombre, el apellido y cualquier firma. La imagen se usa solo para
               mejorar el temario interno. No se muestra a otras familias. Ley 25.326.
             </p>
-            <label className="flex items-start gap-2">
-              <input type="checkbox" onChange={(e) => setOk(e.target.checked)} />
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2">
+              <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0" onChange={(e) => setOk(e.target.checked)} />
               Ya tapé nombre y firma, y soy responsable de esta cuenta.
             </label>
           </div>
