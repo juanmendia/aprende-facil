@@ -148,9 +148,22 @@ create table if not exists family_credentials (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists password_resets (
+  id text primary key,
+  email text not null,
+  token_hash text not null unique,
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  created_at timestamptz not null default now(),
+  delivery text not null,
+  pending_url text,
+  is_owner boolean not null default false
+);
+
 create index if not exists devices_account_idx on devices(account_id);
 create index if not exists entitlements_account_idx on entitlements(account_id);
 create index if not exists rate_events_bucket_idx on rate_events (bucket, created_at);
+create index if not exists password_resets_email_idx on password_resets (email, created_at);
 
 insert into schema_migrations (name) values
   ('001_init.sql'),
@@ -158,5 +171,6 @@ insert into schema_migrations (name) values
   ('003_owner.sql'),
   ('004_family_passwords.sql'),
   ('005_drop_qa_seed_hash.sql'),
-  ('006_photo_storage.sql')
+  ('006_photo_storage.sql'),
+  ('007_password_resets.sql')
 on conflict (name) do nothing;

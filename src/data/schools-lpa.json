@@ -1,0 +1,1735 @@
+{
+  "source": "Padrón Oficial de Establecimientos Educativos, actualización 09/12/2026",
+  "province": "LPA",
+  "count": 288,
+  "schools": [
+    {
+      "id": "420038700",
+      "name": "Centro Educativo Polivalente",
+      "locality": "25 DE MAYO",
+      "province": "LPA"
+    },
+    {
+      "id": "420040900",
+      "name": "Colegio Secundario Maestro Dermidio Cejas",
+      "locality": "25 DE MAYO",
+      "province": "LPA"
+    },
+    {
+      "id": "420062200",
+      "name": "Colegio Secundario Profesor José Armando Alfageme",
+      "locality": "25 DE MAYO",
+      "province": "LPA"
+    },
+    {
+      "id": "420103000",
+      "name": "Escuela para Adultos Nº 12",
+      "locality": "25 DE MAYO",
+      "province": "LPA"
+    },
+    {
+      "id": "420006501",
+      "name": "Ciclo Básico Rural con Itinerancia en Adolfo Van Praet",
+      "locality": "ADOLFO VAN PRAET",
+      "province": "LPA"
+    },
+    {
+      "id": "420102812",
+      "name": "Extensión Áulica N° 6 en Adolfo Van Praet de la Escuela para Adultos N° 10",
+      "locality": "ADOLFO VAN PRAET",
+      "province": "LPA"
+    },
+    {
+      "id": "420093401",
+      "name": "Ciclo Básico Rural Extensión Áulica en Agustoni",
+      "locality": "AGUSTONI",
+      "province": "LPA"
+    },
+    {
+      "id": "420102607",
+      "name": "Extensión Áulica N° 7 en Agustoni de la Escuela para Adultos N° 8",
+      "locality": "AGUSTONI",
+      "province": "LPA"
+    },
+    {
+      "id": "420097500",
+      "name": "Colegio Secundario Aguilas del Oeste",
+      "locality": "ALGARROBO DEL AGUILA",
+      "province": "LPA"
+    },
+    {
+      "id": "420102901",
+      "name": "Extensión Aulica Nº 1 en Algarrobo del Águila de la Escuela para Adultos Nº 11",
+      "locality": "ALGARROBO DEL AGUILA",
+      "province": "LPA"
+    },
+    {
+      "id": "420039400",
+      "name": "Colegio Secundario Agrotécnico Alpachiri",
+      "locality": "ALPACHIRI",
+      "province": "LPA"
+    },
+    {
+      "id": "420103101",
+      "name": "Extensión Aulica Nº 1 en Alpachiri de la Escuela para Adultos Nº 13",
+      "locality": "ALPACHIRI",
+      "province": "LPA"
+    },
+    {
+      "id": "420000100",
+      "name": "Colegio Secundario General José de San Martín",
+      "locality": "ALTA ITALIA",
+      "province": "LPA"
+    },
+    {
+      "id": "420104702",
+      "name": "Extensión Áulica N° 2 en Alta Italia de la Escuela para Adultos Nº 17",
+      "locality": "ALTA ITALIA",
+      "province": "LPA"
+    },
+    {
+      "id": "420032000",
+      "name": "Colegio Secundario Enrique Stieben",
+      "locality": "ANGUIL",
+      "province": "LPA"
+    },
+    {
+      "id": "420022205",
+      "name": "Extensión Áulica Nº 5 en Anguil de la Escuela para Adultos Nº 1",
+      "locality": "ANGUIL",
+      "province": "LPA"
+    },
+    {
+      "id": "420008300",
+      "name": "Colegio Secundario Agropecuario Arata",
+      "locality": "ARATA",
+      "province": "LPA"
+    },
+    {
+      "id": "420104701",
+      "name": "Extensión Áulica N° 1 en Arata de la Escuela para Adultos Nº 17",
+      "locality": "ARATA",
+      "province": "LPA"
+    },
+    {
+      "id": "420038400",
+      "name": "Colegio Secundario Doctor René Gerónimo Favaloro",
+      "locality": "ATALIVA ROCA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029103",
+      "name": "Extensión Áulica Nº 3 en Ataliva Roca del C.E.N.S. Nº 2",
+      "locality": "ATALIVA ROCA",
+      "province": "LPA"
+    },
+    {
+      "id": "420005800",
+      "name": "Colegio Secundario Bernardo Larroudé",
+      "locality": "BERNARDO LARROUDE",
+      "province": "LPA"
+    },
+    {
+      "id": "420102701",
+      "name": "Extensión Aulica Nº 1 en Bernardo Larroude de la Escuela para Adultos Nº 9",
+      "locality": "BERNARDO LARROUDE",
+      "province": "LPA"
+    },
+    {
+      "id": "420036900",
+      "name": "Colegio Secundario Mariano Moreno",
+      "locality": "BERNASCONI",
+      "province": "LPA"
+    },
+    {
+      "id": "420103102",
+      "name": "Extensión Aulica Nº 2 en Bernasconi de la Escuela para Adultos Nº 13",
+      "locality": "BERNASCONI",
+      "province": "LPA"
+    },
+    {
+      "id": "420007700",
+      "name": "Colegio Secundario Lucio Victorio Mansilla",
+      "locality": "CALEUFU",
+      "province": "LPA"
+    },
+    {
+      "id": "420104704",
+      "name": "Extensión Áulica Nº 4 en Caleufú de la Escuela para Adultos Nº 17",
+      "locality": "CALEUFU",
+      "province": "LPA"
+    },
+    {
+      "id": "420071801",
+      "name": "Ciclo Básico Rural con Itinerancia en Carro Quemado",
+      "locality": "CARRO QUEMADO",
+      "province": "LPA"
+    },
+    {
+      "id": "420018301",
+      "name": "Extensión Aulica N° 1 en Carro Quemado  de la Escuela para Adultos Nº 7",
+      "locality": "CARRO QUEMADO",
+      "province": "LPA"
+    },
+    {
+      "id": "420091600",
+      "name": "Colegio Secundario Casa de Piedra",
+      "locality": "CASA DE PIEDRA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103003",
+      "name": "Extensión Aulica Nº 3 en Casa de Piedra de la Escuela para Adultos Nº 12",
+      "locality": "CASA DE PIEDRA",
+      "province": "LPA"
+    },
+    {
+      "id": "420071900",
+      "name": "Colegio Secundario Médano Cortado",
+      "locality": "CATRILO",
+      "province": "LPA"
+    },
+    {
+      "id": "420029102",
+      "name": "Extensión Áulica Nº 2 en Catriló del C.E.N.S. Nº 2",
+      "locality": "CATRILO",
+      "province": "LPA"
+    },
+    {
+      "id": "420020000",
+      "name": "Instituto Catriló Doctor Ernesto López",
+      "locality": "CATRILO",
+      "province": "LPA"
+    },
+    {
+      "id": "420006601",
+      "name": "Ciclo Básico Rural con Itinerancia en Ceballos",
+      "locality": "CEBALLOS",
+      "province": "LPA"
+    },
+    {
+      "id": "420102703",
+      "name": "Extensión Aulica Nº 2 en Ceballos de la Escuela para Adultos Nº 9",
+      "locality": "CEBALLOS",
+      "province": "LPA"
+    },
+    {
+      "id": "420091700",
+      "name": "Colegio Secundario Chacharramendi",
+      "locality": "CHACHARRAMENDI",
+      "province": "LPA"
+    },
+    {
+      "id": "420042810",
+      "name": "Extensión Aulica Nº 7 en Chacharramendi  de la Escuela para Adultos Nº 4",
+      "locality": "CHACHARRAMENDI",
+      "province": "LPA"
+    },
+    {
+      "id": "420062501",
+      "name": "Ciclo Básico Rural con Itinerancia en Chamaicó",
+      "locality": "CHAMAICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420102903",
+      "name": "Extensión Áulica N° 3 en Chosmalal de la Escuela para Adultos N° 11",
+      "locality": "CHOSMALAL",
+      "province": "LPA"
+    },
+    {
+      "id": "420015800",
+      "name": "Colegio Secundario José Hernández",
+      "locality": "COLONIA BARON",
+      "province": "LPA"
+    },
+    {
+      "id": "420014708",
+      "name": "Extensión Aulica N° 8 en Colonia Barón  de la Escuela para Adultos Nº 2",
+      "locality": "COLONIA BARON",
+      "province": "LPA"
+    },
+    {
+      "id": "420062201",
+      "name": "Ciclo Básico Rural Con Itinerancia en Colonia Chica",
+      "locality": "COLONIA CHICA",
+      "province": "LPA"
+    },
+    {
+      "id": "420023401",
+      "name": "Ciclo Básico Rural con Itinerancia en Cnia.El Destino",
+      "locality": "COLONIA EL DESTINO",
+      "province": "LPA"
+    },
+    {
+      "id": "420032001",
+      "name": "Ciclo Básico Rural con Itinerancia en Colonia Ines y Carlota",
+      "locality": "COLONIA INES Y CARLOTA",
+      "province": "LPA"
+    },
+    {
+      "id": "420094000",
+      "name": "Colegio Secundario Sur Pampeano",
+      "locality": "COLONIA SANTA MARIA",
+      "province": "LPA"
+    },
+    {
+      "id": "420106700",
+      "name": "Colegio Secundario Conhelo",
+      "locality": "CONHELO",
+      "province": "LPA"
+    },
+    {
+      "id": "420023503",
+      "name": "Extensión Aulica N° 2 en Conhelo de la Escuela para Adultos N° 3",
+      "locality": "CONHELO",
+      "province": "LPA"
+    },
+    {
+      "id": "420006500",
+      "name": "Colegio Secundario Aguas Buenas",
+      "locality": "CORONEL HILARIO LAGOS",
+      "province": "LPA"
+    },
+    {
+      "id": "420102807",
+      "name": "Extensión Áulica N° 7 Hilario Lagos de la Escuela para Adultos N° 10",
+      "locality": "CORONEL HILARIO LAGOS",
+      "province": "LPA"
+    },
+    {
+      "id": "420098400",
+      "name": "Colegio Secundario  Cuchillo Có",
+      "locality": "CUCHILLO CO",
+      "province": "LPA"
+    },
+    {
+      "id": "420042809",
+      "name": "Extensión Áulica Nº 6 en Cuchillo Có  de la Escuela para Adultos Nº 4",
+      "locality": "CUCHILLO CO",
+      "province": "LPA"
+    },
+    {
+      "id": "420000601",
+      "name": "Ciclo Básico Rural con Itinerancia en Maisonave",
+      "locality": "DAMIAN MAISONAVE",
+      "province": "LPA"
+    },
+    {
+      "id": "420102810",
+      "name": "Extensión Áulica N° 4 en Maisonave de la Escuela para Adultos N° 10",
+      "locality": "DAMIAN MAISONAVE",
+      "province": "LPA"
+    },
+    {
+      "id": "420036000",
+      "name": "Colegio Secundario José Manuel Estrada",
+      "locality": "DOBLAS",
+      "province": "LPA"
+    },
+    {
+      "id": "420029105",
+      "name": "Extensión Áulica Nº 5 en Doblas del C.E.N.S. Nº 2",
+      "locality": "DOBLAS",
+      "province": "LPA"
+    },
+    {
+      "id": "420093400",
+      "name": "Colegio Secundario Héroes del Ara San Juan",
+      "locality": "DORILA",
+      "province": "LPA"
+    },
+    {
+      "id": "420102604",
+      "name": "Extensión Áulica N° 4 en Dorila de la Escuela para Adultos N° 8",
+      "locality": "DORILA",
+      "province": "LPA"
+    },
+    {
+      "id": "420021000",
+      "name": "Colegio Secundario Juan Humberto Morán",
+      "locality": "EDUARDO CASTEX",
+      "province": "LPA"
+    },
+    {
+      "id": "420062000",
+      "name": "Colegio Secundario Licenciado Hugo Peinetti",
+      "locality": "EDUARDO CASTEX",
+      "province": "LPA"
+    },
+    {
+      "id": "420021600",
+      "name": "Colegio Secundario Manuel Belgrano",
+      "locality": "EDUARDO CASTEX",
+      "province": "LPA"
+    },
+    {
+      "id": "420098500",
+      "name": "Escuela Provincial de Educación Técnica Nº 10",
+      "locality": "EDUARDO CASTEX",
+      "province": "LPA"
+    },
+    {
+      "id": "420023500",
+      "name": "Escuela para Adultos Nº3 Stella Maldonado",
+      "locality": "EDUARDO CASTEX",
+      "province": "LPA"
+    },
+    {
+      "id": "420021601",
+      "name": "Programa de Inclusión Educativa Vos Podés Técnico",
+      "locality": "EDUARDO CASTEX",
+      "province": "LPA"
+    },
+    {
+      "id": "420005100",
+      "name": "Colegio Secundario Santa Teresita",
+      "locality": "EMBAJADOR MARTINI",
+      "province": "LPA"
+    },
+    {
+      "id": "420104705",
+      "name": "Extensión Áulica N° 5 en Embajador Martini de la Escuela para Adultos Nº 17",
+      "locality": "EMBAJADOR MARTINI",
+      "province": "LPA"
+    },
+    {
+      "id": "420062701",
+      "name": "Ciclo Básico Rural con Itinerancia en Falucho",
+      "locality": "FALUCHO",
+      "province": "LPA"
+    },
+    {
+      "id": "420102809",
+      "name": "Extensión Áulica N° 3 en Falucho de la Escuela para Adultos N° 10",
+      "locality": "FALUCHO",
+      "province": "LPA"
+    },
+    {
+      "id": "420084600",
+      "name": "Colegio Secundario Mariano Acha",
+      "locality": "GENERAL ACHA",
+      "province": "LPA"
+    },
+    {
+      "id": "420063000",
+      "name": "Colegio Secundario Valle Argentino",
+      "locality": "GENERAL ACHA",
+      "province": "LPA"
+    },
+    {
+      "id": "420038200",
+      "name": "Escuela Normal",
+      "locality": "GENERAL ACHA",
+      "province": "LPA"
+    },
+    {
+      "id": "420038300",
+      "name": "Escuela Provincial de Educación Técnica Nº 4",
+      "locality": "GENERAL ACHA",
+      "province": "LPA"
+    },
+    {
+      "id": "420042500",
+      "name": "Escuela Técnico Agropecuaria",
+      "locality": "GENERAL ACHA",
+      "province": "LPA"
+    },
+    {
+      "id": "420042800",
+      "name": "Escuela para Adultos Nº4 Juan Antonio Pérez",
+      "locality": "GENERAL ACHA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103409",
+      "name": "Extensión Áulica Nº 9 en General Acha de la Escuela para Adultos Nº 16",
+      "locality": "GENERAL ACHA",
+      "province": "LPA"
+    },
+    {
+      "id": "420040700",
+      "name": "Instituto La Inmaculada",
+      "locality": "GENERAL ACHA",
+      "province": "LPA"
+    },
+    {
+      "id": "420043500",
+      "name": "Colegio Secundario Crucero General Belgrano",
+      "locality": "GENERAL MANUEL J CAMPOS",
+      "province": "LPA"
+    },
+    {
+      "id": "420013700",
+      "name": "Centro Educativo Los Caldenes",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420015300",
+      "name": "Centro Educativo de Nivel Secundario Nº 3 Alberto R. Campo",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420088500",
+      "name": "Centro Politecnico Arturo Juan Ferrero - Servicio de Educación Profesional Secundaria- CPAJF",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420012700",
+      "name": "Colegio Santa Inés",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420013900",
+      "name": "Colegio Secundario Ciudad de General Pico",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420013400",
+      "name": "Colegio Secundario Don Eduardo de Chapeaurouge",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420061300",
+      "name": "Colegio Secundario Educadores Pampeanos",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420061200",
+      "name": "Colegio Secundario Juana Azurduy",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420061700",
+      "name": "Colegio Secundario Los Ranqueles",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420103900",
+      "name": "Colegio Secundario Plan Federal",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420061500",
+      "name": "Colegio Secundario Profesora Silvia Machicote",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420012900",
+      "name": "Colegio Secundario República de El Salvador",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420061600",
+      "name": "Colegio Secundario Río Atuel",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420009800",
+      "name": "Colegio Secundario Virginia Galletti de Amela",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420061400",
+      "name": "Colegio Secundario Zampieri y Quaglini",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420016100",
+      "name": "Escuela Normal Provincia de San Luis",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420010400",
+      "name": "Escuela Nuestra Señora de Luján",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420013800",
+      "name": "Escuela Provincial de Educación Técnica Nº 2",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420014400",
+      "name": "Escuela Provincial de Educación Técnica Nº 3",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420014700",
+      "name": "Escuela para Adultos Nº 2 “María Remedios del Valle, la Capitana de la Patria”",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420102600",
+      "name": "Escuela para Adultos Nº 8",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420014709",
+      "name": "Extensión Aulica N° 9 en General Pico de la Escuela para Adultos N° 2",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420013605",
+      "name": "Extensión Aulica Nº 1 en General Pico del Instituto Comercial Nocturno Doctor Carlos Lubetkin",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420014702",
+      "name": "Extensión Aulica Nº 2 en General Pico  de la Escuela para Adultos Nº 2",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420014703",
+      "name": "Extensión Aulica Nº 3 en General Pico  de la Escuela para Adultos Nº 2",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420014705",
+      "name": "Extensión Aulica Nº 5 en General Pico  de la Escuela para Adultos Nº 2",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420015302",
+      "name": "Extensión Áulica N° 1 en General Pico del C.E.N.S Nº 3",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420103406",
+      "name": "Extensión Áulica Nº 6 en General Pico de la Escuela para Adultos Nº 16",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420103407",
+      "name": "Extensión Áulica Nº 7 en General Pico de la Escuela para Adultos Nº 16",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420103408",
+      "name": "Extensión Áulica Nº 8 en General Pico de la Escuela para Adultos Nº 16",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420013600",
+      "name": "Instituto Comercial Nocturno Doctor Carlos Lubetkin",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420013500",
+      "name": "Instituto Nuestra Señora",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420012902",
+      "name": "Programa de Inclusión Educativa Vos Podés General Pico",
+      "locality": "GENERAL PICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420043900",
+      "name": "Colegio Secundario José Manuel Estrada",
+      "locality": "GENERAL SAN MARTIN",
+      "province": "LPA"
+    },
+    {
+      "id": "420103103",
+      "name": "Extensión Aulica Nº 3 en General San Martín de la Escuela para Adultos Nº 13",
+      "locality": "GENERAL SAN MARTIN",
+      "province": "LPA"
+    },
+    {
+      "id": "420085400",
+      "name": "Colegio Secundario Gobernador Duval",
+      "locality": "GOBERNADOR DUVAL",
+      "province": "LPA"
+    },
+    {
+      "id": "420042807",
+      "name": "Extensión Aulica Nº 4 en Gobernador Duval   de la Escuela para Adultos Nº 4",
+      "locality": "GOBERNADOR DUVAL",
+      "province": "LPA"
+    },
+    {
+      "id": "420062100",
+      "name": "Colegio Secundario Olga Cossettini",
+      "locality": "GUATRACHE",
+      "province": "LPA"
+    },
+    {
+      "id": "420039900",
+      "name": "Escuela Agrotécnica Guatraché",
+      "locality": "GUATRACHE",
+      "province": "LPA"
+    },
+    {
+      "id": "420103100",
+      "name": "Escuela para Adultos Nº 13",
+      "locality": "GUATRACHE",
+      "province": "LPA"
+    },
+    {
+      "id": "420043700",
+      "name": "Instituto Juan Bautista Alberdi",
+      "locality": "GUATRACHE",
+      "province": "LPA"
+    },
+    {
+      "id": "420062600",
+      "name": "Colegio Secundario Héroes de la Patria",
+      "locality": "INGENIERO LUIGGI",
+      "province": "LPA"
+    },
+    {
+      "id": "420008700",
+      "name": "Escuela Provincial de Comercio Mariano Moreno",
+      "locality": "INGENIERO LUIGGI",
+      "province": "LPA"
+    },
+    {
+      "id": "420104700",
+      "name": "Escuela para Adultos Nº 17",
+      "locality": "INGENIERO LUIGGI",
+      "province": "LPA"
+    },
+    {
+      "id": "420061900",
+      "name": "Colegio Secundario Alicia Moreau de Justo",
+      "locality": "INTENDENTE ALVEAR",
+      "province": "LPA"
+    },
+    {
+      "id": "420006600",
+      "name": "Escuela Provincial de Educación Técnica Nº 7 Profesor Héctor Fernando Fontaine",
+      "locality": "INTENDENTE ALVEAR",
+      "province": "LPA"
+    },
+    {
+      "id": "420102700",
+      "name": "Escuela para Adultos Nº 9",
+      "locality": "INTENDENTE ALVEAR",
+      "province": "LPA"
+    },
+    {
+      "id": "420103415",
+      "name": "Extensión Áulica N° 15 en Intendente Alvear de la Escuela para Adultos N° 16",
+      "locality": "INTENDENTE ALVEAR",
+      "province": "LPA"
+    },
+    {
+      "id": "420006800",
+      "name": "Instituto Heguy de La Sagrada Familia",
+      "locality": "INTENDENTE ALVEAR",
+      "province": "LPA"
+    },
+    {
+      "id": "420007500",
+      "name": "Instituto Nuestra Señora de Luján",
+      "locality": "INTENDENTE ALVEAR",
+      "province": "LPA"
+    },
+    {
+      "id": "420041600",
+      "name": "Escuela Provincial de Educación Técnica Nº 9 Josefa Miguel de Tubío",
+      "locality": "JACINTO ARAUZ",
+      "province": "LPA"
+    },
+    {
+      "id": "420103107",
+      "name": "Extensión Aulica Nº 7 en Jacinto Arauz  de la Escuela para Adultos Nº 13",
+      "locality": "JACINTO ARAUZ",
+      "province": "LPA"
+    },
+    {
+      "id": "420041100",
+      "name": "Instituto José Ingenieros",
+      "locality": "JACINTO ARAUZ",
+      "province": "LPA"
+    },
+    {
+      "id": "420072900",
+      "name": "Colegio Secundario La Adela",
+      "locality": "LA ADELA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022208",
+      "name": "Extensión Áulica Nº 8 en La Adela de la Escuela para Adultos Nº 1",
+      "locality": "LA ADELA",
+      "province": "LPA"
+    },
+    {
+      "id": "420091200",
+      "name": "Colegio Secundario La Humada",
+      "locality": "LA HUMADA",
+      "province": "LPA"
+    },
+    {
+      "id": "420102902",
+      "name": "Extensión Aulica Nº 2 en La Humada de la Escuela para Adultos Nº 11",
+      "locality": "LA HUMADA",
+      "province": "LPA"
+    },
+    {
+      "id": "420003900",
+      "name": "Colegio Secundario Modesto Caretto",
+      "locality": "LA MARUJA",
+      "province": "LPA"
+    },
+    {
+      "id": "420104703",
+      "name": "Extensión Áulica N° 3 en La Maruja de la Escuela para Adultos Nº 17",
+      "locality": "LA MARUJA",
+      "province": "LPA"
+    },
+    {
+      "id": "420091500",
+      "name": "Colegio Secundario La Reforma",
+      "locality": "LA REFORMA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103004",
+      "name": "Extensión Aulica N° 4 en La Reforma de la Escuela para Adultos N° 12",
+      "locality": "LA REFORMA",
+      "province": "LPA"
+    },
+    {
+      "id": "420042812",
+      "name": "Extensión Aulica Nº 9 en Limay Mahuida de la Escuela para Adultos Nº 4",
+      "locality": "LIMAY MAHUIDA",
+      "province": "LPA"
+    },
+    {
+      "id": "420020600",
+      "name": "Colegio Secundario Julio Neri Rubio",
+      "locality": "LONQUIMAY",
+      "province": "LPA"
+    },
+    {
+      "id": "420022207",
+      "name": "Extensión Áulica Nº 6 en Lonquimay de la Escuela para Adultos Nº 1",
+      "locality": "LONQUIMAY",
+      "province": "LPA"
+    },
+    {
+      "id": "420018303",
+      "name": "Extensión Áulica N° 3 en Loventue de la Escuela para Adultos N° 7",
+      "locality": "LOVENTUE",
+      "province": "LPA"
+    },
+    {
+      "id": "420021700",
+      "name": "Colegio Secundario Presidente Juan Domingo Perón",
+      "locality": "LUAN TORO",
+      "province": "LPA"
+    },
+    {
+      "id": "420018302",
+      "name": "Extensión Áulica N° 2 en Luan Toro de la Escuela para Adultos N° 7",
+      "locality": "LUAN TORO",
+      "province": "LPA"
+    },
+    {
+      "id": "420061800",
+      "name": "Colegio Secundario 20 de Noviembre",
+      "locality": "MACACHIN",
+      "province": "LPA"
+    },
+    {
+      "id": "420041300",
+      "name": "Escuela Provincial de Educación Técnica Nº 5",
+      "locality": "MACACHIN",
+      "province": "LPA"
+    },
+    {
+      "id": "420103104",
+      "name": "Extensión Aulica Nº 4 en Macachín de la Escuela para Adultos Nº 13",
+      "locality": "MACACHIN",
+      "province": "LPA"
+    },
+    {
+      "id": "420039500",
+      "name": "Instituto Manuel Belgrano",
+      "locality": "MACACHIN",
+      "province": "LPA"
+    },
+    {
+      "id": "420086901",
+      "name": "Ciclo Básico Rural con Itinerancia en Mauricio Mayer",
+      "locality": "MAURICIO MAYER",
+      "province": "LPA"
+    },
+    {
+      "id": "420061301",
+      "name": "Ciclo Básico Rural con Itinerancia en Metileo",
+      "locality": "METILEO",
+      "province": "LPA"
+    },
+    {
+      "id": "420102602",
+      "name": "Extensión Aulica Nº 2 en Metileo de la Escuela para Adultos Nº 8",
+      "locality": "METILEO",
+      "province": "LPA"
+    },
+    {
+      "id": "420014000",
+      "name": "Colegio Secundario General Martín Miguel de Güemes",
+      "locality": "MIGUEL CANE",
+      "province": "LPA"
+    },
+    {
+      "id": "420014707",
+      "name": "Extensión Aulica N° 7 en Miguel Cané  de la Escuela para Adultos Nº 2",
+      "locality": "MIGUEL CANE",
+      "province": "LPA"
+    },
+    {
+      "id": "420039700",
+      "name": "Colegio Secundario General José de San Martín",
+      "locality": "MIGUEL RIGLOS",
+      "province": "LPA"
+    },
+    {
+      "id": "420103105",
+      "name": "Extensión Aulica Nº 5 en Miguel Riglos de la Escuela para Adultos Nº 13",
+      "locality": "MIGUEL RIGLOS",
+      "province": "LPA"
+    },
+    {
+      "id": "420062001",
+      "name": "Ciclo Básico Rural con Itinerancia en Monte Nievas",
+      "locality": "MONTE NIEVAS",
+      "province": "LPA"
+    },
+    {
+      "id": "420023505",
+      "name": "Extensión Áulica Nº 3 en Monte Nievas de la Escuela para Adultos N° 3",
+      "locality": "MONTE NIEVAS",
+      "province": "LPA"
+    },
+    {
+      "id": "420003100",
+      "name": "Colegio Secundario República del Perú",
+      "locality": "PARERA",
+      "province": "LPA"
+    },
+    {
+      "id": "420102805",
+      "name": "Extensión Áulica Nº 2 en Parera de la Escuela para Adultos Nº 10",
+      "locality": "PARERA",
+      "province": "LPA"
+    },
+    {
+      "id": "420007701",
+      "name": "Ciclo Básico Rural con Itinerancia en Pichi Huinca",
+      "locality": "PICHI HUINCA",
+      "province": "LPA"
+    },
+    {
+      "id": "420104706",
+      "name": "Extensión Áulica N° 6 en Pichi Huinca de la Escuela para Adultos Nº 17",
+      "locality": "PICHI HUINCA",
+      "province": "LPA"
+    },
+    {
+      "id": "420091300",
+      "name": "Colegio Secundario Puelches",
+      "locality": "PUELCHES",
+      "province": "LPA"
+    },
+    {
+      "id": "420103002",
+      "name": "Extensión Aulica Nº 2 en Puelches de la Escuela para Adultos Nº 12",
+      "locality": "PUELCHES",
+      "province": "LPA"
+    },
+    {
+      "id": "420034600",
+      "name": "Colegio Secundario Jorge Walter Martinez Almudevar",
+      "locality": "PUELEN",
+      "province": "LPA"
+    },
+    {
+      "id": "420103001",
+      "name": "Extensión Aulica Nº 1 en Puelén de la Escuela para Adultos Nº 12",
+      "locality": "PUELEN",
+      "province": "LPA"
+    },
+    {
+      "id": "420100200",
+      "name": "Colegio Secundario Quehué",
+      "locality": "QUEHUE",
+      "province": "LPA"
+    },
+    {
+      "id": "420042808",
+      "name": "Extensión Aulica Nº 5 en Quehué  de la Escuela para Adultos Nº 4",
+      "locality": "QUEHUE",
+      "province": "LPA"
+    },
+    {
+      "id": "420062400",
+      "name": "Colegio Secundario Maria Ofelia Espósito",
+      "locality": "QUEMU QUEMU",
+      "province": "LPA"
+    },
+    {
+      "id": "420014706",
+      "name": "Extensión Aulica N° 6 en Quemú Quemú  de la Escuela para Adultos Nº 2",
+      "locality": "QUEMU QUEMU",
+      "province": "LPA"
+    },
+    {
+      "id": "420014200",
+      "name": "Instituto Amadeo Jacques",
+      "locality": "QUEMU QUEMU",
+      "province": "LPA"
+    },
+    {
+      "id": "420003101",
+      "name": "Ciclo Básico Rural con Itinerancia en Quetrequén",
+      "locality": "QUETREQUEN",
+      "province": "LPA"
+    },
+    {
+      "id": "420102811",
+      "name": "Extensión Áulica N° 5 en Quetrequen de la Escuela para Adultos N° 10",
+      "locality": "QUETREQUEN",
+      "province": "LPA"
+    },
+    {
+      "id": "420062500",
+      "name": "Colegio Secundario Elida Salas",
+      "locality": "RANCUL",
+      "province": "LPA"
+    },
+    {
+      "id": "420102801",
+      "name": "Extensión Áulica Nº 1 en Rancul de la Escuela para Adultos Nº 10",
+      "locality": "RANCUL",
+      "province": "LPA"
+    },
+    {
+      "id": "420002600",
+      "name": "Instituto Agrotécnico Rancúl",
+      "locality": "RANCUL",
+      "province": "LPA"
+    },
+    {
+      "id": "420002200",
+      "name": "Colegio Agropecuario Realicó",
+      "locality": "REALICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420062700",
+      "name": "Colegio Secundario Wiltralen",
+      "locality": "REALICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420002400",
+      "name": "Escuela Provincial de Educación Técnica Nº 6",
+      "locality": "REALICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420000600",
+      "name": "Escuela de Comercio Realicó",
+      "locality": "REALICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420102800",
+      "name": "Escuela para Adultos Nº 10",
+      "locality": "REALICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420103411",
+      "name": "Extensión Áulica Nº 11 en Realico de la Escuela para Adultos Nº 16",
+      "locality": "REALICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420002500",
+      "name": "Instituto Parroquial Sagrada Familia",
+      "locality": "REALICO",
+      "province": "LPA"
+    },
+    {
+      "id": "420036200",
+      "name": "Colegio Secundario Ramón Rodil",
+      "locality": "ROLON",
+      "province": "LPA"
+    },
+    {
+      "id": "420103108",
+      "name": "Extensión Áulica Nº 8 en Rolon de la Escuela para Adultos Nº 13",
+      "locality": "ROLON",
+      "province": "LPA"
+    },
+    {
+      "id": "420106701",
+      "name": "Ciclo Básico Rural con Itinerancia en Rucanelo",
+      "locality": "RUCANELO",
+      "province": "LPA"
+    },
+    {
+      "id": "420023504",
+      "name": "Extensión Áulica Nº 1 en Rucanelo de la Escuela para Adultos N° 3",
+      "locality": "RUCANELO",
+      "province": "LPA"
+    },
+    {
+      "id": "420076000",
+      "name": "Colegio Secundario El Bardino",
+      "locality": "SANTA ISABEL",
+      "province": "LPA"
+    },
+    {
+      "id": "420033900",
+      "name": "Colegio Secundario Santa Isabel",
+      "locality": "SANTA ISABEL",
+      "province": "LPA"
+    },
+    {
+      "id": "420102900",
+      "name": "Escuela para Adultos Nº 11",
+      "locality": "SANTA ISABEL",
+      "province": "LPA"
+    },
+    {
+      "id": "420029100",
+      "name": "Centro Educativo de Nivel Secundario Nº 2",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420104600",
+      "name": "Centro Provincial de Formación Profesional N° 3 - Servicio de Educación Profesional Secundaria-CPFP N°3 S,R",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029600",
+      "name": "Colegio Nocturno Héctor Ayax Guiñazú",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420031203",
+      "name": "Colegio Santo Tomás",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420061000",
+      "name": "Colegio Secundario 9 de Julio",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420045800",
+      "name": "Colegio Secundario Barrio Aeropuerto",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420030000",
+      "name": "Colegio Secundario Capitán General José de San Martín",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029400",
+      "name": "Colegio Secundario Ciudad de Santa Rosa",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060700",
+      "name": "Colegio Secundario Edgar Osvaldo Juan Morisoli",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029500",
+      "name": "Colegio Secundario General Manuel Belgrano",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060900",
+      "name": "Colegio Secundario Juan Ricardo Nervi",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420061100",
+      "name": "Colegio Secundario Juana Paula Manso",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420027800",
+      "name": "Colegio Secundario La Universidad Nacional de La Pampa",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060500",
+      "name": "Colegio Secundario Licenciada Mabel Peralbo",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060800",
+      "name": "Colegio Secundario Madre Teresa de Calcuta",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060200",
+      "name": "Colegio Secundario Marcelino Catrón",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060100",
+      "name": "Colegio Secundario Panguitruz Nger",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420092200",
+      "name": "Colegio Secundario Paulo Freire",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029900",
+      "name": "Colegio Secundario Polivalente de Arte",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060400",
+      "name": "Colegio Secundario Presidente Arturo Umberto Illia",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420023100",
+      "name": "Colegio Secundario Profesor Fernando Enrique Araoz",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060600",
+      "name": "Colegio Secundario Profesor Julio Alejandro Colombato",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022700",
+      "name": "Colegio Secundario Provincia de La Pampa",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420018500",
+      "name": "Colegio Secundario República Argentina",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420091000",
+      "name": "Colegio Secundario Santa Maria de las Pampas",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420060300",
+      "name": "Colegio Secundario Tomás Mason",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420076800",
+      "name": "Colegio Secundario Zona Norte",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420018900",
+      "name": "Colegio Universitario Liceo Informático II",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420074801",
+      "name": "Colegio Universitario Visión Tecnológica - Acuarela",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103800",
+      "name": "Colegio de Nivel Secundario en Barrio 1702 Viviendas",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420031100",
+      "name": "Escuela Adventista General José de San Martín",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420031000",
+      "name": "Escuela Agrotécnica Santa Rosa",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420030600",
+      "name": "Escuela Normal Clemente Jose Andrada",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029200",
+      "name": "Escuela Provincial Nocturna Aquiles José Regazzoli",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029300",
+      "name": "Escuela Provincial de Educación Técnica Nº 1",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022200",
+      "name": "Escuela para Adultos Nº 1",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103300",
+      "name": "Escuela para Adultos Nº 15 - Sede",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103400",
+      "name": "Escuela para Adultos Nº 16",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420019900",
+      "name": "Escuela para Adultos Nº 5",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420027900",
+      "name": "Escuela para Adultos Nº 6",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022002",
+      "name": "Extensión Aulica N° 2 en Santa Rosa de Instituto 1º de Mayo",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022203",
+      "name": "Extensión Aulica N° 3 en Santa Rosa de la Escuela para Adultos N° 1",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420019901",
+      "name": "Extensión Aulica Nº 1 en Santa Rosa  de la Escuela para Adultos Nº 5",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022001",
+      "name": "Extensión Áulica N° 1 en Santa Rosa de Instituto 1º de Mayo",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029601",
+      "name": "Extensión Áulica N° 1 en Santa Rosa del Colegio A. Guiñazú",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029602",
+      "name": "Extensión Áulica N° 2 en Santa Rosa del Colegio A. Guiñazú",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029603",
+      "name": "Extensión Áulica N° 3 en Santa Rosa del Colegio A. Guiñazú",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103404",
+      "name": "Extensión Áulica N° 4 en Santa Rosa de la Escuela para Adultos N° 16",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029605",
+      "name": "Extensión Áulica N° 5 en Santa Rosa del Colegio A. Guiñazú",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420027906",
+      "name": "Extensión Áulica N° 6 en Santa Rosa de la Escuela para Adultos N°6",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029606",
+      "name": "Extensión Áulica N° 6 en Santa Rosa del Colegio A. Guiñazú",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029201",
+      "name": "Extensión Áulica Nº 1 en Santa Rosa de la Escuela Provincial Nocturna Aquiles José Regazzoli",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022201",
+      "name": "Extensión Áulica Nº 1 en Santa Rosa de la Escuela para Adultos Nº 1",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103301",
+      "name": "Extensión Áulica Nº 1 en Santa Rosa de la Escuela para Adultos Nº 15 - La Amalia",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103401",
+      "name": "Extensión Áulica Nº 1 en Santa Rosa de la Escuela para Adultos Nº 16",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103410",
+      "name": "Extensión Áulica Nº 10 en Santa Rosa de la Escuela para Adultos Nº 16",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029202",
+      "name": "Extensión Áulica Nº 2 en Santa Rosa de la Escuela Provincial Nocturna Aquiles José Regazzoli",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022202",
+      "name": "Extensión Áulica Nº 2 en Santa Rosa de la Escuela para Adultos Nº 1",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103403",
+      "name": "Extensión Áulica Nº 3 en Santa Rosa de la Escuela para Adultos Nº 16",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029108",
+      "name": "Extensión Áulica Nº 7 en Santa Rosa del C.E.N.S. Nº 2",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022209",
+      "name": "Extensión Áulica Nº 9 en Santa Rosa de la Escuela para Adultos Nº   1",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420022000",
+      "name": "Instituto 1º de Mayo",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420027700",
+      "name": "Instituto A.P.P.A.D.",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420089100",
+      "name": "Instituto Crianza",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420027000",
+      "name": "Instituto Domingo Savio",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420025000",
+      "name": "Instituto María Auxiliadora",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420024500",
+      "name": "Instituto Pampeano de Enseñanza Media",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420092202",
+      "name": "Programa de Inclusión Educativa Vos Podés Santa Rosa",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420092300",
+      "name": "Servicio Educativo Domiciliario-Hospitalario",
+      "locality": "SANTA ROSA",
+      "province": "LPA"
+    },
+    {
+      "id": "420062101",
+      "name": "Ciclo Básico Rural Con Itinerancia en Colonia Santa Teresa",
+      "locality": "SANTA TERESA",
+      "province": "LPA"
+    },
+    {
+      "id": "420005801",
+      "name": "Ciclo Básico Rural con Itinerancia en Sarah",
+      "locality": "SARAH",
+      "province": "LPA"
+    },
+    {
+      "id": "420100100",
+      "name": "Colegio Secundario Speluzzi",
+      "locality": "SPELUZZI",
+      "province": "LPA"
+    },
+    {
+      "id": "420102603",
+      "name": "Extensión Aulica Nº 3 en Speluzzi de la Escuela para Adultos Nº 8",
+      "locality": "SPELUZZI",
+      "province": "LPA"
+    },
+    {
+      "id": "420025800",
+      "name": "Escuela Provincial de Educación Técnica Nº 8",
+      "locality": "TELEN",
+      "province": "LPA"
+    },
+    {
+      "id": "420103413",
+      "name": "Extensión Áulica N° 13, en Telen de la Escuela para Adultos N° 16",
+      "locality": "TELEN",
+      "province": "LPA"
+    },
+    {
+      "id": "420062800",
+      "name": "Colegio Secundario Claro en el Monte",
+      "locality": "TOAY",
+      "province": "LPA"
+    },
+    {
+      "id": "420093300",
+      "name": "Colegio Secundario Olga Orozco",
+      "locality": "TOAY",
+      "province": "LPA"
+    },
+    {
+      "id": "420103200",
+      "name": "Escuela para Adultos Nº 14",
+      "locality": "TOAY",
+      "province": "LPA"
+    },
+    {
+      "id": "420103412",
+      "name": "Extensión Áulica Nº 12 en Toay de la Escuela para Adultos Nº 16",
+      "locality": "TOAY",
+      "province": "LPA"
+    },
+    {
+      "id": "420022600",
+      "name": "Instituto Toay de Enseñanza Secundaria",
+      "locality": "TOAY",
+      "province": "LPA"
+    },
+    {
+      "id": "420092201",
+      "name": "Programa de Inclusión Educativa Vos Podés Toay",
+      "locality": "TOAY",
+      "province": "LPA"
+    },
+    {
+      "id": "420039701",
+      "name": "Ciclo Básico Rural Extensión Áulica en Anchorena",
+      "locality": "TOMAS M ANCHORENA",
+      "province": "LPA"
+    },
+    {
+      "id": "420061501",
+      "name": "Ciclo Básico Rural con Itinerancia en Trebolares",
+      "locality": "TREBOLARES",
+      "province": "LPA"
+    },
+    {
+      "id": "420102606",
+      "name": "Extensión Áulica N° 6 en Treborares de la Escuela para Adultos N° 8",
+      "locality": "TREBOLARES",
+      "province": "LPA"
+    },
+    {
+      "id": "420062900",
+      "name": "Colegio Secundario Héroes de Malvinas",
+      "locality": "TRENEL",
+      "province": "LPA"
+    },
+    {
+      "id": "420102601",
+      "name": "Extensión Aulica Nº 1 en Trenel de la Escuela para Adultos Nº 8",
+      "locality": "TRENEL",
+      "province": "LPA"
+    },
+    {
+      "id": "420007100",
+      "name": "Instituto 25 de Mayo",
+      "locality": "TRENEL",
+      "province": "LPA"
+    },
+    {
+      "id": "420020800",
+      "name": "Colegio Secundario Profesor Elpidio Oscar Pérez",
+      "locality": "URIBURU",
+      "province": "LPA"
+    },
+    {
+      "id": "420022206",
+      "name": "Extensión Áulica Nº 7 en Uriburu de la Escuela para Adultos Nº 1",
+      "locality": "URIBURU",
+      "province": "LPA"
+    },
+    {
+      "id": "420100000",
+      "name": "Colegio Secundario Vertiz",
+      "locality": "VERTIZ",
+      "province": "LPA"
+    },
+    {
+      "id": "420015301",
+      "name": "Extensión Áulica N° 2 en Vertiz del C.E.N.S Nº 3",
+      "locality": "VERTIZ",
+      "province": "LPA"
+    },
+    {
+      "id": "420023700",
+      "name": "Colegio Secundario Félix Romero",
+      "locality": "VICTORICA",
+      "province": "LPA"
+    },
+    {
+      "id": "420071800",
+      "name": "Colegio Secundario Leuvucó",
+      "locality": "VICTORICA",
+      "province": "LPA"
+    },
+    {
+      "id": "420018000",
+      "name": "Escuela Agrotécnica Florencio Ernesto Peirone",
+      "locality": "VICTORICA",
+      "province": "LPA"
+    },
+    {
+      "id": "420018300",
+      "name": "Escuela para Adultos Nº 7",
+      "locality": "VICTORICA",
+      "province": "LPA"
+    },
+    {
+      "id": "420103414",
+      "name": "Extensión Áulica N° 14 en Victorica de la Escuela para Adultos N° 16",
+      "locality": "VICTORICA",
+      "province": "LPA"
+    },
+    {
+      "id": "420025700",
+      "name": "Instituto San Juan Bosco",
+      "locality": "VICTORICA",
+      "province": "LPA"
+    },
+    {
+      "id": "420086900",
+      "name": "Colegio Secundario Héroes de Malvinas",
+      "locality": "VILLA MIRASOL",
+      "province": "LPA"
+    },
+    {
+      "id": "420023400",
+      "name": "Colegio Secundario Winifreda",
+      "locality": "WINIFREDA",
+      "province": "LPA"
+    },
+    {
+      "id": "420029104",
+      "name": "Extensión Áulica Nº 4 en Winifreda del C.E.N.S. Nº 2",
+      "locality": "WINIFREDA",
+      "province": "LPA"
+    }
+  ]
+}

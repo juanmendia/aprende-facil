@@ -5,6 +5,7 @@ import { bad, json, readJson } from "@/lib/http";
 import { cookieOptions, createSession, DEVICE_COOKIE, SESSION_COOKIE } from "@/lib/session";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { deviceLabelFromUserAgent } from "@/lib/device-label";
+import { accountIsOwner } from "@/lib/owner";
 
 export async function POST(request: Request) {
   if (!sameSiteWrite(request)) return bad("No se pudo vincular desde ese origen.", 403);
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
   const active = devices.filter((d) => !d.revoked_at);
   let deviceRowId = devices.find((d) => d.fingerprint === deviceId && !d.revoked_at)?.id;
   if (!deviceRowId) {
-    if (active.length >= 2) {
+    if (active.length >= 2 && !(await accountIsOwner(link.account_id))) {
       return json(
         {
           error: "La cuenta ya tiene 2 dispositivos. No se puede vincular un tercero.",

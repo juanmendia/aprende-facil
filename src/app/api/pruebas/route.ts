@@ -64,8 +64,8 @@ export async function POST(request: Request) {
   const subject = String(form.get("subject") ?? "").trim();
   const instance = String(form.get("instance") ?? "").trim();
   const file = form.get("image");
-  if (!jurisdiction || !locality || !school || !year || !subject || !instance) {
-    return bad("Completá provincia, localidad, colegio, año, materia e instancia.");
+  if (!jurisdiction || !year || !subject || !instance) {
+    return bad("Completá provincia, año, materia e instancia.");
   }
   if (!(file instanceof File)) return bad("Falta la foto de la prueba.");
   if (file.size > PHOTO_MAX_BYTES) return bad("La imagen es demasiado pesada.");

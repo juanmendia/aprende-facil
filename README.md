@@ -29,6 +29,7 @@ Sin `DATABASE_URL`, el desarrollo local usa PGlite en `.pglite/`. Ese modo no se
    - `OWNER_EMAIL`: correo del dueño.
    - `OWNER_INITIAL_PASSWORD`: contraseña inicial del dueño. En el primer ingreso se guarda el hash y después se puede cambiar desde el panel.
    - `NEXT_PUBLIC_APP_URL`: URL pública de la app en Vercel.
+   - `RESEND_API_KEY` y `EMAIL_FROM` para mandar el link de «olvidé mi contraseña» por correo. Si el envío falla, el pedido queda en `/dueno` para reenviarlo. El link del dueño no se muestra en `/dueno`.
    - `PREVIAS_ACCESS_UNTIL`: fecha `YYYY-MM-DD` en hora argentina. Mientras esa fecha no haya pasado, las compras y habilitaciones de la temporada de materias pendientes / Escuela de Verano vencen ese día a las 23:59:59, salvo que compra + 15 días sea posterior.
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_STORAGE_BUCKET` si usás el bucket. El bucket por defecto es `exam-photos`.
    - `MP_ACCESS_TOKEN` si vas a cobrar con Mercado Pago. Sin ese valor, el checkout crea una orden pendiente y el dueño puede otorgar un acceso de prueba.

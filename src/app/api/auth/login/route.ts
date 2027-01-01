@@ -1,7 +1,7 @@
 import { sql } from "@/lib/db";
 import { bad, json, readJson } from "@/lib/http";
 import { openFamilySession } from "@/lib/family-auth";
-import { normalizeEmail, ownerEmailRegistered } from "@/lib/owner";
+import { authenticateOwnerLogin, normalizeEmail, openOwnerSession, ownerEmailRegistered } from "@/lib/owner";
 import { verifyPassword } from "@/lib/password";
 import { applyRuntimeSecrets } from "@/lib/runtime-secrets";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
@@ -15,9 +15,15 @@ export async function POST(request: Request) {
   const deviceId = body?.deviceId?.trim() ?? "";
   if (!email || !password || !deviceId) return bad("Faltan el correo, la contraseña o el dispositivo.");
 
+  if (await ownerEmailRegistered(email)) {
+    const checked = await authenticateOwnerLogin(email, password);
+    if (!checked.ok) return bad(checked.error, checked.status);
+    await openOwnerSession(checked.email, deviceId, "", request.headers.get("user-agent") ?? "");
+    return json({ ok: true, role: "padre", owner: true });
+  }
+
   const overall = await rateLimit("family-login:all", 40, 60_000);
   if (!overall.ok) return bad("Demasiados intentos. Esperá unos minutos.", 429);
-  if (await ownerEmailRegistered(email)) return bad("Correo o contraseña incorrectos.", 401);
 
   const rows = await sql<{ password_hash: string }>("select password_hash from family_credentials where email = $1", [
     email,

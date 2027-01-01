@@ -170,6 +170,91 @@ export function hintLeaksSpokenAnswer(hint: string, answer: string) {
   return false;
 }
 
+export function hintSequenceWords(hint: string) {
+  return fold(hint)
+    .replace(/\$[^$]*\$/g, " expr ")
+    .replace(/[^a-zñ0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((token) => token.length > 1 && !STOPWORDS.has(token));
+}
+
+export function hintWordSequences(hint: string, size = 5) {
+  const words = hintSequenceWords(hint);
+  const sequences: string[] = [];
+  for (let i = 0; i <= words.length - size; i++) sequences.push(words.slice(i, i + size).join(" "));
+  return sequences;
+}
+
+export function repeatedHintSequences(
+  rows: { topicId: string; hint: string }[],
+  size = 5,
+  topicLimit = 3,
+  corpusLimit = 8,
+) {
+  const topicCounts = new Map<string, Map<string, number>>();
+  const corpusCounts = new Map<string, number>();
+  for (const row of rows) {
+    const seen = new Set(hintWordSequences(row.hint, size));
+    const topic = topicCounts.get(row.topicId) ?? new Map<string, number>();
+    for (const sequence of seen) {
+      topic.set(sequence, (topic.get(sequence) ?? 0) + 1);
+      corpusCounts.set(sequence, (corpusCounts.get(sequence) ?? 0) + 1);
+    }
+    topicCounts.set(row.topicId, topic);
+  }
+  const problems: { scope: string; sequence: string; count: number }[] = [];
+  for (const [topicId, counts] of topicCounts) {
+    for (const [sequence, count] of counts) {
+      if (count > topicLimit) problems.push({ scope: topicId, sequence, count });
+    }
+  }
+  for (const [sequence, count] of corpusCounts) {
+    if (count > corpusLimit) problems.push({ scope: "corpus", sequence, count });
+  }
+  return problems;
+}
+
+export function hintFinalClauseLacksItemData(hint: string, statement: string) {
+  const clauses = hint.split(/[,;:.!?]+/).map((part) => part.trim()).filter(Boolean);
+  const clause = clauses.at(-1) ?? hint;
+  if (/\d/.test(clause) || /\$[^$]+\$/.test(clause) || wordsToDigits(clause) != null) return false;
+  if (/\b(medio|medios|tercio|tercios|cuarto|cuartos|quinto|quintos|sexto|sextos|septimo|septimos|octavo|octavos|noveno|novenos|decimo|decimos)\b/.test(fold(clause))) return false;
+  if (/(?<!\p{L})[xyzntf](?!\p{L})/u.test(fold(clause))) return false;
+  const statementWords = new Set(hintSequenceWords(statement));
+  if (hintSequenceWords(clause).some((word) => statementWords.has(word))) return false;
+  const folded = fold(clause);
+  const mathStep = /\b(suma|suman|resta|restan|multiplica|multiplican|divide|dividen|reemplaza|reemplazan|factor|numerador|numeradores|denominador|coeficiente|coeficientes|ecuacion|ecuaciones|exponente|fraccion|inverso|pendiente|ordenada|potencia|limite|derivada)\b/;
+  if (mathStep.test(folded)) return false;
+  const metacognitive = /\b(procedimiento|revisa|comproba|verifica|pensa|recorda|segui|continua|intenta|volve|fijate|lee|rele|enunciado|consigna)\b/;
+  return metacognitive.test(folded);
+}
+
+function wordOverlap(left: string, right: string) {
+  const a = new Set(contentWords(left));
+  const b = new Set(contentWords(right));
+  if (!a.size || !b.size) return 0;
+  let shared = 0;
+  for (const word of a) if (b.has(word)) shared += 1;
+  return shared / (a.size + b.size - shared);
+}
+
+export function briefHintsNearlyEqual(hints: string[], threshold = 0.6) {
+  const brief = hints.filter((hint) => contentWordCount(hint) <= 6);
+  if (brief.length < 3) return false;
+  for (let i = 0; i < brief.length; i++) {
+    for (let j = i + 1; j < brief.length; j++) {
+      for (let k = j + 1; k < brief.length; k++) {
+        const close =
+          wordOverlap(brief[i], brief[j]) >= threshold &&
+          wordOverlap(brief[i], brief[k]) >= threshold &&
+          wordOverlap(brief[j], brief[k]) >= threshold;
+        if (close) return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function repeatedExplanationSentences(text: string, limit = 1) {
   const counts = new Map<string, number>();
   for (const sentence of text.split(/[.!?]+/)) {
