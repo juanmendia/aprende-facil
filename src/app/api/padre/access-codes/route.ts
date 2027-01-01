@@ -2,16 +2,18 @@ import { requireAuth } from "@/lib/session";
 import { sql } from "@/lib/db";
 import { bad, json, readJson } from "@/lib/http";
 import { sameSiteWrite } from "@/lib/rate-limit";
-import { deliverAccessCode, issueAccessCode, whatsappHref, accessMailText } from "@/lib/access-code";
+import { deliverAccessCode, issueAccessCode, whatsappHref, accessMailText, purgeExpiredAccessCodePlain } from "@/lib/access-code";
+import { findMatchingStudent, type StudentInput } from "@/lib/students";
 import { getTopic } from "@/lib/catalog";
 
 export async function GET(request: Request) {
   const gate = await requireAuth(request, "padre");
   if ("error" in gate && gate.error) return gate.error;
   if (!gate.auth?.owner) return bad("Solo el dueño puede ver los códigos de acceso.", 403);
+  await purgeExpiredAccessCodePlain();
 
-  const pending = await sql<{ id: string; email: string; amount_ars: number; created_at: string; quote_json: string }>(
-    `select o.id, a.email, o.amount_ars, o.created_at, o.quote_json
+  const pending = await sql<{ id: string; account_id: string; email: string; amount_ars: number; created_at: string; quote_json: string; student_id: string | null }>(
+    `select o.id, o.account_id, a.email, o.amount_ars, o.created_at, o.quote_json, o.student_id
        from orders o join accounts a on a.id = o.account_id
       where o.status = 'pending'
       order by o.created_at desc
@@ -57,12 +59,27 @@ export async function GET(request: Request) {
   }
 
   return json({
-    pending: pending.map((order) => ({
-      id: order.id,
-      email: order.email,
-      amount: order.amount_ars,
-      createdAt: order.created_at,
-      topics: ((JSON.parse(order.quote_json) as { topicIds?: string[] }).topicIds ?? []).map((id) => getTopic(id)?.title ?? id),
+    pending: await Promise.all(pending.map(async (order) => {
+      const quote = JSON.parse(order.quote_json) as { topicIds?: string[]; pendingStudent?: StudentInput };
+      const topicIds = quote.topicIds ?? [];
+      let studentId = order.student_id;
+      if (!studentId && quote.pendingStudent) {
+        studentId = (await findMatchingStudent(order.account_id, quote.pendingStudent))?.id ?? null;
+      }
+      const owned = studentId
+        ? (await sql<{ topic_id: string }>(
+            "select topic_id from entitlements where student_id = $1 and valid_until > now()",
+            [studentId],
+          )).filter((row) => topicIds.includes(row.topic_id))
+        : [];
+      return {
+        id: order.id,
+        email: order.email,
+        amount: order.amount_ars,
+        createdAt: order.created_at,
+        topics: topicIds.map((id) => getTopic(id)?.title ?? id),
+        warning: owned.length ? "Algunos temas de esta orden ya están vigentes. Al aprobar no se duplican." : null,
+      };
     })),
     codes,
   });

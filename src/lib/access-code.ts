@@ -55,7 +55,7 @@ export async function issueAccessCode(accountId: string, validUntil: string, reg
       [accountId],
     )
   )[0];
-  const keep = !regenerate && current?.access_code_hash && current.access_code_plain;
+  const keep = !regenerate && Boolean(current?.access_code_hash && current.access_code_plain);
   const code = keep ? current.access_code_plain! : generateAccessCode();
   const hash = keep ? current.access_code_hash! : await hashPassword(code);
   const until =
@@ -102,6 +102,27 @@ export async function deliverAccessCode(input: {
     added: input.added,
   });
   const emailed = await sendMail(input.email, "Tu código de acceso de Aprende Fácil", text);
-  await sql("update accounts set access_mail_status = $2 where id = $1", [input.accountId, emailed ? "sent" : "failed"]);
+  await sql(
+    "update accounts set access_mail_status = $2, access_code_mailed_at = case when $2 = 'sent' then now() else access_code_mailed_at end where id = $1",
+    [input.accountId, emailed ? "sent" : "failed"],
+  );
+  await purgeExpiredAccessCodePlain();
   return { emailed, text, topics };
+}
+
+export async function purgeExpiredAccessCodePlain() {
+  await sql(
+    `update accounts
+        set access_code_plain = null
+      where access_code_plain is not null
+        and (
+          access_code_until is null
+          or access_code_until <= now()
+          or (
+            access_mail_status = 'sent'
+            and access_code_mailed_at is not null
+            and access_code_mailed_at <= now() - interval '7 days'
+          )
+        )`,
+  );
 }

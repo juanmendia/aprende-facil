@@ -80,6 +80,23 @@ export async function updateStudent(accountId: string, studentId: string, input:
   return studentForAccount(accountId, studentId);
 }
 
+export function normalizeStudentName(name: string) {
+  return name.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+export async function findMatchingStudent(accountId: string, input: StudentInput) {
+  const wanted = normalizeStudent(input, input.name?.trim() || "Alumno");
+  const students = await listStudents(accountId);
+  return (
+    students.find(
+      (student) =>
+        normalizeStudentName(student.name) === normalizeStudentName(wanted.name) &&
+        student.canonical_year === wanted.canonicalYear &&
+        student.jurisdiction === wanted.jurisdiction,
+    ) ?? null
+  );
+}
+
 export async function studentForAccount(accountId: string, studentId: string) {
   return (
     await sql<Student>(

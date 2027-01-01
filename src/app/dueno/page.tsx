@@ -6,7 +6,7 @@ import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
 
 type ResetRequest = { id: string; email: string; url: string | null; owner: boolean; kind?: string; expiresAt: string };
-type PendingOrder = { id: string; email: string; amount: number; topics: string[] };
+type PendingOrder = { id: string; email: string; amount: number; topics: string[]; warning?: string | null };
 type AccessRow = { accountId: string; email: string; code: string | null; validUntil: string | null; mailStatus: string | null; topics: string[]; whatsapp: string; text: string };
 type FamilyDevice = { id: string; name: string; createdAt: string; lastSeenAt: string; revoked: boolean };
 type FamilyLookup = {
@@ -143,7 +143,13 @@ export default function OwnerLoginPage() {
     setPendingOrders((current) => current.filter((order) => order.id !== orderId));
     const refreshed = await fetch("/api/padre/access-codes", { headers: deviceHeaders() }).then((item) => item.json());
     setCodes(refreshed.codes ?? []);
-    setResendMsg(data.emailed ? "Orden aprobada y código enviado." : "Orden aprobada. El mail no salió: el código quedó visible.");
+    setResendMsg(
+      data.warning
+        ? data.warning
+        : data.emailed
+          ? "Orden aprobada y código enviado."
+          : "Orden aprobada. El mail no salió: el código quedó visible.",
+    );
   }
 
   async function codeAction(accountId: string, action: "resend" | "regenerate") {
@@ -281,6 +287,7 @@ export default function OwnerLoginPage() {
               <article key={order.id} className="rounded-2xl bg-card p-4 text-sm">
                 <p className="break-words font-semibold">{order.email} · ${order.amount}</p>
                 <p className="break-words text-muted">{order.topics.join(" · ")}</p>
+                {order.warning && <p className="mt-1 text-sm text-terra">{order.warning}</p>}
                 <button className="mt-3 min-h-11 rounded-xl bg-ink px-4 text-white" onClick={() => approve(order.id)}>Aprobar orden</button>
               </article>
             ))}
@@ -291,7 +298,7 @@ export default function OwnerLoginPage() {
             {codes.map((item) => (
               <article key={item.accountId} className="rounded-2xl bg-card p-4 text-sm">
                 <p className="break-all font-semibold">{item.email}</p>
-                <p className="mt-1 text-lg font-semibold">{item.code}</p>
+                <p className="mt-1 text-lg font-semibold">{item.code ?? "El código ya no está visible. Regeneralo si hace falta reenviarlo."}</p>
                 <p className="break-words text-muted">{item.topics.join(" · ")}</p>
                 <p className="text-muted">{item.mailStatus === "sent" ? "Mail enviado" : "Mail pendiente"}</p>
                 <div className="mt-3 flex flex-wrap gap-2">

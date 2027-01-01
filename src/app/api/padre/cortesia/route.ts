@@ -52,7 +52,15 @@ export async function POST(request: Request) {
     if (!order) return bad("Orden no encontrada.", 404);
     const credited = await creditOrder(order.id, order.account_id);
     if (!credited || credited.alreadyPaid || !credited.validUntil) {
-      return json({ ok: true, credited: credited?.credited ?? [], validUntil: credited?.validUntil ?? null });
+      return json({
+        ok: true,
+        credited: credited?.credited ?? [],
+        alreadyOwned: credited?.alreadyOwned ?? [],
+        validUntil: credited?.validUntil ?? null,
+        warning: credited?.alreadyOwned?.length
+          ? "Algunos temas ya estaban vigentes. No se duplicaron los accesos."
+          : null,
+      });
     }
     const account = (
       await sql<{ email: string; access_code_hash: string | null }>(
@@ -66,7 +74,7 @@ export async function POST(request: Request) {
       accountId: order.account_id,
       email: account?.email ?? "",
       code: issued.code,
-      topicIds: credited.credited,
+      topicIds: [...credited.credited, ...credited.alreadyOwned],
       validUntil: issued.validUntil,
       added: hadCode,
     });
@@ -76,6 +84,10 @@ export async function POST(request: Request) {
       validUntil: issued.validUntil,
       code: issued.code,
       emailed: delivered.emailed,
+      alreadyOwned: credited.alreadyOwned,
+      warning: credited.alreadyOwned.length
+        ? "Algunos temas ya estaban vigentes. No se duplicaron los accesos."
+        : null,
     });
   }
 

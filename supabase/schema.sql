@@ -23,6 +23,7 @@ create table if not exists accounts (
   access_code_plain text,
   access_code_until timestamptz,
   access_mail_status text,
+  access_code_mailed_at timestamptz,
   account_kind text not null default 'familia',
   created_at timestamptz not null default now()
 );
@@ -197,5 +198,6 @@ insert into schema_migrations (name) values
   ('006_photo_storage.sql'),
   ('007_password_resets.sql'),
   ('008_access_codes.sql'),
-  ('009_students.sql')
+  ('009_students.sql'),
+  ('010_checkout_privacy.sql')
 on conflict (name) do nothing;
