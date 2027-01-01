@@ -3,35 +3,70 @@ import { bad, json } from "@/lib/http";
 import { fetchMpPayment, mpReady, mpWebhookSecret, verifyMpSignature } from "@/lib/mercadopago";
 import { approveAndDeliverOrder } from "@/lib/orders";
 
+type MpNotification = {
+  type?: unknown;
+  topic?: unknown;
+  action?: unknown;
+  resource?: unknown;
+  data?: { id?: unknown };
+};
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+}
+
 export async function POST(request: Request) {
   const url = new URL(request.url);
-  let body: { type?: string; topic?: string; action?: string; data?: { id?: string | number } } | null = null;
+  let body: MpNotification = {};
   try {
-    body = (await request.json()) as { type?: string; topic?: string; action?: string; data?: { id?: string | number } };
+    const raw = await request.text();
+    const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
+    if (contentType.includes("application/x-www-form-urlencoded")) {
+      const form = new URLSearchParams(raw);
+      body = { type: form.get("type"), topic: form.get("topic"), resource: form.get("resource") };
+    } else if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed as MpNotification;
+    }
   } catch {
-    body = null;
+    // Las notificaciones IPN pueden traer todos los datos en la URL.
+    body = {};
   }
 
+  const eventType = (
+    url.searchParams.get("type") ||
+    url.searchParams.get("topic") ||
+    text(body.type) ||
+    text(body.topic)
+  ).trim().toLowerCase();
+
+  // MP solo define el id del pago en data.id o en el recurso IPN; body.id identifica la notificación.
+  const resource = eventType === "payment" ? text(body.resource) : "";
   const dataId =
     url.searchParams.get("data.id")?.trim() ||
     url.searchParams.get("id")?.trim() ||
-    (body?.data?.id != null ? String(body.data.id).trim() : "");
+    text(body.data?.id) ||
+    (/^[a-zA-Z0-9_-]+$/.test(resource) ? resource : "");
 
-  const verified = verifyMpSignature({
-    signatureHeader: request.headers.get("x-signature"),
-    requestId: request.headers.get("x-request-id"),
-    dataId,
-    secret: mpWebhookSecret(),
-  });
-  if (!verified.ok) {
-    return bad("Firma de webhook inválida.", 401);
+  const secret = mpWebhookSecret();
+  if (secret) {
+    const verified = verifyMpSignature({
+      signatureHeader: request.headers.get("x-signature"),
+      requestId: request.headers.get("x-request-id"),
+      dataId,
+      secret,
+    });
+    if (!verified.ok) {
+      return bad("Firma de webhook inválida.", 401);
+    }
   }
+  // Sin secreto configurado, la notificación solo sirve como aviso:
+  // el pago se consulta siempre a la API de Mercado Pago con nuestro token.
 
-  const eventType = (url.searchParams.get("type") || url.searchParams.get("topic") || body?.type || body?.topic || "").toLowerCase();
   if (eventType && eventType !== "payment") {
     return json({ ok: true, ignored: true });
   }
-  if (!dataId || !mpReady()) {
+  if (!dataId || !mpReady() || !/^[a-zA-Z0-9_-]+$/.test(dataId)) {
     return json({ ok: true, ignored: true });
   }
 

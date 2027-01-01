@@ -10,6 +10,23 @@ import { isChunkLoadFailure } from "./prefetch-guard.ts";
 import { closeLocalDb, sql } from "./db.ts";
 import { randomId, sha256 } from "./crypto.ts";
 
+async function stopServer(child: ChildProcess | undefined) {
+  if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return;
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, 5000);
+    child.once("exit", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    try {
+      process.kill(-child.pid!, "SIGTERM");
+    } catch {
+      clearTimeout(timer);
+      resolve();
+    }
+  });
+}
+
 const read = (file: string) => readFileSync(file, "utf8");
 
 function signMp(dataId: string, requestId: string, ts: number, secret: string) {
@@ -254,6 +271,7 @@ describe("Mercado Pago: integración con API mockeada", () => {
       stdio: "ignore",
       detached: true,
     });
+    let unsignedServer: ChildProcess | undefined;
     const ownerCookie = `af_session=${signSession(ownerToken, sessionSecret)}; af_device=owner-mp-device`;
 
     async function sendWebhook(paymentId: string, overrideSig?: string) {
@@ -440,8 +458,118 @@ describe("Mercado Pago: integración con API mockeada", () => {
       const rejOrder = await (await fetch(`${base}/api/checkout/orden?orden=${rejCreated.orderId}&vista=${rejVista}`)).json();
       assert.equal(rejOrder.status, "rejected");
       assert.equal(rejOrder.mpStatus, "rejected");
+
+      // 10. Con secreto configurado, IPN sin firma o con firma inválida -> 401
+      const unsignedIpn = await fetch(base + "/api/mp/webhook?topic=payment&id=pay-ok-1", { method: "POST" });
+      assert.equal(unsignedIpn.status, 401);
+      const invalidIpn = await fetch(base + "/api/mp/webhook?topic=payment&id=pay-ok-1", {
+        method: "POST",
+        headers: { "x-signature": "ts=1700000000,v1=deadbeef", "x-request-id": "req-invalid" },
+      });
+      assert.equal(invalidIpn.status, 401);
+
+      const newOrder = async (suffix: string) => {
+        const response = await fetch(base + "/api/checkout/create", {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: base },
+          body: JSON.stringify({ subject: "MAT", canonicalYear: 9, topicIds: [topicId], method: "mp", email: "ipn-" + suffix + "-" + run + "@example.test" }),
+        });
+        assert.equal(response.status, 200);
+        const data = await response.json();
+        const vista = new URL(base + data.orderUrl).searchParams.get("vista") ?? "";
+        return { id: data.orderId as string, amount: data.amount as number, vista };
+      };
+      const ipnOrder = await newOrder("a");
+      const webOrder = await newOrder("b");
+
+      // Reiniciar sin secreto, con la misma base local y la misma API mockeada.
+      await stopServer(server);
+      const ipnBase = "http://127.0.0.1:" + port;
+      unsignedServer = spawn("npx", ["next", "dev", "--turbopack", "-p", String(port)], {
+        env: {
+          ...process.env,
+          NODE_ENV: "development",
+          SESSION_SECRET: sessionSecret,
+          MP_ACCESS_TOKEN: "TEST-mock-token",
+          MP_PUBLIC_CHECKOUT: "true",
+          MP_WEBHOOK_SECRET: "",
+          MP_API_BASE_URL: mpBase,
+          TRANSFER_ALIAS: "alias.prueba",
+          TRANSFER_HOLDER: "Titular",
+        },
+        stdio: "ignore",
+        detached: true,
+      });
+      await waitForServer(ipnBase);
+
+      const notify = async (query: string, payload?: unknown) => {
+        const response = await fetch(ipnBase + "/api/mp/webhook" + query, {
+          method: "POST",
+          ...(payload === undefined ? {} : { headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }),
+        });
+        assert.equal(response.status, 200);
+        return response.json();
+      };
+      const state = async (o: { id: string; vista: string }) =>
+        (await fetch(ipnBase + "/api/checkout/orden?orden=" + o.id + "&vista=" + o.vista)).json();
+
+      const setPayment = (id: string, o: { id: string; amount: number }, overrides: Record<string, unknown> = {}) => {
+        mockPayments.set(id, {
+          id,
+          status: "approved",
+          status_detail: "accredited",
+          external_reference: o.id,
+          currency_id: "ARS",
+          transaction_amount: o.amount,
+          ...overrides,
+        });
+      };
+
+      assert.deepEqual(await notify("?topic=payment&id=123", { id: "123", status: "approved", external_reference: ipnOrder.id }), { ok: true, ignored: true });
+      assert.deepEqual(await notify("?topic=payment&id=..", undefined), { ok: true, ignored: true });
+      assert.equal((await state(ipnOrder)).status, "pending");
+
+      setPayment("ipn-1", ipnOrder, { status: "pending" });
+      assert.equal((await notify("?topic=payment&id=ipn-1", { topic: "payment", resource: "ipn-1", status: "approved" })).credited, false);
+
+      setPayment("ipn-1", ipnOrder, { transaction_amount: ipnOrder.amount - 1 });
+      assert.equal((await notify("?topic=payment&id=ipn-1")).reason, "mismatch");
+      setPayment("ipn-1", ipnOrder, { currency_id: "USD" });
+      assert.equal((await notify("?topic=payment&id=ipn-1")).reason, "mismatch");
+      setPayment("ipn-1", ipnOrder, { external_reference: "ord_inexistente" });
+      assert.deepEqual(await notify("?topic=payment&id=ipn-1", { external_reference: ipnOrder.id }), { ok: true, ignored: true });
+      setPayment("ipn-1", ipnOrder, { external_reference: "" });
+      assert.deepEqual(await notify("?topic=payment&id=ipn-1"), { ok: true, ignored: true });
+      setPayment("ipn-1", ipnOrder, { status: "pending" });
+      assert.equal((await state(ipnOrder)).status, "pending");
+
+      setPayment("ipn-1", ipnOrder);
+      assert.deepEqual(await notify("?topic=merchant_order&id=ipn-1"), { ok: true, ignored: true });
+      assert.deepEqual(await notify("", { topic: "merchant_order", resource: "ipn-1" }), { ok: true, ignored: true });
+      assert.equal((await state(ipnOrder)).status, "pending");
+
+      assert.equal((await notify("?topic=payment&id=ipn-1")).credited, true);
+      assert.equal((await state(ipnOrder)).status, "paid");
+      const repeated = await notify("", { topic: "payment", resource: "ipn-1" });
+      assert.equal(repeated.credited, false);
+      assert.equal(repeated.alreadyPaid, true);
+
+      setPayment("ipn-2", webOrder);
+      assert.equal((await notify("?type=payment&data.id=ipn-2", { type: "payment", data: { id: "ipn-2" } })).credited, true);
+      assert.equal((await state(webOrder)).status, "paid");
+      assert.equal((await notify("", { type: "payment", data: { id: "ipn-2" } })).alreadyPaid, true);
+
+      const ownerIpn = await (
+        await fetch(ipnBase + "/api/padre/access-codes", {
+          headers: { cookie: ownerCookie, "x-device-id": "owner-mp-device" },
+        })
+      ).json();
+      const ipnCodes = ownerIpn.codes.filter((c: { email: string }) => c.email === "ipn-a-" + run + "@example.test");
+      assert.equal(ipnCodes.length, 1);
+      assert.ok(ipnCodes[0].code);
     } finally {
       mockMp.close();
+      await stopServer(unsignedServer);
       if (server.pid) {
         try {
           process.kill(-server.pid, "SIGTERM");
