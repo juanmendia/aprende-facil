@@ -13,6 +13,8 @@ export async function POST(request: Request) {
     confirm?: string;
     displayName?: string;
     deviceId?: string;
+    accountKind?: string;
+    student?: { name?: string; jurisdiction?: string; canonicalYear?: number; orientation?: string; school?: string };
   }>(request);
   const email = normalizeEmail(body?.email ?? "");
   const password = body?.password ?? "";
@@ -36,5 +38,15 @@ export async function POST(request: Request) {
   if (!inserted[0]) return bad("Ese correo ya tiene una cuenta. Ingresá con tu contraseña.");
   const opened = await openFamilySession(email, body?.displayName ?? "", deviceId, request.headers.get("user-agent") ?? "");
   if ("error" in opened) return json({ error: opened.error, code: "code" in opened ? opened.code : undefined }, opened.status);
-  return json({ ok: true, role: "padre", displayName: opened.account.display_name });
+  const kind = body?.accountKind === "alumno" ? "alumno" : "familia";
+  await sql("update accounts set account_kind = $2 where id = $1", [opened.account.id, kind]);
+  const { createStudent, listStudents, updateStudent } = await import("@/lib/students");
+  const existingStudents = await listStudents(opened.account.id);
+  const fallback = body?.displayName?.trim() || body?.student?.name || "Alumno";
+  if (!existingStudents.length) {
+    await createStudent(opened.account.id, body?.student ?? {}, fallback);
+  } else if (body?.student) {
+    await updateStudent(opened.account.id, existingStudents[0].id, { ...body.student, name: body.student.name || fallback });
+  }
+  return json({ ok: true, role: "padre", displayName: opened.account.display_name, accountKind: kind });
 }

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
 
-type ResetRequest = { id: string; email: string; url: string | null; owner: boolean; expiresAt: string };
+type ResetRequest = { id: string; email: string; url: string | null; owner: boolean; kind?: string; expiresAt: string };
+type PendingOrder = { id: string; email: string; amount: number; topics: string[]; warning?: string | null };
+type AccessRow = { accountId: string; email: string; code: string | null; validUntil: string | null; mailStatus: string | null; topics: string[]; whatsapp: string; text: string };
 type FamilyDevice = { id: string; name: string; createdAt: string; lastSeenAt: string; revoked: boolean };
 type FamilyLookup = {
   email: string;
@@ -32,6 +34,8 @@ export default function OwnerLoginPage() {
   const [familyMsg, setFamilyMsg] = useState("");
   const [familyBusy, setFamilyBusy] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
+  const [codes, setCodes] = useState<AccessRow[]>([]);
 
   useEffect(() => {
     fetch("/api/me", { headers: deviceHeaders() })
@@ -39,13 +43,18 @@ export default function OwnerLoginPage() {
       .then((data) => {
         if (data.authenticated && data.owner) {
           setOwner(true);
-          return fetch("/api/padre/password-requests", { headers: deviceHeaders() });
+          return Promise.all([
+            fetch("/api/padre/password-requests", { headers: deviceHeaders() }).then((response) => response.json()),
+            fetch("/api/padre/access-codes", { headers: deviceHeaders() }).then((response) => response.json()),
+          ]);
         }
         return null;
       })
-      .then((response) => (response ? response.json() : null))
       .then((data) => {
-        if (data?.requests) setRequests(data.requests);
+        if (!data) return;
+        setRequests(data[0]?.requests ?? []);
+        setPendingOrders(data[1]?.pending ?? []);
+        setCodes(data[1]?.codes ?? []);
       })
       .catch(() => undefined);
   }, []);
@@ -122,6 +131,40 @@ export default function OwnerLoginPage() {
     if (refreshed.ok) setFamily(next);
   }
 
+  async function approve(orderId: string) {
+    setResendMsg("");
+    const response = await fetch("/api/padre/cortesia", {
+      method: "POST",
+      headers: { ...deviceHeaders(), "content-type": "application/json" },
+      body: JSON.stringify({ orderId }),
+    });
+    const data = await response.json();
+    if (!response.ok) return setResendMsg(data.error ?? "No se pudo aprobar la orden.");
+    setPendingOrders((current) => current.filter((order) => order.id !== orderId));
+    const refreshed = await fetch("/api/padre/access-codes", { headers: deviceHeaders() }).then((item) => item.json());
+    setCodes(refreshed.codes ?? []);
+    setResendMsg(
+      data.warning
+        ? data.warning
+        : data.emailed
+          ? "Orden aprobada y código enviado."
+          : "Orden aprobada. El mail no salió: el código quedó visible.",
+    );
+  }
+
+  async function codeAction(accountId: string, action: "resend" | "regenerate") {
+    setResendMsg("");
+    const response = await fetch("/api/padre/access-codes", {
+      method: "POST",
+      headers: { ...deviceHeaders(), "content-type": "application/json" },
+      body: JSON.stringify({ accountId, action }),
+    });
+    const data = await response.json();
+    setResendMsg(data.message ?? data.error ?? "");
+    const refreshed = await fetch("/api/padre/access-codes", { headers: deviceHeaders() }).then((item) => item.json());
+    setCodes(refreshed.codes ?? []);
+  }
+
   async function resend(id: string) {
     setResendMsg("");
     const response = await fetch("/api/padre/password-requests", {
@@ -152,7 +195,8 @@ export default function OwnerLoginPage() {
             {requests.map((item) => (
               <li key={item.id} className="rounded-2xl bg-card p-4 text-sm">
                 <p className="break-all font-semibold">{item.email}</p>
-                {item.url && <p className="mt-1 break-all text-muted">{item.url}</p>}
+                {item.url && <p className="mt-1 whitespace-pre-wrap break-words text-muted">{item.url}</p>}
+                {item.kind === "code" && <p className="mt-1 text-muted">Pedido del código de acceso. Si el mail no salió, copiá el texto y mandalo.</p>}
                 {item.owner && <p className="mt-1 text-muted">Pedido del dueño. El link solo sale por correo o por el log del servidor.</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button className="min-h-11 rounded-xl bg-study px-4 text-white" onClick={() => resend(item.id)}>
@@ -235,6 +279,36 @@ export default function OwnerLoginPage() {
                 )}
               </div>
             )}
+          </section>
+          <section className="space-y-3">
+            <h2 className="text-2xl">Órdenes pendientes</h2>
+            {!pendingOrders.length && <p className="text-sm text-muted">No hay órdenes pendientes.</p>}
+            {pendingOrders.map((order) => (
+              <article key={order.id} className="rounded-2xl bg-card p-4 text-sm">
+                <p className="break-words font-semibold">{order.email} · ${order.amount}</p>
+                <p className="break-words text-muted">{order.topics.join(" · ")}</p>
+                {order.warning && <p className="mt-1 text-sm text-terra">{order.warning}</p>}
+                <button className="mt-3 min-h-11 rounded-xl bg-ink px-4 text-white" onClick={() => approve(order.id)}>Aprobar orden</button>
+              </article>
+            ))}
+          </section>
+          <section className="space-y-3">
+            <h2 className="text-2xl">Códigos de acceso</h2>
+            {!codes.length && <p className="text-sm text-muted">Todavía no hay códigos.</p>}
+            {codes.map((item) => (
+              <article key={item.accountId} className="rounded-2xl bg-card p-4 text-sm">
+                <p className="break-all font-semibold">{item.email}</p>
+                <p className="mt-1 text-lg font-semibold">{item.code ?? "El código ya no está visible. Regeneralo si hace falta reenviarlo."}</p>
+                <p className="break-words text-muted">{item.topics.join(" · ")}</p>
+                <p className="text-muted">{item.mailStatus === "sent" ? "Mail enviado" : "Mail pendiente"}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button className="min-h-11 rounded-xl bg-study px-4 text-white" onClick={() => codeAction(item.accountId, "resend")}>Reenviar mail</button>
+                  <a className="inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-white" href={item.whatsapp} target="_blank" rel="noreferrer">Enviar por WhatsApp</a>
+                  <button className="min-h-11 rounded-xl bg-paper px-4" onClick={() => copyLink(item.text)}>Copiar</button>
+                  <button className="min-h-11 rounded-xl bg-paper px-4" onClick={() => codeAction(item.accountId, "regenerate")}>Regenerar código</button>
+                </div>
+              </article>
+            ))}
           </section>
           <Link href="/padre" className="inline-block text-sm underline">Ir al panel del dueño</Link>
         </div>

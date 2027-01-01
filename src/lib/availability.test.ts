@@ -24,6 +24,8 @@ describe("public availability", () => {
       "src/app/page.tsx",
       "src/app/home-client.tsx",
       "src/app/ingresar/page.tsx",
+      "src/app/crear-cuenta/page.tsx",
+      "src/app/checkout/page.tsx",
       "src/app/pruebas/page.tsx",
       "src/components/SchoolSelect.tsx",
     ];
@@ -44,9 +46,10 @@ describe("public availability", () => {
   it("keeps the school help under the selector and renders availability on the server", () => {
     const help = "Opcional. Si otros chicos de tu colegio ya subieron pruebas, vas a poder verlas para practicar.";
     assert.match(readFileSync("src/components/SchoolSelect.tsx", "utf8"), new RegExp(help.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-    for (const file of ["src/app/home-client.tsx", "src/app/ingresar/page.tsx", "src/app/pruebas/page.tsx"]) {
+    for (const file of ["src/app/home-client.tsx", "src/app/crear-cuenta/page.tsx", "src/app/checkout/page.tsx", "src/app/pruebas/page.tsx"]) {
       assert.match(readFileSync(file, "utf8"), /SchoolSelect/);
     }
+    assert.equal(readFileSync("src/app/ingresar/page.tsx", "utf8").includes("SchoolSelect"), false);
     const page = readFileSync("src/app/page.tsx", "utf8");
     assert.match(page, /approvedAvailability/);
     assert.equal(page.includes("Cargando temas disponibles"), false);

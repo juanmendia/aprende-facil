@@ -28,8 +28,10 @@ export async function GET(request: Request) {
     });
   }
   const rows = await sql<{ topic_id: string; valid_until: string; subject: string; canonical_year: number }>(
-    "select topic_id, valid_until, subject, canonical_year from entitlements where account_id = $1 and valid_until > now() order by topic_id",
-    [auth.accountId],
+    auth.role === "alumno" && auth.studentId
+      ? "select topic_id, valid_until, subject, canonical_year from entitlements where account_id = $1 and student_id = $2 and valid_until > now() order by topic_id"
+      : "select topic_id, valid_until, subject, canonical_year from entitlements where account_id = $1 and valid_until > now() order by topic_id",
+    auth.role === "alumno" && auth.studentId ? [auth.accountId, auth.studentId] : [auth.accountId],
   );
   const topics = [];
   for (const row of rows) {
@@ -41,7 +43,7 @@ export async function GET(request: Request) {
       subject: topic.subject,
       canonicalYear: topic.canonicalYear,
       validUntil: row.valid_until,
-      entitled: await topicEntitled(auth.accountId, topic.id),
+      entitled: await topicEntitled(auth.accountId, topic.id, auth.role === "alumno" ? auth.studentId : null),
     });
   }
   return json({

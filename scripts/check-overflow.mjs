@@ -33,20 +33,21 @@ async function measure(page) {
 async function login(page, email, password) {
   await page.goto(`${BASE}/ingresar`, { waitUntil: "networkidle" });
   await page.getByLabel("Correo").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByLabel("Código de acceso o contraseña").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/ingresar"), { timeout: 15000 });
 }
 
 async function ensureFamily(page) {
-  await page.goto(`${BASE}/ingresar`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await page.goto(`${BASE}/crear-cuenta`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Soy madre, padre o tutor" }).click();
+  await page.getByLabel("Nombre o apodo del alumno").fill("Familia overflow");
   await page.getByLabel("Correo").fill(FAMILY_EMAIL);
   await page.getByLabel("Contraseña", { exact: true }).fill(FAMILY_PASSWORD);
   await page.getByLabel("Confirmar contraseña").fill(FAMILY_PASSWORD);
-  await page.getByRole("button", { name: "Crear cuenta y entrar" }).click();
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
   try {
-    await page.waitForURL((url) => !url.pathname.startsWith("/ingresar"), { timeout: 8000 });
+    await page.waitForURL((url) => !url.pathname.startsWith("/crear-cuenta"), { timeout: 8000 });
   } catch {
     await login(page, FAMILY_EMAIL, FAMILY_PASSWORD);
   }
@@ -138,8 +139,8 @@ try {
       await page.goto(`${BASE}/ingresar`, { waitUntil: "networkidle" });
     });
     await checkScreen(page, "crear-cuenta", width, async () => {
-      await page.goto(`${BASE}/ingresar`, { waitUntil: "networkidle" });
-      await page.getByRole("button", { name: "Crear cuenta" }).click();
+      await page.goto(`${BASE}/crear-cuenta`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Soy madre, padre o tutor" }).click();
     });
     await checkScreen(page, "pruebas", width, async () => {
       await page.goto(`${BASE}/pruebas`, { waitUntil: "networkidle" });

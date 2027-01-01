@@ -19,6 +19,12 @@ create table if not exists accounts (
   holder_code text not null unique,
   replacements_used integer not null default 0,
   is_owner boolean not null default false,
+  access_code_hash text,
+  access_code_plain text,
+  access_code_until timestamptz,
+  access_mail_status text,
+  access_code_mailed_at timestamptz,
+  account_kind text not null default 'familia',
   created_at timestamptz not null default now()
 );
 
@@ -32,7 +38,8 @@ create table if not exists devices (
   fingerprint text not null,
   revoked_at timestamptz,
   created_at timestamptz not null default now(),
-  last_seen_at timestamptz not null default now()
+  last_seen_at timestamptz not null default now(),
+  student_id text
 );
 
 create table if not exists sessions (
@@ -51,7 +58,8 @@ create table if not exists link_codes (
   code_hash text not null unique,
   expires_at timestamptz not null,
   consumed_at timestamptz,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  student_id text
 );
 
 create table if not exists entitlements (
@@ -63,7 +71,19 @@ create table if not exists entitlements (
   valid_until timestamptz not null,
   order_id text not null,
   created_at timestamptz not null default now(),
-  unique (account_id, topic_id)
+  student_id text,
+  unique (student_id, topic_id)
+);
+
+create table if not exists students (
+  id text primary key,
+  account_id text not null references accounts(id),
+  name text not null,
+  jurisdiction text not null default 'LPA',
+  canonical_year integer not null default 7,
+  orientation text not null default 'comun',
+  school text not null default '',
+  created_at timestamptz not null default now()
 );
 
 create table if not exists subject_access (
@@ -80,6 +100,9 @@ create table if not exists orders (
   status text not null,
   amount_ars integer not null,
   quote_json text not null,
+  view_token_hash text,
+  buyer_email text,
+  student_id text,
   created_at timestamptz not null default now(),
   paid_at timestamptz
 );
@@ -157,7 +180,8 @@ create table if not exists password_resets (
   created_at timestamptz not null default now(),
   delivery text not null,
   pending_url text,
-  is_owner boolean not null default false
+  is_owner boolean not null default false,
+  kind text not null default 'password'
 );
 
 create index if not exists devices_account_idx on devices(account_id);
@@ -172,5 +196,8 @@ insert into schema_migrations (name) values
   ('004_family_passwords.sql'),
   ('005_drop_qa_seed_hash.sql'),
   ('006_photo_storage.sql'),
-  ('007_password_resets.sql')
+  ('007_password_resets.sql'),
+  ('008_access_codes.sql'),
+  ('009_students.sql'),
+  ('010_checkout_privacy.sql')
 on conflict (name) do nothing;

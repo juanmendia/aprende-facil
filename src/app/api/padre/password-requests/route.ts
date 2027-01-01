@@ -14,6 +14,7 @@ export async function GET(request: Request) {
       email: item.email,
       url: item.is_owner ? null : item.pending_url,
       owner: item.is_owner,
+      kind: item.kind,
       expiresAt: item.expires_at,
     })),
   });

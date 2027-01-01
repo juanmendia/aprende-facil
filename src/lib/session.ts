@@ -19,6 +19,7 @@ export type AuthContext = {
   role: SessionRole;
   sessionId: string;
   owner: boolean;
+  studentId: string | null;
 };
 
 function sessionSecret() {
@@ -80,10 +81,11 @@ export async function readAuth(request?: Request): Promise<AuthContext | null> {
     is_owner: boolean;
     fingerprint: string;
     revoked_at: string | null;
+    student_id: string | null;
   }>(
     `select s.id as session_id, s.account_id, s.device_id, s.role, s.expires_at,
             a.email, a.display_name, a.holder_code, a.replacements_used, a.is_owner,
-            d.fingerprint, d.revoked_at
+            d.fingerprint, d.revoked_at, d.student_id
        from sessions s
        join accounts a on a.id = s.account_id
        join devices d on d.id = s.device_id
@@ -107,6 +109,7 @@ export async function readAuth(request?: Request): Promise<AuthContext | null> {
     role: row.role,
     sessionId: row.session_id,
     owner: Boolean(row.is_owner),
+    studentId: row.student_id,
   };
 }
 
@@ -121,15 +124,20 @@ export async function requireAuth(request: Request, role?: SessionRole) {
   return { auth };
 }
 
-export async function topicEntitled(accountId: string, topicId: string) {
+export async function topicEntitled(accountId: string, topicId: string, studentId?: string | null) {
   const owner = await sql<{ is_owner: boolean }>("select is_owner from accounts where id = $1", [accountId]);
   const { assertTopicServable } = await import("@/lib/approved-topics");
   if (!assertTopicServable(topicId, { owner: Boolean(owner[0]?.is_owner) })) return false;
   if (owner[0]?.is_owner) return Boolean(getTopic(topicId)) && assertTopicServable(topicId, { owner: true });
-  const rows = await sql<{ valid_until: string }>(
-    "select valid_until from entitlements where account_id = $1 and topic_id = $2",
-    [accountId, topicId],
-  );
+  const rows = studentId
+    ? await sql<{ valid_until: string }>(
+        "select valid_until from entitlements where account_id = $1 and topic_id = $2 and student_id = $3",
+        [accountId, topicId, studentId],
+      )
+    : await sql<{ valid_until: string }>(
+        "select valid_until from entitlements where account_id = $1 and topic_id = $2",
+        [accountId, topicId],
+      );
   const row = rows[0];
   if (!row) return false;
   return new Date(row.valid_until).getTime() > Date.now();

@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     variant?: number;
   }>(request);
   if (!body?.topicId || !body.itemId) return bad("Faltan el tema o el ejercicio.");
-  if (!assertTopicServable(body.topicId, auth) || !(await topicEntitled(auth.accountId, body.topicId))) {
+  if (!assertTopicServable(body.topicId, auth) || !(await topicEntitled(auth.accountId, body.topicId, auth.role === "alumno" ? auth.studentId : null))) {
     return bad("Tema no habilitado.", 403);
   }
 

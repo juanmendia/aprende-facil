@@ -48,6 +48,9 @@ export async function openFamilySession(email: string, displayName: string, devi
     );
   }
 
+  const { ensureDefaultStudent } = await import("@/lib/students");
+  if (!account.is_owner) await ensureDefaultStudent(account.id, account.display_name);
+
   const session = await createSession(account.id, deviceRowId, "padre");
   const jar = await cookies();
   jar.set(SESSION_COOKIE, session.token, cookieOptions(session.expires));

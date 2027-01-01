@@ -16,7 +16,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const { id } = await context.params;
   const topic = getTopic(id);
   if (!topic) return bad("Tema no encontrado.", 404);
-  if (!assertTopicServable(id, auth) || !(await topicEntitled(auth.accountId, id))) {
+  if (!assertTopicServable(id, auth) || !(await topicEntitled(auth.accountId, id, auth.role === "alumno" ? auth.studentId : null))) {
     return bad("Este tema no está habilitado o la vigencia ya venció.", 403);
   }
 

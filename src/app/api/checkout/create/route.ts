@@ -1,53 +1,116 @@
-import { requireAuth } from "@/lib/session";
+import { readAuth } from "@/lib/session";
 import { topicsFor } from "@/lib/catalog";
 import { isTopicPurchasable, yearFullyApproved } from "@/lib/topic-review";
 import { quoteCart } from "@/lib/pricing";
 import { sql } from "@/lib/db";
-import { randomId } from "@/lib/crypto";
+import { randomBytes } from "node:crypto";
+import { randomCode, randomId, sha256 } from "@/lib/crypto";
 import { bad, json, readJson } from "@/lib/http";
-import { sameSiteWrite } from "@/lib/rate-limit";
+import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { transferReady } from "@/lib/transfer";
+import { normalizeEmail, ownerEmailRegistered } from "@/lib/owner";
+import { clientIp } from "@/lib/password-reset";
+import { createStudent, ensureDefaultStudent, normalizeStudent, studentForAccount } from "@/lib/students";
 
 export async function POST(request: Request) {
   if (!sameSiteWrite(request)) return bad("No se pudo crear el pago desde ese origen.", 403);
-  const gate = await requireAuth(request, "padre");
-  if ("error" in gate && gate.error) return gate.error;
-  const auth = gate.auth!;
-  const body = await readJson<{ subject?: string; canonicalYear?: number; topicIds?: string[] }>(request);
+  const body = await readJson<{
+    subject?: string;
+    canonicalYear?: number;
+    topicIds?: string[];
+    email?: string;
+    displayName?: string;
+    studentId?: string;
+    student?: { name?: string; jurisdiction?: string; canonicalYear?: number; orientation?: string; school?: string };
+  }>(request);
   if (!body?.subject || !body.canonicalYear || !body.topicIds?.length) return bad("Faltan datos del carrito.");
 
+  const auth = await readAuth(request);
+  const email = normalizeEmail(body.email ?? auth?.email ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad("Ingresá el correo de la cuenta.");
+  if (await ownerEmailRegistered(email)) return bad("Ese correo no se puede usar para una compra.");
+
+  const byEmail = await rateLimit(`order-email:${email}`, 8, 10 * 60_000);
+  const byIp = await rateLimit(`order-ip:${clientIp(request)}`, 20, 10 * 60_000);
+  if (!byEmail.ok || !byIp.ok) return bad("Demasiados intentos. Esperá unos minutos.", 429);
+
   const available = topicsFor(body.subject, body.canonicalYear);
-  const allowed = new Set(available.filter((t) => isTopicPurchasable(t)).map((t) => t.id));
+  const allowed = new Set(available.filter((topic) => isTopicPurchasable(topic)).map((topic) => topic.id));
   if (body.topicIds.some((id) => !allowed.has(id))) return bad("Hay temas que no se pueden comprar.");
   if (!yearFullyApproved(body.subject, body.canonicalYear) && body.topicIds.length >= available.length) {
     return bad("Materia completa no está disponible hasta que todos los temas del año estén aprobados.");
   }
+  if (!transferReady()) return bad("Pronto vas a poder pagar por transferencia.", 503);
 
-  const ownedRows = await sql<{ topic_id: string }>(
-    "select topic_id from entitlements where account_id = $1 and subject = $2 and canonical_year = $3 and valid_until > now()",
-    [auth.accountId, body.subject, body.canonicalYear],
-  );
+  let account = (await sql<{ id: string; is_owner: boolean; email: string }>("select id, is_owner, email from accounts where email = $1", [email]))[0];
+  if (account?.is_owner) return bad("Ese correo no se puede usar para una compra.");
+  const sameAccount = Boolean(auth && account && auth.accountId === account.id && !auth.owner);
+
+  if (!account) {
+    const id = randomId("acc");
+    const name = body.displayName?.trim() || "Familia";
+    await sql("insert into accounts (id, email, display_name, holder_code) values ($1,$2,$3,$4)", [
+      id,
+      email,
+      name,
+      `AF-${randomCode(6)}`,
+    ]);
+    account = { id, is_owner: false, email };
+  } else if (sameAccount && body.displayName?.trim()) {
+    await sql("update accounts set display_name = $2 where id = $1", [account.id, body.displayName.trim()]);
+  }
+
+  const pendingStudent = normalizeStudent(body.student ?? {}, body.student?.name?.trim() || body.displayName?.trim() || "Alumno");
+  let studentId: string | null = null;
+  let ownedTopicIds: string[] = [];
+
+  if (sameAccount) {
+    let student = body.studentId ? await studentForAccount(account.id, body.studentId) : null;
+    if (!student && body.student?.name?.trim()) student = await createStudent(account.id, body.student, body.student.name.trim());
+    if (!student) student = await ensureDefaultStudent(account.id, body.displayName?.trim() || body.student?.name || "Alumno");
+    studentId = student.id;
+    const ownedRows = await sql<{ topic_id: string }>(
+      "select topic_id from entitlements where account_id = $1 and student_id = $2 and subject = $3 and canonical_year = $4 and valid_until > now()",
+      [account.id, student.id, body.subject, body.canonicalYear],
+    );
+    ownedTopicIds = ownedRows.map((row) => row.topic_id);
+  }
+
   const quote = quoteCart({
     subject: body.subject,
     canonicalYear: body.canonicalYear,
     topicIds: body.topicIds,
-    ownedTopicIds: ownedRows.map((r) => r.topic_id),
+    ownedTopicIds,
     subjectTopicCount: available.length,
   });
-  if (quote.billableCount === 0) return bad("Esos temas ya están habilitados en tu cuenta.");
-  if (!transferReady()) return bad("Pronto vas a poder pagar por transferencia.", 503);
+  if (sameAccount && quote.billableCount === 0) return bad("Esos temas ya están habilitados en tu cuenta.");
 
   const orderId = randomId("ord");
+  const viewToken = randomBytes(24).toString("base64url");
   await sql(
-    "insert into orders (id, account_id, status, amount_ars, quote_json) values ($1,$2,$3,$4,$5)",
-    [orderId, auth.accountId, "pending", quote.price, JSON.stringify({ ...quote, topicIds: body.topicIds })],
+    "insert into orders (id, account_id, status, amount_ars, quote_json, view_token_hash, buyer_email, student_id) values ($1,$2,$3,$4,$5,$6,$7,$8)",
+    [
+      orderId,
+      account.id,
+      "pending",
+      quote.price,
+      JSON.stringify({
+        ...quote,
+        topicIds: body.topicIds,
+        jurisdiction: pendingStudent.jurisdiction,
+        pendingStudent: sameAccount ? undefined : pendingStudent,
+      }),
+      sha256(viewToken),
+      email,
+      studentId,
+    ],
   );
 
   return json({
     orderId,
     amount: quote.price,
     method: "transfer",
-    checkoutUrl: `/checkout/orden?orden=${orderId}`,
-    message: "La orden quedó pendiente. Los temas se habilitan cuando el dueño confirma la transferencia.",
+    checkoutUrl: `/checkout/orden?orden=${orderId}&vista=${viewToken}`,
+    message: "Cuando confirmemos el pago te llega por mail tu código de acceso.",
   });
 }

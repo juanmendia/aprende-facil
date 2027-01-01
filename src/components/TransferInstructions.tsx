@@ -46,8 +46,7 @@ export function TransferInstructions({
       {copied && <p className="text-study">Copiado.</p>}
       <ol className="list-decimal space-y-1 pl-5">
         <li>Transferí el monto exacto.</li>
-        <li>Avisanos o esperá la aprobación.</li>
-        <li>Se habilita el acceso.</li>
+        <li>Cuando confirmemos el pago te llega por mail tu código de acceso.</li>
       </ol>
     </div>
   );

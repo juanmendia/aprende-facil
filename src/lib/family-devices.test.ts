@@ -86,6 +86,7 @@ describe("family devices reset", () => {
     await sql("delete from devices where account_id in (select id from accounts where email in ($1, $2))", [OWNER_EMAIL, FAMILY_EMAIL]);
     await sql("delete from owner_credentials where email = $1", [OWNER_EMAIL]);
     await sql("delete from family_credentials where email = $1", [FAMILY_EMAIL]);
+    await sql("delete from students where account_id in (select id from accounts where email in ($1, $2))", [OWNER_EMAIL, FAMILY_EMAIL]);
     await sql("delete from accounts where email in ($1, $2)", [OWNER_EMAIL, FAMILY_EMAIL]);
     await sql("delete from rate_events where bucket like $1 or bucket like $2 or bucket like $3", [
       "family-devices-%",

@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const consent = String(form.get("consent") ?? "") === "true";
   const covered = String(form.get("covered") ?? "") === "true";
-  if (!consent || !covered) return bad("Hace falta el aviso de tapar nombre y firma, y el consentimiento del adulto.");
+  if (!consent || !covered) return bad("Hace falta el aviso de tapar nombre y firma, y el consentimiento de quien administra la cuenta.");
 
   const jurisdiction = String(form.get("jurisdiction") ?? "").trim();
   const locality = String(form.get("locality") ?? "").trim();
