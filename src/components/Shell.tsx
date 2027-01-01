@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { deviceHeaders } from "@/lib/device";
+import { STUDENT_HOME } from "@/lib/student-landing";
 
 const navItem = "inline-flex min-h-11 items-center px-2 text-sm text-muted";
 const menuItem = "flex min-h-11 w-full items-center rounded-xl px-3 text-base text-ink";
@@ -20,6 +21,7 @@ export function Shell({
   const [owner, setOwner] = useState(false);
   const [name, setName] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [studentAccount, setStudentAccount] = useState(false);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -30,6 +32,7 @@ export function Shell({
       .then((d) => {
         setRole(d.authenticated ? d.role : null);
         setOwner(Boolean(d.owner));
+        setStudentAccount(Boolean(d.authenticated && d.studentAccount));
         setName(d.authenticated ? d.displayName ?? "" : "");
       })
       .catch(() => {
@@ -72,6 +75,12 @@ export function Shell({
       ]
     : role === "alumno"
       ? [{ href: "/alumno", label: "Mis temas" }]
+      : role === "padre" && studentAccount
+        ? [
+            { href: "/#catalogo", label: "Temario" },
+            { href: STUDENT_HOME, label: "Mi tablero" },
+            { href: "/alumno", label: "Mis temas" },
+          ]
       : role === "padre"
         ? [
             { href: "/#catalogo", label: "Temario" },
@@ -89,7 +98,7 @@ export function Shell({
       <header className="sticky top-0 z-30 border-b border-[#5B3DF5]/20 bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <Link href={role === "alumno" && !owner ? "/alumno" : "/"} className="inline-flex min-h-11 max-w-full items-center">
+            <Link prefetch={false} href={role === "alumno" && !owner ? "/alumno" : "/"} className="inline-flex min-h-11 max-w-full items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo-horizontal.svg"
@@ -103,7 +112,7 @@ export function Shell({
           </div>
           <nav className="hidden items-center justify-end gap-1 text-sm md:flex">
             {links.map((item) => (
-              <Link key={item.href + item.label} href={item.href} className={navItem}>
+              <Link prefetch={false} key={item.href + item.label} href={item.href} className={navItem}>
                 {item.label}
               </Link>
             ))}
@@ -137,7 +146,7 @@ export function Shell({
           <div id={menuId} ref={panelRef} className="border-t border-[#5B3DF5]/15 bg-card px-4 py-3 md:hidden">
             <nav className="mx-auto flex max-w-5xl flex-col gap-1">
               {links.map((item) => (
-                <Link key={item.href + item.label} href={item.href} className={menuItem} onClick={closeMenu}>
+                <Link prefetch={false} key={item.href + item.label} href={item.href} className={menuItem} onClick={closeMenu}>
                   {item.label}
                 </Link>
               ))}

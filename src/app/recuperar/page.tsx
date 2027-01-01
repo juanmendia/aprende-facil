@@ -50,7 +50,7 @@ export default function RecoverPage() {
         {message && <p className="mt-3 text-sm text-study">{message}</p>}
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
         <p className="mt-4 text-sm">
-          <Link href="/ingresar" className="underline">Volver al ingreso</Link>
+          <Link prefetch={false} href="/ingresar" className="underline">Volver al ingreso</Link>
         </p>
       </div>
     </Shell>

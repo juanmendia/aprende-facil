@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
-import { safeNext } from "@/lib/safe-next";
+import { afterLogin } from "@/lib/student-landing";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -29,7 +29,14 @@ export default function LoginPage() {
       return;
     }
     const next = new URLSearchParams(window.location.search).get("next");
-    window.location.href = safeNext(next);
+    let studentOnly = false;
+    try {
+      const me = await fetch("/api/me", { headers: deviceHeaders() }).then((r) => r.json());
+      studentOnly = Boolean(me.studentAccount);
+    } catch {
+      // Si no se puede consultar, /padre redirige a la vista que corresponde.
+    }
+    window.location.href = afterLogin(next, studentOnly);
   }
 
   return (
@@ -53,14 +60,14 @@ export default function LoginPage() {
           </form>
           {error && <p className="mt-3 break-words text-sm text-terra">{error}</p>}
           <p className="mt-3 text-sm">
-            <Link href="/recuperar" className="underline">¿Olvidaste tu contraseña?</Link>
+            <Link prefetch={false} href="/recuperar" className="inline-flex min-h-11 items-center underline">¿Olvidaste tu contraseña?</Link>
           </p>
           <p className="mt-3 text-sm">
-            <Link href="/crear-cuenta" className="underline">Crear cuenta</Link>
+            <Link prefetch={false} href="/crear-cuenta" className="inline-flex min-h-11 items-center underline">Crear cuenta</Link>
           </p>
         </div>
         <p className="text-center text-xs text-muted">
-          <Link href="/dueno" className="underline-offset-2 hover:underline">Acceso interno</Link>
+          <Link prefetch={false} href="/dueno" className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">Acceso interno</Link>
         </p>
       </div>
     </Shell>

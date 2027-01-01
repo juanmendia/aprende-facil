@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { sql } from "@/lib/db";
 import { getTopic } from "@/lib/catalog";
-import { formatAccessDate } from "@/lib/access-validity";
+import { accessDateLabel } from "@/lib/access-validity";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { sendMail } from "@/lib/password-reset";
 
@@ -38,7 +38,7 @@ export function accessMailText(input: {
 Correo: ${input.email}
 Código de acceso: ${input.code}
 Temas: ${topicLine}
-Vencimiento: ${formatAccessDate(input.validUntil)}
+${accessDateLabel(input.validUntil)}
 Ingreso: ${link}
 
 El código funciona como contraseña.`;

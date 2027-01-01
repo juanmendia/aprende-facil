@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
+import { accessDateLabel, formatArgentinaDateTime } from "@/lib/access-validity";
 
 type ResetRequest = { id: string; email: string; url: string | null; owner: boolean; kind?: string; expiresAt: string };
 type PendingOrder = { id: string; email: string; amount: number; topics: string[]; warning?: string | null };
@@ -34,6 +35,7 @@ export default function OwnerLoginPage() {
   const [familyMsg, setFamilyMsg] = useState("");
   const [familyBusy, setFamilyBusy] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [familyReleased, setFamilyReleased] = useState(false);
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
   const [codes, setCodes] = useState<AccessRow[]>([]);
 
@@ -83,15 +85,14 @@ export default function OwnerLoginPage() {
     setCopied(url);
   }
 
-  function formatWhen(iso: string) {
-    return new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
-  }
+  const formatWhen = formatArgentinaDateTime;
 
   async function searchFamily(event: FormEvent) {
     event.preventDefault();
     setFamilyError("");
     setFamilyMsg("");
     setConfirmReset(false);
+    setFamilyReleased(false);
     setFamilyBusy("search");
     const response = await fetch(`/api/padre/family-devices?email=${encodeURIComponent(familyEmail)}`, {
       headers: deviceHeaders(),
@@ -124,11 +125,19 @@ export default function OwnerLoginPage() {
       return;
     }
     setFamilyMsg(data.message);
-    const refreshed = await fetch(`/api/padre/family-devices?email=${encodeURIComponent(family.email)}`, {
-      headers: deviceHeaders(),
-    });
-    const next = await refreshed.json();
-    if (refreshed.ok) setFamily(next);
+    // Se limpia la lista en pantalla: los equipos liberados ya no figuran y el botón queda oculto hasta la próxima búsqueda.
+    setFamily((current) => (current ? { ...current, devices: [] } : current));
+    setFamilyReleased(true);
+    try {
+      const refreshed = await fetch(`/api/padre/family-devices?email=${encodeURIComponent(family.email)}`, {
+        headers: deviceHeaders(),
+        cache: "no-store",
+      });
+      const next = await refreshed.json();
+      if (refreshed.ok) setFamily({ ...next, devices: [] });
+    } catch {
+      // La lista ya quedó vacía en pantalla.
+    }
   }
 
   async function approve(orderId: string) {
@@ -239,9 +248,11 @@ export default function OwnerLoginPage() {
                   {family.displayName} · {family.email}
                 </p>
                 {family.warning && <p className="text-sm text-terra">{family.warning}</p>}
-                {!family.devices.length && <p className="text-sm text-muted">Esta cuenta no tiene dispositivos registrados.</p>}
+                {!family.devices.filter((device) => !device.revoked).length && (
+                  <p className="text-sm text-muted">Esta familia no tiene dispositivos activos.</p>
+                )}
                 <ul className="space-y-2">
-                  {family.devices.map((device) => (
+                  {family.devices.filter((device) => !device.revoked).map((device) => (
                     <li key={device.id} className="rounded-xl bg-paper px-3 py-2 text-sm">
                       <p className="font-semibold">{device.name}</p>
                       <p className="text-muted">Alta: {formatWhen(device.createdAt)}</p>
@@ -249,7 +260,7 @@ export default function OwnerLoginPage() {
                     </li>
                   ))}
                 </ul>
-                {family.canReset && !confirmReset && (
+                {family.canReset && !familyReleased && !confirmReset && family.devices.some((device) => !device.revoked) && (
                   <button
                     className="min-h-11 rounded-xl bg-terra px-4 text-white"
                     onClick={() => setConfirmReset(true)}
@@ -258,7 +269,7 @@ export default function OwnerLoginPage() {
                     Liberar todos los dispositivos
                   </button>
                 )}
-                {family.canReset && confirmReset && (
+                {family.canReset && !familyReleased && confirmReset && (
                   <div className="space-y-2 rounded-xl bg-paper p-3">
                     <p className="text-sm">
                       Vas a borrar todos los dispositivos y las sesiones de {family.email}. La familia va a tener que volver a entrar. ¿Confirmás?
@@ -300,6 +311,7 @@ export default function OwnerLoginPage() {
                 <p className="break-all font-semibold">{item.email}</p>
                 <p className="mt-1 text-lg font-semibold">{item.code ?? "El código ya no está visible. Regeneralo si hace falta reenviarlo."}</p>
                 <p className="break-words text-muted">{item.topics.join(" · ")}</p>
+                {item.validUntil && <p className="text-muted">{accessDateLabel(item.validUntil)}</p>}
                 <p className="text-muted">{item.mailStatus === "sent" ? "Mail enviado" : "Mail pendiente"}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button className="min-h-11 rounded-xl bg-study px-4 text-white" onClick={() => codeAction(item.accountId, "resend")}>Reenviar mail</button>
@@ -310,7 +322,7 @@ export default function OwnerLoginPage() {
               </article>
             ))}
           </section>
-          <Link href="/padre" className="inline-block text-sm underline">Ir al panel del dueño</Link>
+          <Link prefetch={false} href="/padre" className="inline-block text-sm underline">Ir a órdenes y panel completo</Link>
         </div>
       </Shell>
     );
@@ -350,7 +362,7 @@ export default function OwnerLoginPage() {
         </form>
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
         <p className="mt-3 text-sm">
-          <Link href="/recuperar" className="underline">¿Olvidaste tu contraseña?</Link>
+          <Link prefetch={false} href="/recuperar" className="inline-flex min-h-11 items-center underline">¿Olvidaste tu contraseña?</Link>
         </p>
       </div>
     </Shell>

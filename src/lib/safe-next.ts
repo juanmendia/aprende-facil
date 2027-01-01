@@ -1,4 +1,4 @@
-const ALLOWED = new Set(["/checkout", "/padre", "/alumno", "/pruebas", "/vincular"]);
+const ALLOWED = new Set(["/checkout", "/padre", "/alumno", "/alumno/mi-tablero", "/pruebas", "/vincular"]);
 
 export function safeNext(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/padre";

@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { SchoolSelect } from "@/components/SchoolSelect";
+import { JurisdictionOptions } from "@/components/JurisdictionOptions";
 import { Shell } from "@/components/Shell";
 import { getDeviceId } from "@/lib/device";
 
@@ -66,8 +67,8 @@ export default function ExamUploadPage() {
               Antes de sacar la foto, tapá el nombre, el apellido y cualquier firma. La imagen se usa solo para
               mejorar el temario interno. No se muestra a otras familias. Ley 25.326.
             </p>
-            <label className="flex items-start gap-2">
-              <input type="checkbox" onChange={(e) => setOk(e.target.checked)} />
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2">
+              <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0" onChange={(e) => setOk(e.target.checked)} />
               Ya tapé nombre y firma, y soy responsable de esta cuenta.
             </label>
           </div>
@@ -76,8 +77,7 @@ export default function ExamUploadPage() {
             <p className="rounded-xl bg-[#fff4df] px-3 py-2 text-sm">Recordá: la foto no puede mostrar nombre ni firma.</p>
             <label className="block text-sm">Provincia
               <select name="jurisdiction" required className="mt-1 min-h-11 w-full rounded-xl border px-3 py-3" value={province} onChange={(e) => setProvince(e.target.value)}>
-                <option value="LPA">La Pampa</option>
-                <option value="BA">Buenos Aires · Próximamente</option>
+                <JurisdictionOptions />
               </select>
             </label>
             <label className="block text-sm">Localidad (opcional)<input name="locality" className="mt-1 min-h-11 w-full rounded-xl border px-3 py-3" /></label>

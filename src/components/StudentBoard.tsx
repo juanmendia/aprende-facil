@@ -3,7 +3,9 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SchoolSelect } from "@/components/SchoolSelect";
+import { JurisdictionOptions } from "@/components/JurisdictionOptions";
 import { deviceHeaders } from "@/lib/device";
+import { jurisdictionName } from "@/lib/jurisdictions";
 
 type Student = {
   id: string;
@@ -27,9 +29,7 @@ function yearLabel(year: number) {
   return YEARS.find(([value]) => value === year)?.[1] ?? String(year);
 }
 
-function provinceLabel(id: string) {
-  return id === "BA" ? "Buenos Aires" : "La Pampa";
-}
+const provinceLabel = jurisdictionName;
 
 const emptyForm = { name: "", jurisdiction: "LPA", canonicalYear: 7, orientation: "comun", school: "" };
 
@@ -168,8 +168,7 @@ export function StudentBoard({
           <label className="block text-sm">
             Provincia
             <select className="mt-1 min-h-11 w-full rounded-xl border px-3 py-3" value={form.jurisdiction} onChange={(e) => setForm({ ...form, jurisdiction: e.target.value })}>
-              <option value="LPA">La Pampa</option>
-              <option value="BA">Buenos Aires · Próximamente</option>
+              <JurisdictionOptions />
             </select>
           </label>
           <label className="block text-sm">

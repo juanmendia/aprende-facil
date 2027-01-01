@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { formatArs } from "@/lib/pricing";
 import { deviceHeaders } from "@/lib/device";
 import { SchoolSelect } from "@/components/SchoolSelect";
+import { JurisdictionOptions } from "@/components/JurisdictionOptions";
+
+const INTERNAL_CODE = /^[A-Z]{2,4}-\d{2}-/;
 
 export default function CheckoutPage() {
   const [quote, setQuote] = useState<{
@@ -27,11 +31,20 @@ export default function CheckoutPage() {
   const [year, setYear] = useState("7");
   const [orientation, setOrientation] = useState("comun");
   const [school, setSchool] = useState("");
+  const [cartChecked, setCartChecked] = useState(false);
+  const [quoteFailed, setQuoteFailed] = useState(false);
 
   useEffect(() => {
-    const raw = localStorage.getItem("af_cart");
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
+    let parsed: { subject: string; canonicalYear: number; topicIds: string[]; jurisdiction?: string; orientation?: string; school?: string } | null = null;
+    try {
+      const raw = localStorage.getItem("af_cart");
+      const candidate = raw ? JSON.parse(raw) : null;
+      if (candidate && Array.isArray(candidate.topicIds) && candidate.topicIds.length > 0) parsed = candidate;
+    } catch {
+      parsed = null;
+    }
+    setCartChecked(true);
+    if (!parsed) return;
     setCart(parsed);
     if (parsed.canonicalYear) setYear(String(parsed.canonicalYear));
     if (parsed.jurisdiction) setProvince(parsed.jurisdiction);
@@ -45,8 +58,10 @@ export default function CheckoutPage() {
       .then((r) => r.json())
       .then((d) => {
         setQuote(d.quote ? { ...d.quote, topicTitles: d.topicTitles } : null);
+        setQuoteFailed(!d.quote);
         setTransferReady(d.transferReady !== false);
-      });
+      })
+      .catch(() => setQuoteFailed(true));
     fetch("/api/me", { headers: deviceHeaders() })
       .then((r) => r.json())
       .then((me) => {
@@ -63,8 +78,12 @@ export default function CheckoutPage() {
       .catch(() => undefined);
   }, []);
 
+  const topicTitles = (quote?.topicTitles ?? []).filter((title) => title && !INTERNAL_CODE.test(title));
+  const hasTopics = Boolean(cart && Array.isArray(cart.topicIds) && cart.topicIds.length > 0);
+  const canPay = hasTopics && Boolean(quote) && transferReady;
+
   async function pay() {
-    if (!cart) return;
+    if (!cart || !canPay) return;
     const created = await fetch("/api/checkout/create", {
       method: "POST",
       headers: deviceHeaders(),
@@ -120,8 +139,7 @@ export default function CheckoutPage() {
             <label className="block text-sm">
               Provincia
               <select className="mt-1 min-h-11 w-full min-w-0 rounded-xl border px-3 py-3" value={province} onChange={(e) => setProvince(e.target.value)}>
-                <option value="LPA">La Pampa</option>
-                <option value="BA">Buenos Aires · Próximamente</option>
+                <JurisdictionOptions />
               </select>
             </label>
             <label className="block text-sm">
@@ -148,28 +166,51 @@ export default function CheckoutPage() {
             <SchoolSelect province={province} value={school} onChange={setSchool} />
           </div>
         )}
-        {quote && (
-          <div className="mt-4 space-y-2">
-            <p>{quote.comboName}</p>
-            <ul className="list-disc break-words pl-5 text-sm">
-              {(quote.topicTitles ?? []).map((title) => (
-                <li key={title}>{title}</li>
-              ))}
-            </ul>
-            <p className="text-sm font-semibold text-study">Precio de lanzamiento</p>
-            <p className="text-3xl font-semibold">{formatArs(quote.price)}</p>
-            <p className="text-xs text-muted">Valores de referencia, pueden cambiar.</p>
-            <p className="text-sm font-semibold text-study">{quote.seal}</p>
-            <p className="text-sm text-muted">
-              {quote.previasSeason && quote.accessLabel
-                ? `${quote.accessLabel}. Temporada de materias pendientes / Escuela de Verano.`
-                : "Vigencia fija: 15 días corridos por materia."}
-            </p>
-          </div>
-        )}
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
         {!transferReady && <p className="mt-3 text-sm text-terra">Pronto vas a poder pagar por transferencia.</p>}
-        <button onClick={pay} disabled={!transferReady} className="mt-5 min-h-11 w-full rounded-xl bg-ink text-white disabled:opacity-40">
+        <section aria-labelledby="resumen-compra" className="mt-5 rounded-2xl border border-[#e6e0d4] bg-paper p-3" data-testid="resumen-compra">
+          <h2 id="resumen-compra" className="text-lg">Resumen de tu compra</h2>
+          {!cartChecked ? (
+            <p className="mt-2 text-sm text-muted">Cargando los temas y el monto…</p>
+          ) : !hasTopics ? (
+            <div className="mt-2 space-y-2 text-sm">
+              <p>Todavía no elegiste ningún tema. Elegí los temas que querés estudiar en el temario.</p>
+              <Link prefetch={false} href="/#catalogo" className="inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-white">
+                Ir al temario
+              </Link>
+            </div>
+          ) : quote ? (
+            <div className="mt-2 space-y-2">
+              <p className="text-sm font-semibold">Temas elegidos</p>
+              <ul className="list-disc break-words pl-5 text-sm">
+                {topicTitles.map((title) => (
+                  <li key={title}>{title}</li>
+                ))}
+              </ul>
+              {quote.comboName && <p className="text-sm text-muted">{quote.comboName}</p>}
+              <p className="text-sm font-semibold text-study">Precio de lanzamiento</p>
+              <p className="text-sm">Total a transferir</p>
+              <p className="text-3xl font-semibold">{formatArs(quote.price)}</p>
+              <p className="text-xs text-muted">Valores de referencia, pueden cambiar.</p>
+              <p className="text-sm font-semibold text-study">{quote.seal}</p>
+              <p className="text-sm text-muted">
+                {quote.previasSeason && quote.accessLabel
+                  ? `${quote.accessLabel}. Temporada de materias pendientes / Escuela de Verano.`
+                  : "Vigencia fija: 15 días corridos por materia."}
+              </p>
+            </div>
+          ) : quoteFailed ? (
+            <div className="mt-2 space-y-2 text-sm">
+              <p>No pudimos calcular el monto de los temas elegidos. Volvé al temario y elegilos de nuevo.</p>
+              <Link prefetch={false} href="/#catalogo" className="inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-white">
+                Ir al temario
+              </Link>
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-muted">Cargando los temas y el monto…</p>
+          )}
+        </section>
+        <button onClick={pay} disabled={!canPay} className="mt-5 min-h-11 w-full rounded-xl bg-ink text-white disabled:opacity-40">
           Avanzar
         </button>
       </div>

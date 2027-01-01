@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { Shell } from "@/components/Shell";
 import { TransferInstructions } from "@/components/TransferInstructions";
 import { deviceHeaders } from "@/lib/device";
+import { formatArs } from "@/lib/pricing";
 
 function OrderPage() {
   const params = useSearchParams();
@@ -34,7 +35,18 @@ function OrderPage() {
       <div className="mx-auto max-w-lg rounded-3xl bg-card p-5 shadow-sm">
         <p className="text-xs uppercase tracking-[0.16em] text-muted">Orden {order?.status === "paid" ? "aprobada" : "pendiente"}</p>
         <h1 className="mt-2 text-2xl">{order?.status === "paid" ? "Transferencia aprobada" : "Transferencia en espera de aprobación"}</h1>
-        {order && <p className="mt-2 text-sm">{order.topics.join(" · ")}</p>}
+        {order && (
+          <section aria-labelledby="orden-temas" className="mt-4 space-y-2 rounded-2xl bg-paper p-3" data-testid="orden-resumen">
+            <h2 id="orden-temas" className="text-lg">Temas de esta orden</h2>
+            <ul className="list-disc break-words pl-5 text-sm">
+              {order.topics.filter((title) => title && !/^[A-Z]{2,4}-\d{2}-/.test(title)).map((title) => (
+                <li key={title}>{title}</li>
+              ))}
+            </ul>
+            <p className="text-sm">Total a transferir</p>
+            <p className="text-2xl font-semibold">{formatArs(order.amount)}</p>
+          </section>
+        )}
         {order?.status === "pending" && order.transfer && (
           <TransferInstructions orderId={orderId} amount={order.amount} transfer={order.transfer} />
         )}

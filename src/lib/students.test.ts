@@ -194,6 +194,40 @@ describe("students", () => {
       const legacyStudents = await fetch(`${BASE}/api/alumnos`, { headers: headers("legacy-device", cookieHeader(legacyLogin)) });
       assert.equal(((await legacyStudents.json()).students ?? []).length, 1);
 
+      const familyMe = await (await fetch(BASE + "/api/me", { headers: headers("familia-alumnos", familyCookie) })).json();
+      assert.equal(familyMe.studentAccount, false);
+      const studentMe = await (await fetch(BASE + "/api/me", { headers: headers("alumno-solo", studentCookie) })).json();
+      assert.equal(studentMe.studentAccount, true);
+
+      const studentPadre = await fetch(BASE + "/padre", { headers: headers("alumno-solo", studentCookie), redirect: "manual" });
+      assert.ok([302, 303, 307, 308].includes(studentPadre.status), "status " + studentPadre.status);
+      assert.match(studentPadre.headers.get("location") ?? "", /\/alumno\/mi-tablero$/);
+      const studentDashboard = await fetch(BASE + "/alumno/mi-tablero", { headers: headers("alumno-solo", studentCookie), redirect: "manual" });
+      assert.equal(studentDashboard.status, 200);
+      const studentHtml = await studentDashboard.text();
+      assert.match(studentHtml, /<h1[^>]*>Tu tablero<\/h1>/);
+      assert.equal(studentHtml.includes("Tablero de la familia"), false);
+      assert.match(studentHtml, /Sumar más temas/);
+
+      const familyPadre = await fetch(BASE + "/padre", { headers: headers("familia-alumnos", familyCookie), redirect: "manual" });
+      assert.equal(familyPadre.status, 200);
+      assert.match(await familyPadre.text(), /<h1[^>]*>Tablero de la familia<\/h1>/);
+
+      const otherProvince = await fetch(BASE + "/api/alumnos", {
+        method: "POST",
+        headers: headers("familia-alumnos", familyCookie),
+        body: JSON.stringify({ name: "Sofi", jurisdiction: "SAL", canonicalYear: 8, school: "Colegio escrito a mano" }),
+      });
+      assert.equal(otherProvince.status, 200);
+      const otherList = await (await fetch(BASE + "/api/alumnos", { headers: headers("familia-alumnos", familyCookie) })).json();
+      const sofi = otherList.students.find((item: { name: string }) => item.name === "Sofi");
+      assert.equal(sofi.jurisdiction, "SAL");
+      assert.equal(sofi.school, "Colegio escrito a mano");
+
+      const studentBoard = await (await fetch(BASE + "/api/padre/tablero", { headers: headers("alumno-solo", studentCookie) })).json();
+      assert.equal(studentBoard.topics.length, 1);
+      assert.equal(typeof studentBoard.topics[0].validUntil, "string");
+
       const ownerLogin = await fetch(`${BASE}/api/auth/login`, {
         method: "POST",
         headers: headers("owner-students-device"),
