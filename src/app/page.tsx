@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { formatArs } from "@/lib/pricing";
 
-type Jurisdiction = { id: string; name: string; scheme: string };
+type Jurisdiction = { id: string; name: string; scheme: string; active?: boolean; label?: string };
 type Year = { canonicalYear: number; label: string };
 type Topic = {
   id: string;
@@ -15,9 +15,9 @@ type Topic = {
   layerLabel: string;
   highlighted: boolean;
   cefr: string | null;
-  status: string;
   reviewStatus?: string;
   saleLabel?: string;
+  schoolNote?: string | null;
   selectable: boolean;
   estMinutesMin: number;
   estMinutesMax: number;
@@ -49,6 +49,11 @@ export default function HomePage() {
   const [years, setYears] = useState<Year[]>([]);
   const [year, setYear] = useState<number | "">("");
   const [subject, setSubject] = useState("");
+  const [orientation, setOrientation] = useState("comun");
+  const [orientations, setOrientations] = useState<string[]>([]);
+  const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([]);
+  const [query, setQuery] = useState("");
+  const [provinceMessage, setProvinceMessage] = useState("");
   const [school, setSchool] = useState("");
   const [units, setUnits] = useState<Unit[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -58,7 +63,7 @@ export default function HomePage() {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [cefr, setCefr] = useState("");
   const [open, setOpen] = useState<string | null>(null);
-  const [availability, setAvailability] = useState<{ subject: string; canonicalYear: number; title: string }[] | null>(null);
+  const [availability, setAvailability] = useState<{ subject: string; subjectName?: string; canonicalYear: number; title: string }[] | null>(null);
   const [catalogLoading, setCatalogLoading] = useState(false);
 
   function yearName(canonicalYear: number) {
@@ -79,6 +84,7 @@ export default function HomePage() {
       .then((d) => {
         setJurisdictions(d.jurisdictions ?? []);
         setAvailability(d.availability ?? []);
+        setOrientations(d.orientations ?? []);
       });
   }, []);
 
@@ -87,10 +93,24 @@ export default function HomePage() {
     setYear("");
     setSubject("");
     setTopics([]);
+    setProvinceMessage("");
     fetch(`/api/catalog?jurisdiction=${jurisdiction}`)
       .then((r) => r.json())
-      .then((d) => setYears(d.years ?? []));
+      .then((d) => {
+        setYears(d.years ?? []);
+        setOrientations(d.orientations ?? orientations);
+        setProvinceMessage(d.message ?? "");
+      });
   }, [jurisdiction]);
+
+  useEffect(() => {
+    if (!jurisdiction || !year) return;
+    setSubject("");
+    setTopics([]);
+    fetch(`/api/catalog?jurisdiction=${jurisdiction}&year=${year}&orientation=${encodeURIComponent(orientation)}`)
+      .then((r) => r.json())
+      .then((d) => setSubjects(d.subjects ?? []));
+  }, [jurisdiction, year, orientation]);
 
   useEffect(() => {
     if (!jurisdiction || !year || !subject) return;
@@ -98,7 +118,7 @@ export default function HomePage() {
     setTopics([]);
     setUnits([]);
     setCoverage(null);
-    fetch(`/api/catalog?jurisdiction=${jurisdiction}&year=${year}&subject=${subject}`)
+    fetch(`/api/catalog?jurisdiction=${jurisdiction}&year=${year}&subject=${subject}&orientation=${encodeURIComponent(orientation)}&q=${encodeURIComponent(query)}`)
       .then((r) => r.json())
       .then((d) => {
         setUnits(d.units ?? []);
@@ -116,7 +136,7 @@ export default function HomePage() {
         setOwned(ids);
       })
       .catch(() => undefined);
-  }, [jurisdiction, year, subject]);
+  }, [jurisdiction, year, subject, orientation, query]);
 
   useEffect(() => {
     if (!subject || !year || selected.length === 0) {
@@ -181,7 +201,7 @@ export default function HomePage() {
           {availability == null
             ? "Cargando temas disponibles…"
             : availability.length
-              ? `Ya hay temas disponibles en: ${[...new Set(availability.map((item) => `${item.subject === "MAT" ? "Matemática" : item.subject === "LEN" ? "Lengua y Literatura" : "Inglés"} ${yearName(item.canonicalYear)}`))].join(", ")}.`
+              ? `Ya hay temas disponibles en: ${[...new Set(availability.map((item) => `${item.subjectName ?? item.subject} ${yearName(item.canonicalYear)}`))].join(", ")}.`
               : "Todavía no hay temas disponibles para comprar."}
         <span className="mt-1 block text-xs text-muted">El 1.º año corresponde al 7.º grado en las provincias con secundaria de 6 años.</span>
         </p>
@@ -196,7 +216,7 @@ export default function HomePage() {
               <option value="">Elegí una jurisdicción</option>
               {jurisdictions.map((j) => (
                 <option key={j.id} value={j.id}>
-                  {j.name}
+                  {j.label ?? j.name}
                 </option>
               ))}
             </select>
@@ -217,19 +237,44 @@ export default function HomePage() {
               ))}
             </select>
           </label>
+          {year !== "" && Number(year) >= 10 && (
+            <label className="text-sm">
+              Orientación
+              <select
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#e6e0d4] bg-paper px-3 py-3"
+                value={orientation}
+                onChange={(e) => setOrientation(e.target.value)}
+              >
+                <option value="comun">Formación general</option>
+                {orientations.map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="text-sm">
             Materia
             <select
-              className="mt-1 w-full rounded-xl border border-[#e6e0d4] bg-paper px-3 py-3"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#e6e0d4] bg-paper px-3 py-3"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               disabled={!year}
             >
               <option value="">Elegí la materia</option>
-              <option value="MAT">Matemática</option>
-              <option value="ING">Inglés</option>
-              <option value="LEN">Lengua y Literatura</option>
+              {subjects.map((item) => (
+                <option key={item.id} value={item.id}>{item.name}</option>
+              ))}
             </select>
+          </label>
+          <label className="text-sm sm:col-span-2">
+            Buscar un tema
+            <input
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#e6e0d4] bg-paper px-3 py-3"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Título o subtema"
+              disabled={!subject}
+            />
           </label>
           <label className="text-sm">
             Colegio (opcional)
@@ -256,6 +301,7 @@ export default function HomePage() {
           </div>
         )}
 
+        {provinceMessage && <p className="mt-4 rounded-xl bg-[#fff4df] px-3 py-2 text-sm">{provinceMessage}</p>}
         {catalogLoading && <p className="mt-4 text-sm text-muted">Cargando el temario…</p>}
         {!catalogLoading && coverage && coverage.published === 0 && (
           <p className="mt-4 rounded-xl bg-[#fff4df] px-3 py-2 text-sm text-ink">
@@ -300,11 +346,11 @@ export default function HomePage() {
                               {topic.highlighted ? `${topic.layerLabel} · ` : ""}
                               {topic.estMinutesMin}–{topic.estMinutesMax} min
                               {owned.includes(topic.id) ? " · Ya comprado" : ""}
-                              {!topic.selectable ? " · Próximamente" : ""}
+                              {` · ${topic.saleLabel ?? (topic.selectable ? "Disponible" : "Próximamente")}`}
                             </p>
                           </button>
-                          {topic.highlighted && topic.layerLabel.toLowerCase().includes("delta") && (
-                            <p className="mt-1 text-xs text-terra">{topic.layerLabel}</p>
+                          {topic.schoolNote && (
+                            <p className="mt-1 text-xs text-terra">{topic.schoolNote}</p>
                           )}
                           {open === topic.id && (
                             <ul className="mt-2 list-disc pl-5 text-sm text-muted">

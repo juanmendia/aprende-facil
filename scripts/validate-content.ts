@@ -354,6 +354,13 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
 const purchasable = approvedIds();
 const unknown = purchasable.filter((id) => !catalog.topics.some((topic) => topic.id === id));
 for (const id of unknown) fail(`approved-topics.json incluye un ID inexistente: ${id}`);
+for (const id of purchasable) {
+  const topic = catalog.topics.find((entry) => entry.id === id);
+  if (topic && topic.vendibleSinValidar === false) {
+    fail(`${id} tiene vendible_sin_validar en falso y no se puede aprobar.`);
+  }
+}
+if (catalog.topics.length !== 760) fail(`El catálogo tiene ${catalog.topics.length} temas y el temario oficial tiene 760.`);
 for (const entry of approved.revisado_aprobado) {
   if (typeof entry === "string" || !entry.id || !entry.revisor || !entry.fecha || !entry.commit) {
     fail("Cada aprobación tiene que registrar id, revisor, fecha y commit.");
