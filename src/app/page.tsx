@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { SchoolSelect } from "@/components/SchoolSelect";
 import { Shell } from "@/components/Shell";
 import { formatArs } from "@/lib/pricing";
 
@@ -173,7 +174,7 @@ export default function HomePage() {
   async function goCheckout() {
     localStorage.setItem(
       "af_cart",
-      JSON.stringify({ subject, canonicalYear: year, topicIds: selected, jurisdiction, school }),
+      JSON.stringify({ subject, canonicalYear: year, topicIds: selected, jurisdiction, school, orientation }),
     );
     const me = await fetch("/api/me", { headers: { "x-device-id": localStorage.getItem("af_device_id") ?? "" } }).then((r) => r.json());
     window.location.href = me.authenticated ? "/checkout" : "/ingresar?next=/checkout";
@@ -276,15 +277,9 @@ export default function HomePage() {
               disabled={!subject}
             />
           </label>
-          <label className="text-sm">
-            Colegio (opcional)
-            <input
-              className="mt-1 w-full rounded-xl border border-[#e6e0d4] bg-paper px-3 py-3"
-              value={school}
-              onChange={(e) => setSchool(e.target.value)}
-              placeholder="Nombre del colegio"
-            />
-          </label>
+          <div className="sm:col-span-2">
+            <SchoolSelect province={jurisdiction || "LPA"} value={school} onChange={setSchool} />
+          </div>
         </div>
 
         {subject === "ING" && (

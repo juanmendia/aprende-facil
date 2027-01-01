@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { SchoolSelect } from "@/components/SchoolSelect";
 import { Shell } from "@/components/Shell";
 import { getDeviceId } from "@/lib/device";
 
@@ -22,6 +23,8 @@ export default function ExamUploadPage() {
   const [ok, setOk] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
+  const [province, setProvince] = useState("LPA");
+  const [school, setSchool] = useState("");
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,9 +61,14 @@ export default function ExamUploadPage() {
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
             <p className="rounded-xl bg-[#fff4df] px-3 py-2 text-sm">Recordá: la foto no puede mostrar nombre ni firma.</p>
-            <label className="block text-sm">Provincia<input name="jurisdiction" required className="mt-1 w-full rounded-xl border px-3 py-3" /></label>
-            <label className="block text-sm">Localidad<input name="locality" required className="mt-1 w-full rounded-xl border px-3 py-3" /></label>
-            <label className="block text-sm">Colegio<input name="school" required className="mt-1 w-full rounded-xl border px-3 py-3" /></label>
+            <label className="block text-sm">Provincia
+              <select name="jurisdiction" required className="mt-1 min-h-11 w-full rounded-xl border px-3 py-3" value={province} onChange={(e) => setProvince(e.target.value)}>
+                <option value="LPA">La Pampa</option>
+                <option value="BA">Buenos Aires · Próximamente</option>
+              </select>
+            </label>
+            <label className="block text-sm">Localidad (opcional)<input name="locality" className="mt-1 min-h-11 w-full rounded-xl border px-3 py-3" /></label>
+            <SchoolSelect province={province} value={school} onChange={setSchool} />
             <label className="block text-sm">Año escolar
               <select name="year" className="mt-1 w-full rounded-xl border px-3 py-3" defaultValue="7">
                 <option value="7">7.º grado o 1.º año</option>

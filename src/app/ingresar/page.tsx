@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import { SchoolSelect } from "@/components/SchoolSelect";
 import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
 import { safeNext } from "@/lib/safe-next";
@@ -15,11 +16,19 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [selection, setSelection] = useState<{ titles: string[]; total: string } | null>(null);
+  const [province, setProvince] = useState("LPA");
+  const [year, setYear] = useState("7");
+  const [orientation, setOrientation] = useState("comun");
+  const [school, setSchool] = useState("");
 
   useEffect(() => {
     const raw = localStorage.getItem("af_cart");
     if (!raw) return;
-    const cart = JSON.parse(raw) as { subject: string; canonicalYear: number; topicIds: string[] };
+    const cart = JSON.parse(raw) as { subject: string; canonicalYear: number; topicIds: string[]; jurisdiction?: string; orientation?: string; school?: string };
+    if (cart.jurisdiction) setProvince(cart.jurisdiction);
+    if (cart.canonicalYear) setYear(String(cart.canonicalYear));
+    if (cart.orientation) setOrientation(cart.orientation);
+    if (cart.school) setSchool(cart.school);
     if (!cart.topicIds?.length) return;
     fetch("/api/pricing/cotizar", {
       method: "POST",
@@ -45,6 +54,15 @@ export default function LoginPage() {
   async function familySubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    if (province !== "LPA") {
+      setError("Por ahora el ingreso está disponible para La Pampa. Las demás provincias figuran como Próximamente.");
+      return;
+    }
+    const raw = localStorage.getItem("af_cart");
+    if (raw) {
+      const cart = JSON.parse(raw) as Record<string, unknown>;
+      localStorage.setItem("af_cart", JSON.stringify({ ...cart, jurisdiction: province, canonicalYear: Number(year), orientation, school }));
+    }
     setLoading(true);
     const res = await fetch(mode === "register" ? "/api/auth/register" : "/api/auth/login", {
       method: "POST",
@@ -99,6 +117,47 @@ export default function LoginPage() {
             </button>
           </div>
           <form onSubmit={familySubmit} className="mt-4 space-y-3">
+            <label className="block text-sm">
+              Provincia
+              <select className="mt-1 min-h-11 w-full rounded-xl border border-[#e6e0d4] px-3 py-3" value={province} onChange={(e) => setProvince(e.target.value)}>
+                <option value="LPA">La Pampa</option>
+                <option value="BA">Buenos Aires · Próximamente</option>
+                <option value="CABA">Ciudad Autónoma de Buenos Aires · Próximamente</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              Año
+              <select className="mt-1 min-h-11 w-full rounded-xl border border-[#e6e0d4] px-3 py-3" value={year} onChange={(e) => setYear(e.target.value)}>
+                <option value="7">1.º año (7.º grado)</option>
+                <option value="8">2.º año</option>
+                <option value="9">3.º año</option>
+                <option value="10">4.º año</option>
+                <option value="11">5.º año</option>
+                <option value="12">6.º año</option>
+              </select>
+            </label>
+            {Number(year) >= 10 && (
+              <label className="block text-sm">
+                Orientación
+                <select className="mt-1 min-h-11 w-full rounded-xl border border-[#e6e0d4] px-3 py-3" value={orientation} onChange={(e) => setOrientation(e.target.value)}>
+                  <option value="comun">Formación general</option>
+                  <option value="Ciencias Naturales">Ciencias Naturales</option>
+                  <option value="Economía y Administración">Economía y Administración</option>
+                  <option value="Ciencias Sociales y Humanidades">Ciencias Sociales y Humanidades</option>
+                  <option value="Comunicación">Comunicación</option>
+                  <option value="Informática">Informática</option>
+                  <option value="Agrario">Agrario</option>
+                  <option value="Turismo">Turismo</option>
+                  <option value="Educación Física">Educación Física</option>
+                  <option value="Lenguas">Lenguas</option>
+                  <option value="Arte - Artes Visuales">Arte - Artes Visuales</option>
+                  <option value="Arte - Teatro">Arte - Teatro</option>
+                  <option value="Arte - Danza">Arte - Danza</option>
+                  <option value="Arte - Música">Arte - Música</option>
+                </select>
+              </label>
+            )}
+            <SchoolSelect province={province} value={school} onChange={setSchool} />
             {mode === "register" && (
               <label className="block text-sm">
                 Tu nombre
