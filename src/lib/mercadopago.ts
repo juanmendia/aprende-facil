@@ -14,6 +14,18 @@ export function mpReady() {
   return Boolean(mpAccessToken());
 }
 
+/**
+ * Mercado Pago se muestra al público solo con MP_PUBLIC_CHECKOUT="true".
+ * Mientras tanto, Auditoría puede probarlo en producción abriendo /checkout?mp=prueba
+ * (deja la cookie af_mp_prueba=1). El webhook funciona siempre que haya credenciales.
+ */
+export function mpVisible(request: Request) {
+  if (!mpReady()) return false;
+  if (process.env.MP_PUBLIC_CHECKOUT?.trim() === "true") return true;
+  const cookie = request.headers.get("cookie") ?? "";
+  return /(?:^|;\s*)af_mp_prueba=1(?:;|$)/.test(cookie);
+}
+
 export function mpApiBase() {
   return (process.env.MP_API_BASE_URL?.trim() || "https://api.mercadopago.com").replace(/\/+$/, "");
 }

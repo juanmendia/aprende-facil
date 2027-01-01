@@ -8,7 +8,7 @@ import { randomCode, randomId, sha256 } from "@/lib/crypto";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { transferReady } from "@/lib/transfer";
-import { appOrigin, createMpPreference, mpReady } from "@/lib/mercadopago";
+import { appOrigin, createMpPreference, mpVisible } from "@/lib/mercadopago";
 import { normalizeEmail, ownerEmailRegistered } from "@/lib/owner";
 import { clientIp } from "@/lib/password-reset";
 import { createStudent, ensureDefaultStudent, normalizeStudent, studentForAccount } from "@/lib/students";
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   if (!yearFullyApproved(body.subject, body.canonicalYear) && body.topicIds.length >= available.length) {
     return bad("Materia completa no está disponible hasta que todos los temas del año estén aprobados.");
   }
-  if (method === "mp" && !mpReady()) return bad("Mercado Pago no está disponible en este momento.", 503);
+  if (method === "mp" && !mpVisible(request)) return bad("Mercado Pago no está disponible en este momento.", 503);
   if (method === "transfer" && !transferReady()) return bad("Pronto vas a poder pagar por transferencia.", 503);
 
   let account = (await sql<{ id: string; is_owner: boolean; email: string }>("select id, is_owner, email from accounts where email = $1", [email]))[0];

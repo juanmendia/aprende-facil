@@ -245,6 +245,7 @@ describe("Mercado Pago: integración con API mockeada", () => {
         OWNER_EMAIL: ownerEmail,
         OWNER_INITIAL_PASSWORD: "clave-dueno-mp",
         MP_ACCESS_TOKEN: "TEST-mock-token",
+        MP_PUBLIC_CHECKOUT: "true",
         MP_WEBHOOK_SECRET: webhookSecret,
         MP_API_BASE_URL: mpBase,
         TRANSFER_ALIAS: "alias.prueba",
