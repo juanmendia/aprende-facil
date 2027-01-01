@@ -41,7 +41,7 @@ export function SchoolSelect({
         autoComplete="off"
       />
       {province === "LPA" && query && options.length > 0 && value !== options.find((school) => school.name === value)?.name && (
-        <ul className="mt-1 max-h-48 overflow-auto rounded-xl border border-[#e6e0d4] bg-card">
+        <ul className="relative z-10 mt-1 max-h-48 overflow-auto rounded-xl border border-[#e6e0d4] bg-card shadow-sm">
           {options.map((school) => (
             <li key={school.id}>
               <button
@@ -58,7 +58,7 @@ export function SchoolSelect({
           ))}
         </ul>
       )}
-      <span className="mt-1 block text-xs text-muted">{HELP}</span>
+      <span className="relative z-0 mt-2 block text-xs text-muted">{HELP}</span>
     </label>
   );
 }
