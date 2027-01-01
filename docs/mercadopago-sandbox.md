@@ -8,7 +8,7 @@ Las credenciales se cargan **solo en el panel de Vercel** (Production y/o Previe
 
 - `MP_ACCESS_TOKEN`: Access Token de tu aplicación en Mercado Pago (empieza con `TEST-` en Sandbox y `APP_USR-` en Producción). **Solo servidor.** Si está vacío o no existe, la opción de Mercado Pago no aparece en el checkout y todo sigue funcionando solo con transferencia.
 - `MP_PUBLIC_KEY`: Public Key de la misma aplicación (opcional hoy porque Checkout Pro redirige a Mercado Pago, útil si más adelante se usa el SDK en frontend).
-- `MP_WEBHOOK_SECRET`: Clave secreta del webhook configurada en el panel de Mercado Pago, usada para validar la firma HMAC-SHA256 (`x-signature`) de `/api/mp/webhook`. **Solo servidor.**
+- `MP_WEBHOOK_SECRET`: Clave secreta del webhook configurada en el panel de Mercado Pago, usada para validar la firma HMAC-SHA256 (`x-signature`) de `/api/mp/webhook`. **Solo servidor.** Es opcional: si no está cargada, se aceptan las notificaciones IPN (`?topic=payment&id=...`) y webhook (`?type=payment&data.id=...`) enviadas a la `notification_url` de cada preferencia. En ambos modos, el pago se verifica siempre consultando la API de Mercado Pago con `MP_ACCESS_TOKEN`.
 - `NEXT_PUBLIC_APP_URL`: URL pública de la app (por ejemplo `https://aprende-facil.com.ar`). Se usa para armar `notification_url`, `back_urls` y los links directos en el mail de acceso.
 
 ## 2. Plazo de acreditación elegido (panel de Mercado Pago)
