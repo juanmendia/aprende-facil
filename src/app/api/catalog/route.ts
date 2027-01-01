@@ -1,6 +1,7 @@
 import { ACTIVE_PROVINCE, catalog, publicTopic, subjectsFor, topicsFor, unitsFor, yearsFor } from "@/lib/catalog";
 import { json, bad } from "@/lib/http";
 import { yearFullyApproved } from "@/lib/topic-review";
+import { approvedAvailability } from "@/lib/availability";
 import { isTopicPurchasable } from "@/lib/approved-topics";
 
 export async function GET(request: Request) {
@@ -13,14 +14,9 @@ export async function GET(request: Request) {
   const query = (url.searchParams.get("q") ?? "").trim().toLowerCase();
 
   if (!jurisdiction) {
-    const availability = catalog.topics
-      .filter((topic) => isTopicPurchasable(topic.id))
-      .map((topic) => ({
-        subject: topic.subject,
-        subjectName: catalog.subjects.find((item) => item.id === topic.subject)?.name ?? topic.subject,
-        canonicalYear: topic.canonicalYear,
-        title: topic.title,
-      }));
+    const availability = approvedAvailability().filter((item) =>
+      catalog.topics.some((topic) => topic.title === item.title && topic.subject === item.subject && isTopicPurchasable(topic.id)),
+    );
     return json({
       jurisdictions: catalog.jurisdictions.map((item) => ({
         id: item.id,
@@ -53,7 +49,7 @@ export async function GET(request: Request) {
   const canonicalYear = Number(year);
   const mapping = years.find((y) => y.canonicalYear === canonicalYear);
   if (!mapping) return bad("Año no válido para esa provincia.");
-  const chosenOrientation = canonicalYear >= 10 ? orientation : "comun";
+  const chosenOrientation = orientation === "todas" ? "todas" : canonicalYear >= 10 ? orientation : "comun";
   if (!subject) return json({ mapping, subjects: subjectsFor(canonicalYear, chosenOrientation), orientations: catalog.orientations });
 
   if (topicId) {

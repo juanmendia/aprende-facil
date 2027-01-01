@@ -99,7 +99,7 @@ export default function ParentPage() {
   }, []);
 
   const activeDevices = devices.filter((device) => !device.revoked_at);
-  const slotsFull = activeDevices.length >= 2;
+  const slotsFull = !owner && activeDevices.length >= 2;
   const visibleTopics = useMemo(
     () =>
       topics.filter((topic) => {
@@ -374,8 +374,10 @@ export default function ParentPage() {
       <section className="mt-6 rounded-2xl bg-card p-4">
         <h2 className="text-2xl">Dispositivos</h2>
         <p className="text-sm text-muted">
-          La cuenta admite 2 equipos: el del adulto y el del alumno. Cerrar sesión no libera un lugar.
-          {owner ? " El dueño puede reemplazar equipos cuando haga falta." : replacementsUsed >= 1 ? " Ya usaste el único reemplazo disponible." : " Hay un solo reemplazo disponible."}
+          {owner
+            ? "El dueño no tiene límite de equipos. Podés reemplazar cualquiera cuando haga falta."
+            : "La cuenta admite 2 equipos: el del adulto y el del alumno. Cerrar sesión no libera un lugar."}
+          {owner ? "" : replacementsUsed >= 1 ? " Ya usaste el único reemplazo disponible." : " Hay un solo reemplazo disponible."}
         </p>
         <ul className="mt-3 space-y-2">
           {devices.map((d) => (

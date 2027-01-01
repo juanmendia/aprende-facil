@@ -26,6 +26,6 @@ export async function GET(request: Request) {
     })),
     activeCount: devices.filter((d) => !d.revoked_at).length,
     replacementsUsed: auth.replacementsUsed,
-    limit: 2,
+    limit: auth.owner ? null : 2,
   });
 }

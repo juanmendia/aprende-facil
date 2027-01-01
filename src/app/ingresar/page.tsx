@@ -54,7 +54,7 @@ export default function LoginPage() {
   async function familySubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (province !== "LPA") {
+    if (mode === "register" && province !== "LPA") {
       setError("Por ahora el ingreso está disponible para La Pampa. Las demás provincias figuran como Próximamente.");
       return;
     }
@@ -78,6 +78,10 @@ export default function LoginPage() {
     const data = await res.json();
     setLoading(false);
     if (!res.ok) return setError(data.error);
+    if (data.owner) {
+      window.location.href = "/padre";
+      return;
+    }
     goNext();
   }
 
@@ -128,7 +132,7 @@ export default function LoginPage() {
             <label className="block text-sm">
               Año
               <select className="mt-1 min-h-11 w-full rounded-xl border border-[#e6e0d4] px-3 py-3" value={year} onChange={(e) => setYear(e.target.value)}>
-                <option value="7">1.º año (7.º grado)</option>
+                <option value="7">1.º año</option>
                 <option value="8">2.º año</option>
                 <option value="9">3.º año</option>
                 <option value="10">4.º año</option>
@@ -210,6 +214,11 @@ export default function LoginPage() {
             </button>
           </form>
           {error && <p className="mt-3 text-sm text-terra">{error}</p>}
+          {mode === "login" && (
+            <p className="mt-3 text-sm">
+              <Link href="/recuperar" className="underline">¿Olvidaste tu contraseña?</Link>
+            </p>
+          )}
         </div>
         <p className="text-center text-xs text-muted">
           <Link href="/dueno" className="underline-offset-2 hover:underline">

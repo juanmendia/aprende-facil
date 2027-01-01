@@ -157,7 +157,7 @@ export function getJurisdiction(id: string) {
 
 export function yearLabel(canonicalYear: number) {
   const labels: Record<number, string> = {
-    7: "1.º año (7.º grado)",
+    7: "1.º año",
     8: "2.º año",
     9: "3.º año",
     10: "4.º año",
@@ -194,12 +194,23 @@ export function unitsFor(subject: string, canonicalYear: number, orientation?: s
 }
 
 export function subjectsFor(canonicalYear: number, orientation?: string) {
+  const chosen = orientation ?? "comun";
   const ids = new Set(
     catalog.topics
-      .filter((topic) => topic.canonicalYear === canonicalYear && topicVisibleFor(topic, orientation ?? "comun"))
+      .filter((topic) => topic.canonicalYear === canonicalYear && (chosen === "todas" || topicVisibleFor(topic, chosen)))
       .map((topic) => topic.subject),
   );
-  return catalog.subjects.filter((subject) => ids.has(subject.id));
+  return catalog.subjects
+    .filter((subject) => ids.has(subject.id))
+    .map((subject) => {
+      const available = catalog.topics.some((topic) =>
+        topic.subject === subject.id &&
+        topic.canonicalYear === canonicalYear &&
+        (chosen === "todas" || topicVisibleFor(topic, chosen)) &&
+        isTopicPurchasable(topic.id),
+      );
+      return { ...subject, saleLabel: available ? "Disponible" : "Próximamente" };
+    });
 }
 
 export function getTopic(id: string) {

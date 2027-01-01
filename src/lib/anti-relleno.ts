@@ -170,19 +170,63 @@ export function hintLeaksSpokenAnswer(hint: string, answer: string) {
   return false;
 }
 
-const FILLER_TAILS = [
-  "empezá ubicando esos datos",
-  "seguí el orden de la cuenta",
-  "relacioná esos datos entre sí",
-  "comprobá que el resultado tenga sentido",
-  "en el ejercicio de",
-  "recién después armá la respuesta",
-  "sin adelantar la respuesta",
-];
+export function hintSequenceWords(hint: string) {
+  return fold(hint)
+    .replace(/\$[^$]*\$/g, " expr ")
+    .replace(/[^a-zñ0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((token) => token.length > 1 && !STOPWORDS.has(token));
+}
 
-export function hintHasFillerTail(hint: string) {
-  const folded = fold(hint);
-  return FILLER_TAILS.some((tail) => folded.includes(fold(tail)));
+export function hintWordSequences(hint: string, size = 5) {
+  const words = hintSequenceWords(hint);
+  const sequences: string[] = [];
+  for (let i = 0; i <= words.length - size; i++) sequences.push(words.slice(i, i + size).join(" "));
+  return sequences;
+}
+
+export function repeatedHintSequences(
+  rows: { topicId: string; hint: string }[],
+  size = 5,
+  topicLimit = 3,
+  corpusLimit = 8,
+) {
+  const topicCounts = new Map<string, Map<string, number>>();
+  const corpusCounts = new Map<string, number>();
+  for (const row of rows) {
+    const seen = new Set(hintWordSequences(row.hint, size));
+    const topic = topicCounts.get(row.topicId) ?? new Map<string, number>();
+    for (const sequence of seen) {
+      topic.set(sequence, (topic.get(sequence) ?? 0) + 1);
+      corpusCounts.set(sequence, (corpusCounts.get(sequence) ?? 0) + 1);
+    }
+    topicCounts.set(row.topicId, topic);
+  }
+  const problems: { scope: string; sequence: string; count: number }[] = [];
+  for (const [topicId, counts] of topicCounts) {
+    for (const [sequence, count] of counts) {
+      if (count > topicLimit) problems.push({ scope: topicId, sequence, count });
+    }
+  }
+  for (const [sequence, count] of corpusCounts) {
+    if (count > corpusLimit) problems.push({ scope: "corpus", sequence, count });
+  }
+  return problems;
+}
+
+export function hintFinalClauseLacksItemData(hint: string, statement: string) {
+  const clauses = hint.split(/[,;:.!?]+/).map((part) => part.trim()).filter(Boolean);
+  const clause = clauses.at(-1) ?? hint;
+  if (/\d/.test(clause) || /\$[^$]+\$/.test(clause) || wordsToDigits(clause) != null) return false;
+  if (/\b(medio|medios|tercio|tercios|cuarto|cuartos|quinto|quintos|sexto|sextos|septimo|septimos|octavo|octavos|noveno|novenos|decimo|decimos)\b/.test(fold(clause))) return false;
+  if (/(?<!\p{L})[xyzntf](?!\p{L})/u.test(fold(clause))) return false;
+  const statementWords = new Set(hintSequenceWords(statement));
+  if (hintSequenceWords(clause).some((word) => statementWords.has(word))) return false;
+  const folded = fold(clause);
+  const mathStep = /\b(suma|suman|resta|restan|multiplica|multiplican|divide|dividen|reemplaza|reemplazan|factor|numerador|numeradores|denominador|coeficiente|coeficientes|ecuacion|ecuaciones|exponente|fraccion|inverso|pendiente|ordenada|potencia|limite|derivada)\b/;
+  if (mathStep.test(folded)) return false;
+  const metacognitive = /\b(procedimiento|revisa|comproba|verifica|pensa|recorda|segui|continua|intenta|volve|fijate|lee|rele|enunciado|consigna)\b/;
+  return metacognitive.test(folded);
 }
 
 function wordOverlap(left: string, right: string) {

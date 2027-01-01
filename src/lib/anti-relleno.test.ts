@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { handwrittenTopics } from "../content/index.ts";
-import { briefHintsNearlyEqual, contentWordCount, hintHasFillerTail, hintLeaksSpokenAnswer, hintSimilarity, hintSimilarityWithFormulas, repeatedExplanationSentences, repeatedHintSentences } from "./anti-relleno.ts";
+import { briefHintsNearlyEqual, contentWordCount, hintFinalClauseLacksItemData, hintLeaksSpokenAnswer, hintSimilarity, hintSimilarityWithFormulas, repeatedExplanationSentences, repeatedHintSentences, repeatedHintSequences } from "./anti-relleno.ts";
 
 function hintsFromCommit(commit: string, file: string) {
   const source = execFileSync("git", ["show", `${commit}:${file}`], { encoding: "utf8" });
@@ -164,9 +164,42 @@ describe("anti-relleno", () => {
     }
   });
 
-  it("detecta una cola de relleno en una sola pista y deja pasar una pista con un paso concreto", () => {
-    assert.equal(hintHasFillerTail("Derivá $x^2$ y después reemplazá. Comprobá que el resultado tenga sentido."), true);
-    assert.equal(hintHasFillerTail("En $f(x)=5x$ la pendiente es constante, así que mirá el número que multiplica a $x$."), false);
+  it("rechaza la cola genérica de doce frases pegada a una pista", () => {
+    const tails = [
+      "elegí la propiedad que justifica el paso siguiente",
+      "controlá las unidades o la forma que pide la respuesta",
+      "separá lo conocido de lo que todavía falta hallar",
+      "compará ese dato con lo que pide la consigna",
+      "decidí qué operación corresponde antes de calcular",
+      "escribí el paso intermedio con tus palabras",
+      "revisá si el dato entra en la fórmula o en el gráfico",
+      "marcá qué cantidad cambia y cuál queda fija",
+      "traducí la pregunta a una cuenta o a una condición",
+      "comprobá el orden de las operaciones que vas a usar",
+      "mirá si hace falta despejar, reemplazar o comparar",
+      "anotá la relación entre los datos antes de operar",
+    ];
+    const rows = tails.flatMap((tail) => [
+      { topicId: "MAT-12-U4-T2", hint: `En $x^3$ el exponente es $3$, y para seguir ${tail} a partir de $f(x)=x^3$` },
+      { topicId: "MAT-12-U4-T2", hint: `Derivá $x^2$, y para seguir ${tail} a partir de $f(x)=x^2$` },
+      { topicId: "MAT-12-U4-T2", hint: `Igualá la derivada a cero, y para seguir ${tail} a partir de $x^2-2x$` },
+      { topicId: "MAT-12-U4-T2", hint: `Mirá la pendiente, y para seguir ${tail} a partir de $f(x)=5x$` },
+    ]);
+    const problems = repeatedHintSequences(rows);
+    assert.ok(problems.some((problem) => problem.sequence.includes("seguir") && problem.count > 3));
+    assert.equal(hintFinalClauseLacksItemData("Derivá la función. Después revisá el procedimiento.", "¿Cuál es la derivada de $f(x)=x^3$?"), true);
+  });
+
+  it("deja pasar pistas reales que nombran un paso del ítem", () => {
+    const rows = [
+      { topicId: "MAT-08-U3-T2", hint: "La clasificación por lados mira cuántos lados miden lo mismo." },
+      { topicId: "MAT-12-U4-T2", hint: "En $x^3$ el exponente $3$ baja como factor y el nuevo exponente queda en $2$." },
+      { topicId: "MAT-07-U3-T1", hint: "Los $1600$ pesos corresponden a $2$ kilos, así que un kilo cuesta la mitad." },
+    ];
+    assert.deepEqual(repeatedHintSequences(rows), []);
+    assert.equal(hintFinalClauseLacksItemData(rows[1].hint, "¿Cuál es la derivada de $f(x)=x^3$?"), false);
+    assert.equal(hintFinalClauseLacksItemData("Igualá los denominadores. Después se suman los numeradores con sus signos.", "Calculá la suma de dos fracciones."), false);
+    assert.equal(briefHintsNearlyEqual(rows.map((row) => row.hint)), false);
   });
 
   it("detecta tres pistas breves casi iguales y deja pasar tres pistas distintas", () => {

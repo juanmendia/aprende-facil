@@ -1,29 +1,43 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { deviceHeaders, getDeviceId } from "@/lib/device";
+
+type ResetRequest = { id: string; email: string; url: string; expiresAt: string };
 
 export default function OwnerLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [owner, setOwner] = useState(false);
+  const [requests, setRequests] = useState<ResetRequest[]>([]);
+  const [copied, setCopied] = useState("");
 
   useEffect(() => {
     fetch("/api/me", { headers: deviceHeaders() })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.authenticated && d.owner) window.location.href = "/padre";
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.authenticated && data.owner) {
+          setOwner(true);
+          return fetch("/api/padre/password-requests", { headers: deviceHeaders() });
+        }
+        return null;
+      })
+      .then((response) => (response ? response.json() : null))
+      .then((data) => {
+        if (data?.requests) setRequests(data.requests);
       })
       .catch(() => undefined);
   }, []);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function submit(event: FormEvent) {
+    event.preventDefault();
     setError("");
     setLoading(true);
-    const res = await fetch("/api/auth/owner/login", {
+    const response = await fetch("/api/auth/owner/login", {
       method: "POST",
       headers: deviceHeaders(),
       body: JSON.stringify({
@@ -32,10 +46,41 @@ export default function OwnerLoginPage() {
         deviceId: getDeviceId(),
       }),
     });
-    const data = await res.json();
+    const data = await response.json();
     setLoading(false);
-    if (!res.ok) return setError(data.error);
-    window.location.href = "/padre";
+    if (!response.ok) return setError(data.error);
+    window.location.href = "/dueno";
+  }
+
+  async function copyLink(url: string) {
+    await navigator.clipboard.writeText(url);
+    setCopied(url);
+  }
+
+  if (owner) {
+    return (
+      <Shell>
+        <div className="mx-auto max-w-2xl space-y-4">
+          <h1 className="text-3xl">Pedidos de contraseña</h1>
+          <p className="text-sm text-muted">
+            Si el correo no está activo, copiá el link y mandalo por WhatsApp. El link del dueño no aparece acá.
+          </p>
+          {!requests.length && <p className="text-sm text-muted">No hay pedidos pendientes.</p>}
+          <ul className="space-y-3">
+            {requests.map((item) => (
+              <li key={item.id} className="rounded-2xl bg-card p-4 text-sm">
+                <p className="font-semibold">{item.email}</p>
+                <p className="mt-1 break-all text-muted">{item.url}</p>
+                <button className="mt-3 min-h-11 rounded-xl bg-ink px-4 text-white" onClick={() => copyLink(item.url)}>
+                  {copied === item.url ? "Link copiado" : "Copiar link"}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Link href="/padre" className="inline-block text-sm underline">Ir al panel del dueño</Link>
+        </div>
+      </Shell>
+    );
   }
 
   return (
@@ -50,7 +95,7 @@ export default function OwnerLoginPage() {
               className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               autoComplete="username"
               required
             />
@@ -61,7 +106,7 @@ export default function OwnerLoginPage() {
               className="mt-1 w-full rounded-xl border border-[#e6e0d4] px-3 py-3"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
               required
             />
@@ -71,6 +116,9 @@ export default function OwnerLoginPage() {
           </button>
         </form>
         {error && <p className="mt-3 text-sm text-terra">{error}</p>}
+        <p className="mt-3 text-sm">
+          <Link href="/recuperar" className="underline">¿Olvidaste tu contraseña?</Link>
+        </p>
       </div>
     </Shell>
   );

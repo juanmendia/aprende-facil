@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { briefHintsNearlyEqual, contentWordCount, hintHasFillerTail, hintLeaksSpokenAnswer, hintSentences, hintSimilarity, hintSimilarityWithFormulas, hintTokenCount, repeatedExplanationSentences } from "../src/lib/anti-relleno.ts";
+import { briefHintsNearlyEqual, contentWordCount, hintFinalClauseLacksItemData, hintLeaksSpokenAnswer, hintSentences, hintSimilarity, hintSimilarityWithFormulas, hintTokenCount, repeatedExplanationSentences, repeatedHintSequences } from "../src/lib/anti-relleno.ts";
 import { keyCheckOf } from "../src/content/key-checks.ts";
 import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
@@ -143,7 +143,9 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
         }
       }
       if (hintGivesInitials(hint)) fail(`${topicId}: una pista de ${item.id} da letras iniciales.`);
-      if (hintHasFillerTail(hint)) fail(`${topicId}: una pista de ${item.id} termina con una cola de relleno.`);
+      if (hintFinalClauseLacksItemData(hint, item.statement)) {
+        fail(`${topicId}: la cláusula final de una pista de ${item.id} no usa datos del ítem.`);
+      }
       const restTopics = new Set(["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"]);
       if (restTopics.has(topicId) && hintTokenCount(hint) < 2) {
         fail(`${topicId}: una pista de ${item.id} tiene menos de 2 palabras de contenido.`);
@@ -365,14 +367,21 @@ for (const id of purchasable) {
   }
 }
 if (catalog.topics.length !== 760) fail(`El catálogo tiene ${catalog.topics.length} temas y el temario oficial tiene 760.`);
+const sequenceRows: { topicId: string; hint: string }[] = [];
 for (const [topicId, topic] of Object.entries(handwrittenTopics)) {
   const items = [...topic.content.diagnostic, ...topic.content.practice, ...topic.content.miniCheck, ...topic.exams.A.items, ...topic.exams.B.items];
   for (const item of items) {
     for (const hint of item.hints) {
-      if (hintHasFillerTail(hint)) fail(`${topicId}: una pista de ${item.id} termina con una cola de relleno.`);
+      sequenceRows.push({ topicId, hint });
+      if (hintFinalClauseLacksItemData(hint, item.statement)) {
+        fail(`${topicId}: la cláusula final de una pista de ${item.id} no usa datos del ítem.`);
+      }
     }
     if (briefHintsNearlyEqual(item.hints)) fail(`${topicId}: ${item.id} tiene tres pistas breves casi iguales entre sí.`);
   }
+}
+for (const problem of repeatedHintSequences(sequenceRows)) {
+  fail(`La secuencia «${problem.sequence}» aparece en ${problem.count} pistas de ${problem.scope}.`);
 }
 for (const entry of approved.revisado_aprobado) {
   if (typeof entry === "string" || !entry.id || !entry.revisor || !entry.fecha || !entry.commit) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { SchoolSelect } from "@/components/SchoolSelect";
 import { Shell } from "@/components/Shell";
 import { getDeviceId } from "@/lib/device";
@@ -25,6 +25,19 @@ export default function ExamUploadPage() {
   const [error, setError] = useState("");
   const [province, setProvince] = useState("LPA");
   const [school, setSchool] = useState("");
+  const [year, setYear] = useState("7");
+  const [subjects, setSubjects] = useState<{ id: string; name: string; saleLabel?: string }[]>([]);
+
+  useEffect(() => {
+    if (province !== "LPA") {
+      setSubjects([]);
+      return;
+    }
+    fetch(`/api/catalog?jurisdiction=${province}&year=${year}&orientation=todas`)
+      .then((response) => (response.ok ? response.json() : { subjects: [] }))
+      .then((data) => setSubjects(data.subjects ?? []))
+      .catch(() => setSubjects([]));
+  }, [province, year]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -70,20 +83,22 @@ export default function ExamUploadPage() {
             <label className="block text-sm">Localidad (opcional)<input name="locality" className="mt-1 min-h-11 w-full rounded-xl border px-3 py-3" /></label>
             <SchoolSelect province={province} value={school} onChange={setSchool} />
             <label className="block text-sm">Año escolar
-              <select name="year" className="mt-1 w-full rounded-xl border px-3 py-3" defaultValue="7">
-                <option value="7">7.º grado o 1.º año</option>
-                <option value="8">1.º o 2.º año de secundaria</option>
-                <option value="9">2.º o 3.º año de secundaria</option>
-                <option value="10">3.º o 4.º año de secundaria</option>
-                <option value="11">4.º o 5.º año de secundaria</option>
-                <option value="12">5.º o 6.º año de secundaria</option>
+              <select name="year" className="mt-1 w-full rounded-xl border px-3 py-3" value={year} onChange={(event) => setYear(event.target.value)}>
+                <option value="7">1.º año</option>
+                <option value="8">2.º año</option>
+                <option value="9">3.º año</option>
+                <option value="10">4.º año</option>
+                <option value="11">5.º año</option>
+                <option value="12">6.º año</option>
               </select>
             </label>
             <label className="block text-sm">Materia
-              <select name="subject" className="mt-1 w-full rounded-xl border px-3 py-3">
-                <option value="MAT">Matemática</option>
-                <option value="ING">Inglés</option>
-                <option value="LEN">Lengua y Literatura · Próximamente</option>
+              <select name="subject" className="mt-1 w-full rounded-xl border px-3 py-3" disabled={!subjects.length}>
+                {subjects.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.saleLabel ? `${item.name} · ${item.saleLabel}` : item.name}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="block text-sm">Instancia<input name="instance" required placeholder="Prueba, recuperatorio o previa" className="mt-1 w-full rounded-xl border px-3 py-3" /></label>
