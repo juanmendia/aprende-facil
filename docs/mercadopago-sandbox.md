@@ -77,3 +77,7 @@ También podés probar medios en efectivo de prueba (Pago Fácil / Rapipago) par
    - Verificar que `/checkout/orden` muestra **«Pago rechazado»**, **«Intentar de nuevo»** y **«Pagar por transferencia»**, y que la cuenta **no** tiene acceso al tema.
 6. **Alternativa por transferencia:**
    - Crear una orden eligiendo **«Pagar por transferencia (aprobación manual)»**, verificar que en `/checkout/orden` el monto aparece **una sola vez**, y que la orden sigue apareciendo en `/dueno` bajo **«Órdenes pendientes (transferencia)»** con botón **«Aprobar orden»**.
+
+## Visibilidad del botón en producción
+
+El botón «Pagar con Mercado Pago» se muestra al público solo si `MP_PUBLIC_CHECKOUT=true` en Vercel (se activa con las credenciales reales y el OK de Juan). Mientras tanto, para probar en producción con credenciales de prueba, abrí `https://aprende-facil.com.ar/checkout?mp=prueba` (deja la cookie `af_mp_prueba=1` por 24 h; `?mp=off` la borra). El webhook funciona igual en los dos casos.

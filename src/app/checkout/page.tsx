@@ -37,6 +37,13 @@ export default function CheckoutPage() {
   const [quoteFailed, setQuoteFailed] = useState(false);
 
   useEffect(() => {
+    try {
+      const mode = new URLSearchParams(window.location.search).get("mp");
+      if (mode === "prueba") document.cookie = "af_mp_prueba=1; path=/; max-age=86400; samesite=lax; secure";
+      if (mode === "off") document.cookie = "af_mp_prueba=; path=/; max-age=0";
+    } catch {
+      // sin cookies: se sigue con transferencia
+    }
     let parsed: { subject: string; canonicalYear: number; topicIds: string[]; jurisdiction?: string; orientation?: string; school?: string } | null = null;
     try {
       const raw = localStorage.getItem("af_cart");
