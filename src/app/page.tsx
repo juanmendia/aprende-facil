@@ -183,13 +183,14 @@ export default function HomePage() {
   return (
     <Shell>
       <section className="mb-8 rounded-3xl bg-ink px-5 py-8 text-paper">
-        <p className="text-sm uppercase tracking-[0.18em] text-amber">Piloto · Matemática, Inglés y Lengua</p>
+        <p className="text-sm uppercase tracking-[0.18em] text-amber">Secundaria de La Pampa</p>
         <h1 className="mt-2 max-w-2xl text-3xl leading-tight sm:text-4xl">
-          El temario completo, visible antes de pagar.
+          El temario de secundaria, visible antes de pagar.
         </h1>
         <p className="mt-3 max-w-2xl text-base text-[#d9deea]">
-          Apoyo escolar serio para secundaria en Argentina. Elegís provincia, año y materia,
-          ves cada tema y subtema, y pagás una sola vez. Sin suscripción ni débitos automáticos.
+          Hoy está cargado el temario de secundaria de La Pampa. Algunos temas ya se pueden comprar.
+          El resto figura como Próximamente, mientras se termina de revisar. Las demás provincias también figuran como Próximamente.
+          Pagás una sola vez, sin suscripción ni débitos automáticos.
         </p>
       </section>
 

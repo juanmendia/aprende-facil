@@ -45,7 +45,7 @@ export function Shell({
             <Link href={role === "alumno" && !owner ? "/alumno" : "/"} className="serif text-2xl font-semibold tracking-tight sm:text-3xl">
               Aprende Fácil
             </Link>
-            {name && <p className="truncate text-xs text-muted">{name}</p>}
+            {name && <p className="break-words text-xs text-muted">{name}</p>}
           </div>
           <nav className="flex flex-wrap items-center justify-start gap-1 text-sm sm:justify-end">
             {owner ? (

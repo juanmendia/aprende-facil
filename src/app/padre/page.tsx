@@ -218,7 +218,7 @@ export default function ParentPage() {
   return (
     <Shell>
       <h1 className="text-3xl">{owner ? "Panel del dueño" : "Tablero de la familia"}</h1>
-      {loading && <p className="mt-3 text-sm text-muted">Cargando el tablero…</p>}
+      {loading && <p className="mt-3 text-sm text-muted" role="status" aria-live="polite">Cargando el tablero…</p>}
       {owner && (
         <p className="mt-2 text-sm text-muted">
           Desde acá podés probar todos los temas publicados y revisar las órdenes pendientes.
