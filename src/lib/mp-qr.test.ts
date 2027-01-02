@@ -418,7 +418,7 @@ test("la orden MP guarda y reutiliza su preferencia y permite reintentar si falt
           statement_descriptor: string;
           items: { id: string; title: string; unit_price: number; quantity: number; currency_id: string }[];
         };
-        assert.equal(preference.statement_descriptor, "APRENDEFACIL");
+        assert.equal(preference.statement_descriptor, "DAPPY");
         assert.deepEqual(
           preference.items.map(({ id, title, unit_price, quantity, currency_id }) => ({ id, title, unit_price, quantity, currency_id })),
           topicIds.map((id) => ({

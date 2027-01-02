@@ -134,7 +134,7 @@ export async function createMpPreference(input: {
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      statement_descriptor: "APRENDEFACIL",
+      statement_descriptor: "DAPPY",
       items,
       payer: { email: input.payerEmail },
       external_reference: input.orderId,

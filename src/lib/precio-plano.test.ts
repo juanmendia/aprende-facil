@@ -71,7 +71,7 @@ test("Mercado Pago recibe el descriptor y un ítem por tema", async () => {
       payerEmail: "familia@example.test",
       origin: "https://aprende-facil.com.ar",
     });
-    assert.equal(payload.statement_descriptor, "APRENDEFACIL");
+    assert.equal(payload.statement_descriptor, "DAPPY");
     const items = payload.items as Record<string, unknown>[];
     assert.deepEqual(
       items.map(({ id, title, unit_price, quantity, currency_id }) => ({ id, title, unit_price, quantity, currency_id })),
