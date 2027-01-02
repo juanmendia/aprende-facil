@@ -139,7 +139,7 @@ export const mat07u1t2: HandwrittenTopic = {
           "Buscá los divisores de $12$ de a pares cuyo producto dé $12$.",
           "Empezá por el par $(1, 12)$ y continuá probando con $2$ y con $3$.",
           "No te olvides de incluir ni al $1$ ni al propio $12$ en el conteo.",
-          "Duplicá la cantidad de pares de divisores que encontraste y restá uno si algún divisor aparece repetido en su par.",
+          "Contá cuántos divisores distintos quedaron en la lista.",
         ],
         { answerType: "numeric", invalid: ["4", "5", "12"], check: isNum(6) },
       ),
@@ -151,7 +151,7 @@ export const mat07u1t2: HandwrittenTopic = {
         "Para ser divisible por $2$ y por $5$ simultáneamente debe terminar en $0$; el único es $240$.",
         [
           "Un número divisible por $2$ termina en cifra par y uno divisible por $5$ termina en $0$ o $5$.",
-          "Para ser divisible por dos números a la vez, la última cifra debe compararse con las terminaciones permitidas por cada criterio.",
+          "Para el $2$ y para el $5$, la última cifra debe compararse con las terminaciones permitidas por cada criterio.",
           "Revisá la última cifra de cada una de las cuatro opciones.",
           "Dividí cada opción por $2$ y por $5$, y compará los restos: solo sirve la que deja resto cero en ambas divisiones.",
         ],

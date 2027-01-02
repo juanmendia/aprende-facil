@@ -70,11 +70,11 @@ export const mat07u2t3: HandwrittenTopic = {
     microSteps: [
       {
         title: "Valor posicional decimal y comparación",
-        body: "En un número decimal, la coma separa la parte entera de la parte decimal. Cada posición a la derecha vale diez veces menos que la anterior: en $6,428$, el $6$ son unidades, el $4$ son décimos ($\\dfrac{4}{10}$), el $2$ son centésimos ($\\dfrac{2}{100}$) y el $8$ son milésimos ($\\dfrac{8}{1000}$). Agregar ceros al final de la parte decimal NO cambia el valor: $0,5=0,50=0,500$. Esa propiedad es la clave para comparar decimales sin caer en trampas: si querés comparar $0,5$ y $0,49$, los escribís con la misma cantidad de cifras decimales ($0,50$ y $0,49$) y ves enseguida que $0,50>0,49$. No gana el número que tiene más cifras escritas, sino el que tiene mayor dígito en el primer lugar donde difieren de izquierda a derecha.",
+        body: "En un número decimal, la coma separa la parte entera de la parte decimal. Cada posición a la derecha vale diez veces menos que la anterior: en $6,428$, el $6$ son unidades, el $4$ son décimos ($\\dfrac{4}{10}$), el $2$ son centésimos ($\\dfrac{2}{100}$) y el $8$ son milésimos ($\\dfrac{8}{1000}$). Agregar ceros al final de la parte decimal NO cambia el valor: $0,7=0,70=0,700$. Esa propiedad es la clave para comparar decimales sin caer en trampas: si querés comparar $0,7$ y $0,69$, los escribís con la misma cantidad de cifras decimales ($0,70$ y $0,69$) y ves enseguida que $0,70>0,69$. No gana el número que tiene más cifras escritas, sino el que tiene mayor dígito en el primer lugar donde difieren de izquierda a derecha.",
       },
       {
         title: "Pasaje entre fracción, decimal y porcentaje",
-        body: "Fracciones, decimales y porcentajes expresan la misma proporción con lenguajes distintos. Para pasar de fracción a decimal dividís numerador por denominador (por ejemplo, $\\dfrac{3}{8}=3:8=0,375$) o buscás una equivalente con denominador $10$, $100$ o $1000$ ($\\dfrac{11}{20}=\\dfrac{55}{100}=0,55$). Para pasar de decimal exacto a fracción escribís todas las cifras sin coma sobre $10$, $100$ o $1000$ según la cantidad de decimales, y simplificás hasta la irreducible ($0,65=\\dfrac{65}{100}=\\dfrac{13}{20}$). Para pasar de decimal a porcentaje multiplicás por $100$ ($0,65=65\\%$), y de porcentaje a decimal dividís por $100$ ($8\\%=0,08$). Conviene tener a mano equivalencias frecuentes: $\\dfrac{1}{2}=0,5=50\\%$, $\\dfrac{1}{4}=0,25=25\\%$, $\\dfrac{11}{20}=0,55=55\\%$ y $\\dfrac{1}{5}=0,2=20\\%$.",
+        body: "Fracciones, decimales y porcentajes expresan la misma proporción con lenguajes distintos. Para pasar de fracción a decimal dividís numerador por denominador (por ejemplo, $\\dfrac{3}{8}=3:8=0,375$) o buscás una equivalente con denominador $10$, $100$ o $1000$ ($\\dfrac{11}{20}=\\dfrac{55}{100}=0,55$). Para pasar de decimal exacto a fracción escribís todas las cifras sin coma sobre $10$, $100$ o $1000$ según la cantidad de decimales, y simplificás hasta la irreducible ($0,85=\\dfrac{85}{100}=\\dfrac{17}{20}$). Para pasar de decimal a porcentaje multiplicás por $100$ ($0,85=85\\%$), y de porcentaje a decimal dividís por $100$ ($8\\%=0,08$). Conviene tener a mano equivalencias frecuentes: $\\dfrac{7}{10}=0,7=70\\%$, $\\dfrac{1}{4}=0,25=25\\%$, $\\dfrac{11}{20}=0,55=55\\%$ y $\\dfrac{1}{5}=0,2=20\\%$.",
       },
       {
         title: "Suma, resta, multiplicación y división con decimales",
@@ -108,7 +108,7 @@ export const mat07u2t3: HandwrittenTopic = {
       },
     ],
     typicalErrors: [
-      "Creer que $0,45$ es mayor que $0,5$ porque $45>5$. Causa: leer la parte decimal como si fuera un número natural aislado. Corrección: igualá la cantidad de cifras agregando ceros ($0,50$ frente a $0,45$) y compará dígito por dígito desde los décimos.",
+      "Creer que $0,68$ es mayor que $0,7$ porque $68>7$. Causa: leer la parte decimal como si fuera un número natural aislado. Corrección: igualá la cantidad de cifras agregando ceros ($0,70$ frente a $0,68$) y compará dígito por dígito desde los décimos.",
       "Alinear los números por la última cifra en lugar de alinear las comas al sumar o restar (por ejemplo, sumar $4,26+2,7$ como $4,53$). Causa: aplicar la regla de naturales sin respetar el valor posicional. Corrección: ubicá las comas en la misma columna y completá con ceros ($2,70$).",
       "Escribir $8\\%$ como $0,8$ en vez de $0,08$. Causa: correr la coma un solo lugar en lugar de dos al dividir por $100$. Corrección: recordá que $0,8$ equivale al $80\\%$, mientras que $8\\%=\\dfrac{8}{100}=0,08$.",
       "Multiplicar solo el divisor por $10$ o $100$ en una división decimal y olvidar multiplicar también el dividendo. Causa: intentar sacar la coma del divisor sin mantener la equivalencia del cociente. Corrección: corré la coma la misma cantidad de lugares en ambos números.",
@@ -612,7 +612,7 @@ export const mat07u2t3: HandwrittenTopic = {
               "El divisor $0,25$ tiene dos cifras decimales, así que multiplicalo por $100$ para sacar la coma.",
               "Multiplicá también el dividendo $7,5$ por $100$ para mantener el mismo cociente.",
               "Resolvé la división entre los dos números naturales obtenidos.",
-              "También podés calcular cuántas veces entra $0,25$ en $7,5$ pensando en grupos de cuatro.",
+              "Calculá cuántos grupos de $0,25$ hay en cada unidad de $7,5$.",
             ],
             { answerType: "numeric", invalid: ["3", "0,3", "300"], check: isNum(30) },
           ),

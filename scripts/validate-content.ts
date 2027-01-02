@@ -6,7 +6,8 @@ import { keyCheckOf } from "../src/content/key-checks.ts";
 import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS, PILOTO_MAT07_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
 import { catalog } from "../src/lib/catalog.ts";
-import { answerFormProblems, finalHintLacksMath, repeatedExerciseExamples } from "../src/lib/content-quality.ts";
+import { answerFormProblems, equivalentAnswerExamples, finalHintLacksMath, repeatedExerciseExamples } from "../src/lib/content-quality.ts";
+import { usesContentQualityChecks } from "../src/lib/content-quality-scope.ts";
 import { correctChoiceIndex, shuffleChoicesForItem } from "../src/lib/choice-order.ts";
 import { getLenguaContent, getLenguaExam } from "../src/lib/lengua/index.ts";
 import type { AnswerStep, MockExam, PracticeItem, TopicContent } from "../src/lib/pedagogy-types.ts";
@@ -358,8 +359,9 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
       }
     }
   }
-  if ((PILOTO_MAT07_IDS as readonly string[]).includes(topicId)) {
+  if (usesContentQualityChecks(topicId)) {
     for (const problem of repeatedExerciseExamples({ content, exams })) fail(problem);
+    for (const problem of equivalentAnswerExamples({ content, exams })) fail(problem);
     for (const problem of answerFormProblems({ content, exams })) fail(problem);
     for (const item of allItems) {
       if (item.hints[3] && finalHintLacksMath(item.hints[3])) {
@@ -416,7 +418,7 @@ for (const entry of approved.revisado_aprobado) {
 }
 
 const checked = new Map<string, NonNullable<ReturnType<typeof checkTopic>>>();
-for (const id of [...MODEL_TOPIC_IDS, ...OLA1_TOPIC_IDS, ...PILOTO_MAT07_IDS]) {
+for (const id of new Set([...MODEL_TOPIC_IDS, ...OLA1_TOPIC_IDS, ...PILOTO_MAT07_IDS, ...Object.keys(handwrittenTopics)])) {
   const result = checkTopic(id, false);
   if (result) checked.set(id, result);
 }

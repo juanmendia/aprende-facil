@@ -284,3 +284,94 @@ export function answerFormProblems(topic: HandwrittenTopic): string[] {
   }
   return out;
 }
+
+type NumericForm = { text: string; value: number; kind: "fraction" | "decimal" | "percent" | "integer" };
+
+function numericForms(text: string): NumericForm[] {
+  const normalized = text.replace(/\\d?frac\{(\d+)\}\{(\d+)\}/g, " $1/$2 ").replace(/\\%/g, "%");
+  const out: NumericForm[] = [];
+  const re = /(?<![\w/.,])(?<!\d[.,])(-)?(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+)|\s*%)?/g;
+  for (const m of normalized.matchAll(re)) {
+    const start = m.index ?? 0;
+    const before = normalized.slice(Math.max(0, start - 2), start);
+    const negative = Boolean(m[1]) && !/\d\s*$/.test(before);
+    const base = Number(m[2].replace(",", "."));
+    let value = base;
+    let kind: NumericForm["kind"] = /[.,]/.test(m[2]) ? "decimal" : "integer";
+    if (m[3] != null) {
+      if (Number(m[3]) === 0) continue;
+      value = base / Number(m[3]);
+      kind = "fraction";
+    } else if (m[0].endsWith("%")) {
+      value = base / 100;
+      kind = "percent";
+    }
+    out.push({ text: m[0].trim(), value: negative ? -value : value, kind });
+  }
+  return out;
+}
+
+
+function presentedEquivalences(text: string): NumericForm[] {
+  // Valores que la explicación presenta como una igualdad o una conversión.
+  const normalized = text
+    .replace(/\\d?frac\{(\d+)\}\{(\d+)\}/g, " $1/$2 ")
+    .replace(/\\%/g, "%")
+    .replace(/\$/g, "");
+  const atom = "-?\\d+(?:[.,]\\d+)?(?:\\s*/\\s*\\d+|\\s*%)?";
+  const relation = "(?:\\s*=\\s*|,?\\s*(?:que\\s+)?(?:equivale(?:n)?\\s+a(?:l)?|es\\s+igual\\s+a(?:l)?)\\s*)";
+  const chain = new RegExp("(?<![\\w.,/])" + atom + "(?:" + relation + atom + ")+", "gi");
+  const out: NumericForm[] = [];
+  for (const m of normalized.matchAll(chain)) {
+    out.push(...numericForms(m[0]));
+  }
+  // Resultados calculados y conversiones descritas con palabras, también en la vista previa.
+  const result = new RegExp("=\\s*(" + atom + ")", "g");
+  for (const m of normalized.matchAll(result)) out.push(...numericForms(m[1]));
+  const before = new RegExp("(?<![\\w.,/])(" + atom + ")\\s*=", "g");
+  for (const m of normalized.matchAll(before)) out.push(...numericForms(m[1]));
+  const verbal = new RegExp("(?<![\\w.,/])(" + atom + ")\\s+(?:a|como|en lugar de|en vez de)\\s+(" + atom + ")", "gi");
+  for (const m of normalized.matchAll(verbal)) out.push(...numericForms(m[1]), ...numericForms(m[2]));
+  return out;
+}
+
+export function equivalentAnswerExamples(topic: HandwrittenTopic): string[] {
+  const c = topic.content;
+  const sections = [
+    { name: "resumen", text: c.summary60s },
+    ...c.microSteps.map((s, i) => ({ name: "micro-paso " + (i + 1), text: s.body })),
+    ...c.workedExamples.map((s, i) => ({ name: "ejemplo resuelto " + (i + 1), text: s.title + ". " + s.body })),
+    ...c.typicalErrors.map((s, i) => ({ name: "error típico " + (i + 1), text: s })),
+    { name: "machete", text: c.cheatSheet },
+    { name: "vista previa", text: c.preview },
+  ].map((s) => ({ ...s, values: presentedEquivalences(s.text ?? "") }));
+  const items = [...c.diagnostic, ...c.practice, ...c.miniCheck, ...topic.exams.A.items, ...topic.exams.B.items];
+  const out: string[] = [];
+  for (const item of items) {
+    const fields = [
+      { id: item.id, answer: item.answer, prompt: item.statement },
+      ...(item.steps ?? []).map((s) => ({ id: item.id + "::" + s.id, answer: s.answer, prompt: s.prompt })),
+    ];
+    for (const field of fields) {
+      const raw = field.answer.trim().replace(/\\d?frac\{(\d+)\}\{(\d+)\}/g, "$1/$2");
+      if (!/^-?\d+(?:[.,]\d+|\/\d+)?(?:\s*\\?%)?$/.test(raw)) continue;
+      const key = numericForms(raw)[0];
+      if (!key) continue;
+      const asksPercent = /(?:a\s+qu[eé]\s+porcentaje|qu[eé]\s+porcentaje\s+(?:del|de\s+la|representa)|como\s+porcentaje)/i.test(field.prompt);
+      const targets = [key.value];
+      if (asksPercent && key.kind !== "percent") targets.push(key.value / 100);
+      for (const section of sections) {
+        const found = section.values.find((v) => {
+          // Los enteros aislados también son datos y posiciones; se comparan fracciones, decimales y porcentajes.
+          if (v.kind === "integer") return false;
+          return targets.some((target) => Math.abs(v.value - target) < 1e-9);
+        });
+        if (found) {
+          out.push(c.topicId + ": " + section.name + " muestra «" + found.text + "», equivalente a la clave «" + field.answer + "» de " + field.id + ".");
+          break;
+        }
+      }
+    }
+  }
+  return out;
+}

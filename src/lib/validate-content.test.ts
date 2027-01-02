@@ -115,8 +115,8 @@ describe("independent key checks", () => {
       {
         label: "clave escrita en palabras en pista",
         file: "src/content/mat-07-u1-t2.ts",
-        find: '"Duplicá la cantidad de pares de divisores que encontraste y restá uno si algún divisor aparece repetido en su par.",',
-        replace: '"Duplicá la cantidad de pares de divisores y contá los que quedaron, que son seis en total.",',
+        find: '"Contá cuántos divisores distintos quedaron en la lista.",',
+        replace: '"Contá cuántos divisores distintos quedaron en la lista, que son seis en total.",',
         pattern: /MAT-07-U1-T2-p2|clave corta|palabras/,
       },
       {

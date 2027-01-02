@@ -7,7 +7,8 @@ import { describe, it } from "node:test";
 import { handwrittenTopics } from "../content/index.ts";
 import { matchItem, matchStep } from "./answers.ts";
 import { hintLeaksShortOrEquivalentAnswer, hintLeaksSpokenAnswer } from "./anti-relleno.ts";
-import { answerFormProblems, finalHintLacksMath, repeatedExerciseExamples } from "./content-quality.ts";
+import { answerFormProblems, equivalentAnswerExamples, finalHintLacksMath, repeatedExerciseExamples } from "./content-quality.ts";
+import { LEGACY_CONTENT_QUALITY_TOPICS, usesContentQualityChecks } from "./content-quality-scope.ts";
 
 const ids = ["MAT-07-U2-T1", "MAT-07-U2-T3", "MAT-07-U1-T2"];
 function find(id: string, short: string) {
@@ -202,4 +203,69 @@ describe("controles de calidad del piloto de Matemática", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+  it("aplica los controles nuevos a todo tema que no esté entre los 14 anteriores", () => {
+    const earlier = Object.keys(handwrittenTopics).filter((id) => !ids.includes(id));
+    assert.equal(LEGACY_CONTENT_QUALITY_TOPICS.length, 14);
+    assert.deepEqual([...LEGACY_CONTENT_QUALITY_TOPICS].sort(), earlier.sort());
+    for (const id of earlier) assert.equal(usesContentQualityChecks(id), false, id);
+    for (const id of ids) assert.equal(usesContentQualityChecks(id), true, id);
+    assert.equal(usesContentQualityChecks("MAT-07-U2-T4"), true);
+  });
+
+  it("detecta valores equivalentes como fracción, decimal y porcentaje", () => {
+    const t = handwrittenTopics["MAT-07-U2-T3"];
+    assert.deepEqual(equivalentAnswerExamples(t), []);
+    const step = t.content.microSteps[1];
+    const original = step.body;
+    const preview = t.content.preview;
+    try {
+      for (const example of [
+        "$0,65 = 65\\%$",
+        "$26/40 = 13/20$",
+        "$65\\% = 0,65$",
+      ]) {
+        step.body = "Por ejemplo, " + example + ".";
+        assert.ok(equivalentAnswerExamples(t).some((e) => e.includes("MAT-07-U2-T3-B5")), example);
+      }
+      step.body = original;
+      t.content.preview = "Vista previa: pasar $0,4$ a $40\\%$.";
+      assert.ok(equivalentAnswerExamples(t).some((e) => e.includes("vista previa") && e.includes("MAT-07-U2-T3-p4")));
+    } finally {
+      step.body = original;
+      t.content.preview = preview;
+    }
+  });
+
+  it("el validador bloquea el ejemplo 0,65 = 65/100 = 13/20 y 65 % que resuelve B5", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "mutacion-equivalente-"));
+    try {
+      cpSync("src", path.join(dir, "src"), { recursive: true });
+      cpSync("scripts", path.join(dir, "scripts"), { recursive: true });
+      cpSync("package.json", path.join(dir, "package.json"));
+      symlinkSync(path.resolve("node_modules"), path.join(dir, "node_modules"));
+      const target = path.join(dir, "src/content/mat-07-u2-t3.ts");
+      const original = readFileSync(target, "utf8");
+      const before = "$0,85=\\dfrac{85}{100}=\\dfrac{17}{20}$";
+      const after = "$0,65=\\dfrac{65}{100}=\\dfrac{13}{20}$";
+      assert.ok(original.includes(JSON.stringify(before).slice(1, -1)));
+      const changed = original
+        .replace(JSON.stringify(before).slice(1, -1), () => JSON.stringify(after).slice(1, -1))
+        .replace(JSON.stringify("$0,85=85\\%$").slice(1, -1), () => JSON.stringify("$0,65=65\\%$").slice(1, -1));
+
+      writeFileSync(target, changed);
+      let output = "";
+      let rejected = false;
+      try {
+        execFileSync("npm", ["run", "validate:content"], { cwd: dir, encoding: "utf8", stdio: "pipe" });
+      } catch (error) {
+        rejected = true;
+        output = String((error as { stdout?: string }).stdout ?? "") + String((error as { stderr?: string }).stderr ?? "");
+      }
+      assert.equal(rejected, true, "El validador debió rechazar el ejemplo equivalente");
+      assert.match(output, /MAT-07-U2-T3: micro-paso 2 muestra .*equivalente a la clave «13\/20» de MAT-07-U2-T3-B5/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
 });
