@@ -1,6 +1,6 @@
 import { sql } from "@/lib/db";
 import { randomId } from "@/lib/crypto";
-import { isStillValid, resolveAccessWindow, toIso } from "@/lib/access-validity";
+import { resolveAccessWindow } from "@/lib/access-validity";
 import { getTopic } from "@/lib/catalog";
 import { isTopicPurchasable } from "@/lib/topic-review";
 import { createStudent, ensureDefaultStudent, findMatchingStudent, type StudentInput } from "@/lib/students";
@@ -41,17 +41,12 @@ export async function creditOrder(orderId: string, accountId: string) {
 
   const quote = JSON.parse(order.quote_json) as Quote;
   const studentId = await studentForOrder(accountId, order.id, order.student_id, quote);
-  const existing = (
-    await sql<{ valid_until: string }>(
-      "select valid_until from subject_access where account_id = $1 and subject = $2 and canonical_year = $3",
-      [accountId, quote.subject, quote.canonicalYear],
-    )
-  )[0];
-  const stillValid = existing && isStillValid(existing.valid_until);
-  const validUntil = stillValid ? toIso(existing.valid_until) : resolveAccessWindow().validUntil;
+  // Cada compra vence de forma independiente, contando desde su acreditación.
+  const validUntil = resolveAccessWindow().validUntil;
 
   const credited: string[] = [];
   const alreadyOwned: string[] = [];
+  const topicValidity: Record<string, string> = {};
   const servable = quote.topicIds.filter((topicId) => {
     const topic = getTopic(topicId);
     return Boolean(topic && isTopicPurchasable(topic));
@@ -71,7 +66,7 @@ export async function creditOrder(orderId: string, accountId: string) {
     `insert into subject_access (account_id, subject, canonical_year, valid_until)
      values ($1,$2,$3,$4)
      on conflict (account_id, subject, canonical_year)
-     do update set valid_until = excluded.valid_until`,
+     do update set valid_until = greatest(subject_access.valid_until, excluded.valid_until)`,
     [accountId, quote.subject, quote.canonicalYear, validUntil],
   );
 
@@ -86,9 +81,11 @@ export async function creditOrder(orderId: string, accountId: string) {
     )[0];
     if (current && new Date(current.valid_until).getTime() > Date.now()) {
       alreadyOwned.push(topicId);
+      topicValidity[topicId] = new Date(current.valid_until).toISOString();
       continue;
     }
     credited.push(topicId);
+    topicValidity[topicId] = validUntil;
     await sql(
       `insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id, student_id)
        values ($1,$2,$3,$4,$5,$6,$7,$8)
@@ -99,7 +96,7 @@ export async function creditOrder(orderId: string, accountId: string) {
   }
 
   if (!credited.length && !alreadyOwned.length) return { alreadyPaid: false, credited, alreadyOwned, validUntil: null };
-  return { alreadyPaid: false, credited, alreadyOwned, validUntil };
+  return { alreadyPaid: false, credited, alreadyOwned, validUntil, topicValidity };
 }
 
 // Única función compartida de acreditación y envío de código: la usan tanto la aprobación manual del dueño como el webhook de Mercado Pago.
@@ -138,7 +135,8 @@ export async function approveAndDeliverOrder(orderId: string) {
     email: account?.email ?? "",
     code: issued.code,
     topicIds: [...credited.credited, ...credited.alreadyOwned],
-    validUntil: issued.validUntil,
+    validUntil: credited.validUntil,
+    topicValidity: credited.topicValidity,
     added: hadCode,
   });
 

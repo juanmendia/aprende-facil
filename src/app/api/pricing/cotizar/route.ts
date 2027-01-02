@@ -1,5 +1,5 @@
 import { topicsFor, getTopic } from "@/lib/catalog";
-import { isTopicPurchasable, yearFullyApproved } from "@/lib/topic-review";
+import { isTopicPurchasable } from "@/lib/topic-review";
 import { quoteCart } from "@/lib/pricing";
 import { readAuth } from "@/lib/session";
 import { sql } from "@/lib/db";
@@ -25,9 +25,6 @@ export async function POST(request: Request) {
   if (topicIds.length !== body.topicIds.length) {
     return bad("Solo se pueden cotizar temas revisados y aprobados de esa materia y año.");
   }
-  if (!yearFullyApproved(body.subject, body.canonicalYear) && topicIds.length >= available.length) {
-    return bad("Materia completa no está disponible hasta que todos los temas del año estén aprobados.");
-  }
   for (const id of topicIds) {
     const topic = getTopic(id);
     if (!topic || topic.subject !== body.subject || topic.canonicalYear !== body.canonicalYear) {
@@ -37,20 +34,12 @@ export async function POST(request: Request) {
 
   const auth = await readAuth(request);
   let owned: string[] = [];
-  let existingValidUntil: string | null = null;
   if (auth) {
     const rows = await sql<{ topic_id: string }>(
       "select topic_id from entitlements where account_id = $1 and subject = $2 and canonical_year = $3 and valid_until > now()",
       [auth.accountId, body.subject, body.canonicalYear],
     );
     owned = rows.map((r) => r.topic_id);
-    const access = (
-      await sql<{ valid_until: string }>(
-        "select valid_until from subject_access where account_id = $1 and subject = $2 and canonical_year = $3",
-        [auth.accountId, body.subject, body.canonicalYear],
-      )
-    )[0];
-    existingValidUntil = access?.valid_until ?? null;
   }
 
   const quote = quoteCart({
@@ -60,7 +49,7 @@ export async function POST(request: Request) {
     ownedTopicIds: owned,
     subjectTopicCount: available.length,
   });
-  const window = resolveAccessWindow({ existingValidUntil });
+  const window = resolveAccessWindow();
   return json({
     quote: {
       ...quote,

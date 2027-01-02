@@ -1,10 +1,10 @@
 # Aprende Fácil
 
-Apoyo escolar online para primaria y secundaria en Argentina. Matemática, Inglés y Lengua y Literatura, años canónicos 7 a 12. Pago único por tema, vigencia fija de 15 días, sin suscripción.
+Apoyo escolar online para primaria y secundaria en Argentina. Matemática, Inglés y Lengua y Literatura, años canónicos 7 a 12. Pago único de $5.000 por tema, vigencia de 14 días desde la acreditación de cada compra, sin suscripción.
 
 El catálogo tiene 24 jurisdicciones y los temas publicados de Matemática, Inglés y Lengua y Literatura. Las familias entran con correo y contraseña. Cada cuenta admite como máximo 2 dispositivos. El alumno se vincula con un código o QR generado por el adulto.
 
-Un tema solo se puede comprar si su ID figura en `src/data/approved-topics.json`, dentro de `revisado_aprobado`. Mientras esa lista esté vacía, Matemática e Inglés se ven en el catálogo como Próximamente. Materia completa de un año solo se habilita cuando todos los temas de esa materia y año están aprobados. Los tres temas modelo de Matemática están escritos a mano en `src/content/`.
+Un tema solo se puede comprar si su ID figura en `src/data/approved-topics.json`, dentro de `revisado_aprobado`. Mientras esa lista esté vacía, Matemática e Inglés se ven en el catálogo como Próximamente. Los tres temas modelo de Matemática están escritos a mano en `src/content/`.
 
 ## Desarrollo local
 
@@ -30,7 +30,6 @@ Sin `DATABASE_URL`, el desarrollo local usa PGlite en `.pglite/`. Ese modo no se
    - `OWNER_INITIAL_PASSWORD`: contraseña inicial del dueño. En el primer ingreso se guarda el hash y después se puede cambiar desde el panel.
    - `NEXT_PUBLIC_APP_URL`: URL pública de la app en Vercel.
    - `RESEND_API_KEY` y `EMAIL_FROM` para mandar el link de «olvidé mi contraseña» por correo. Si el envío falla, el pedido queda en `/dueno` para reenviarlo. El link del dueño no se muestra en `/dueno`.
-   - `PREVIAS_ACCESS_UNTIL`: fecha `YYYY-MM-DD` en hora argentina. Mientras esa fecha no haya pasado, las compras y habilitaciones de la temporada de materias pendientes / Escuela de Verano vencen ese día a las 23:59:59, salvo que compra + 15 días sea posterior.
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_STORAGE_BUCKET` si usás el bucket. El bucket por defecto es `exam-photos`.
    - `MP_ACCESS_TOKEN`, `MP_PUBLIC_KEY` y `MP_WEBHOOK_SECRET` para cobrar automáticamente con Mercado Pago Checkout Pro. Si `MP_ACCESS_TOKEN` no está cargado, la opción de Mercado Pago no se muestra y queda solo transferencia con aprobación manual. Ver guía completa en `docs/mercadopago-sandbox.md`.
    - `AI_API_KEY` y `AI_API_URL` solo si conectás el servicio de pistas.
@@ -46,7 +45,7 @@ Sin `DATABASE_URL`, el desarrollo local usa PGlite en `.pglite/`. Ese modo no se
 
 Todas las variables están listadas en `.env.example` con valores ficticios. No subas archivos `.env` reales.
 
-`PREVIAS_ACCESS_UNTIL` indica hasta qué día, en hora de Argentina, dura el acceso de la temporada de materias pendientes / Escuela de Verano. Con `2027-02-28`, una compra o cortesía vence el 28/2/2027 a las 23:59:59. Si la variable no está, está vacía o esa fecha ya pasó, se mantiene la vigencia de 15 días. Si compra + 15 días cae después de esa fecha, se usa el plazo más largo. Sumar temas de la misma materia no extiende el vencimiento ya fijado.
+Cada compra vence 14 días después de acreditarse el pago, de forma independiente de las compras anteriores.
 
 ## Scripts
 

@@ -75,6 +75,7 @@ export async function POST(request: Request) {
         orderId: order.id,
         viewToken,
         topicTitles: (quote.topicIds ?? []).map((id) => getTopic(id)?.title ?? id),
+        topicIds: quote.topicIds ?? [],
         amountArs: Number(order.amount_ars),
         payerEmail: order.buyer_email,
         origin: appOrigin(request),
