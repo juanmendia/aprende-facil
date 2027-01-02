@@ -10,32 +10,144 @@ const ORDINALS =
 const CARDINALS: Record<string, number> = {
   cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9,
   diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
-  veinte: 20, veintiuno: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25,
-  treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100,
+  veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25,
+  veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
+  treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100,
+  doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900,
+};
+
+const TENS: Record<string, number> = {
+  treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90,
+};
+
+const UNITS: Record<string, number> = {
+  un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9,
 };
 
 const DENOMINATORS: Record<string, number> = {
   medio: 2, media: 2, medios: 2, tercio: 3, tercios: 3, cuarto: 4, cuartos: 4, quinto: 5, quintos: 5,
   sexto: 6, sextos: 6, septimo: 7, septimos: 7, octavo: 8, octavos: 8, noveno: 9, novenos: 9,
-  decimo: 10, decimos: 10, doceavo: 12, doceavos: 12, quinceavo: 15, quinceavos: 15,
+  decimo: 10, decimos: 10, onceavo: 11, onceavos: 11, doceavo: 12, doceavos: 12, quinceavo: 15, quinceavos: 15,
+  dieciseisavo: 16, dieciseisavos: 16, veinteavo: 20, veinteavos: 20, centesimo: 100, centesimos: 100,
 };
 
 function fold(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
-export function wordsToDigits(value: string) {
+export function extractWordNumbers(value: string): number[] {
   const text = fold(value);
-  const fraction = text.match(/\b(un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte)\s+(medios?|tercios?|cuartos?|quintos?|sextos?|septimos?|octavos?|novenos?|decimos?|doceavos?|quinceavos?)\b/);
-  if (fraction) {
-    const numerator = CARDINALS[fraction[1]];
-    const denominator = DENOMINATORS[fraction[2]];
-    if (numerator != null && denominator) return numerator / denominator;
+  const found: number[] = [];
+  // Fractions in words, e.g. "tres cuartos", "seis octavos", "un medio"
+  const numPattern =
+    "(un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiun|veintiuno|veintidos|veintitres|veinticuatro|veinticinco)";
+  const denPattern =
+    "(medios?|media|tercios?|cuartos?|quintos?|sextos?|septimos?|octavos?|novenos?|decimos?|onceavos?|doceavos?|quinceavos?|dieciseisavos?|veinteavos?|centesimos?)";
+  const fracRe = new RegExp(`\\b${numPattern}\\s+${denPattern}\\b`, "g");
+  let remainder = text.replace(fracRe, (_m, nWord: string, dWord: string) => {
+    const num = CARDINALS[nWord];
+    const den = DENOMINATORS[dWord];
+    if (num != null && den) found.push(num / den);
+    return " ";
+  });
+
+  // Standalone "medio" / "media" (only when not preceded by a numerator already consumed)
+  remainder = remainder.replace(/\b(medio|media)\b/g, () => {
+    found.push(0.5);
+    return " ";
+  });
+
+  // Compound tens + units: "treinta y cinco", "cuarenta y dos", etc.
+  const compoundRe = /\b(treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)\s+y\s+(uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b/g;
+  remainder = remainder.replace(compoundRe, (_m, t: string, u: string) => {
+    found.push(TENS[t] + UNITS[u]);
+    return " ";
+  });
+
+  // Simple cardinals (exclude "un"/"una" as articles unless exact standalone in wordsToDigits)
+  const cardRe =
+    /\b(cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidos|veintitres|veinticuatro|veinticinco|veintiseis|veintisiete|veintiocho|veintinueve|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|doscientos|trescientos|cuatrocientos|quinientos|seiscientos|setecientos|ochocientos|novecientos)\b/g;
+  for (const m of remainder.matchAll(cardRe)) {
+    const val = CARDINALS[m[1]];
+    if (val != null) found.push(val);
   }
-  if (/\bmedio\b|\bmedia\b/.test(text) && !/\bmedios\b/.test(text)) return 0.5;
-  const cardinal = text.match(/\b(cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien)\b/);
-  if (cardinal) return CARDINALS[cardinal[1]] ?? null;
+  return found;
+}
+
+export function wordsToDigits(value: string) {
+  const nums = extractWordNumbers(value);
+  if (nums.length > 0) return nums[0];
+  const text = fold(value).trim();
+  if (text === "un" || text === "una") return 1;
   return null;
+}
+
+export function parseNumericKey(answer: string): number | null {
+  const trimmed = answer.trim().replace(/[−–—]/g, "-").replace(/\$/g, "").trim();
+  const pct = trimmed.match(/^(-?\d+(?:[.,]\d+)?)\s*%$/);
+  if (pct) {
+    const v = Number(pct[1].replace(",", "."));
+    return Number.isFinite(v) ? v : null;
+  }
+  const frac = trimmed.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+  if (frac) {
+    const den = Number(frac[2]);
+    return den !== 0 ? Number(frac[1]) / den : null;
+  }
+  const num = trimmed.match(/^(-?\d+(?:[.,]\d+)?)$/);
+  if (num) {
+    const v = Number(num[1].replace(",", "."));
+    return Number.isFinite(v) ? v : null;
+  }
+  return wordsToDigits(trimmed);
+}
+
+export function extractHintNumbers(hint: string): number[] {
+  const out: number[] = [];
+  // Strip exponents (^2, ^{10}) and subscripts (_2, _{10}) so x^2 or log_2 aren't mistaken for standalone numbers
+  let cleaned = hint.replace(/[\^_]\s*(?:\{[^}]*\}|-?\d+)/g, " ");
+  // LaTeX fractions: \frac{a}{b} or \dfrac{a}{b}
+  cleaned = cleaned.replace(/\\d?frac\{\s*(-?\d+)\s*\}\{\s*(\d+)\s*\}/g, (_m, a: string, b: string) => {
+    const den = Number(b);
+    if (den !== 0) out.push(Number(a) / den);
+    return " ";
+  });
+  // Slash fractions: a/b
+  cleaned = cleaned.replace(/(?<![\d\/])(-?\d+)\s*\/\s*(\d+)(?!\d)/g, (_m, a: string, b: string) => {
+    const den = Number(b);
+    if (den !== 0) out.push(Number(a) / den);
+    return " ";
+  });
+  // Percentages: p%
+  cleaned = cleaned.replace(/(?<![a-zA-Z\d])(-?\d+(?:[.,]\d+)?)\s*%/g, (_m, p: string) => {
+    const v = Number(p.replace(",", "."));
+    if (Number.isFinite(v)) {
+      out.push(v);
+      out.push(v / 100);
+    }
+    return " ";
+  });
+  // Standalone integers and decimals
+  const numRe = /(?<![a-zA-Z\d])(-?\d+(?:[.,]\d+)?)(?![a-zA-Z\d])/g;
+  for (const m of cleaned.matchAll(numRe)) {
+    const v = Number(m[1].replace(",", "."));
+    if (Number.isFinite(v)) out.push(v);
+  }
+  // Numbers written in words
+  for (const v of extractWordNumbers(hint)) out.push(v);
+  return out;
+}
+
+export function hintLeaksShortOrEquivalentAnswer(hint: string, answer: string): boolean {
+  const ansVal = parseNumericKey(answer);
+  if (ansVal == null) return false;
+  const isPct = /%\s*$/.test(answer.trim());
+  const hintVals = extractHintNumbers(hint);
+  for (const v of hintVals) {
+    if (Math.abs(v - ansVal) < 1e-6) return true;
+    if (isPct && Math.abs(v - ansVal / 100) < 1e-6) return true;
+  }
+  return false;
 }
 
 export function hintSentenceKey(sentence: string) {
@@ -155,14 +267,40 @@ function spokenForms(answer: string) {
   return [...forms];
 }
 
+function nonConditionalText(hint: string) {
+  return hint
+    .split(/[.!?]+/)
+    .filter((sentence) => !/^\s*si\b/.test(fold(sentence)))
+    .join(". ");
+}
+
 export function hintLeaksSpokenAnswer(hint: string, answer: string) {
   const foldedHint = fold(hint);
+  const foldedNonCond = fold(nonConditionalText(hint));
   const foldedAnswer = fold(answer).trim();
-  if ((foldedAnswer === "si" || foldedAnswer === "sí") && /respuesta es afirmativa|la respuesta es si\b/.test(foldedHint)) return true;
-  if (foldedAnswer === "no" && /no son densos|no pertenece|no tiene solucion|conjunto solucion es vacio|no hay solucion|los enteros no/.test(foldedHint)) return true;
-  if (foldedAnswer === "infinitas" && /hay infinitas|infinitas soluciones/.test(foldedHint)) return true;
-  if (foldedAnswer === "ninguna" && /no hay solucion|conjunto solucion es vacio|no tiene solucion/.test(foldedHint)) return true;
-  if (foldedAnswer === "creciente" && /\bes creciente\b|la recta crece|la funcion crece/.test(foldedHint)) return true;
+  if (foldedAnswer === "si") {
+    if (/\b(respuesta es afirmativa|la respuesta es si|si es|si pertenece|si hay|si cumple|si divide|si son equivalentes)\b/.test(foldedNonCond)) {
+      return true;
+    }
+  }
+  if (foldedAnswer === "no") {
+    if (
+      /\b(no son densos|no pertenece|no tiene solucion|conjunto solucion es vacio|no hay solucion|los enteros no|no existe|no es proporcional|no es continua|no es derivable|no hay proporcionalidad|la respuesta es no|no es equivalente|no son equivalentes|no es multiplo|no es divisor|no es primo|no es divisible)\b/.test(
+        foldedNonCond,
+      )
+    ) {
+      return true;
+    }
+  }
+  if (foldedAnswer === "no existe" && /\bno existe\b/.test(foldedNonCond)) return true;
+  if (foldedAnswer === "infinitas" && /hay infinitas|infinitas soluciones/.test(foldedNonCond)) return true;
+  if (foldedAnswer === "ninguna" && /no hay solucion|conjunto solucion es vacio|no tiene solucion|no existe/.test(foldedNonCond)) return true;
+  if ((foldedAnswer === "creciente" || foldedAnswer === "crece") && /\b(es creciente|la recta crece|la funcion crece|crece)\b/.test(foldedNonCond)) {
+    return true;
+  }
+  if ((foldedAnswer === "decreciente" || foldedAnswer === "decrece") && /\b(es decreciente|la recta decrece|la funcion decrece|decrece)\b/.test(foldedNonCond)) {
+    return true;
+  }
   for (const form of spokenForms(answer)) {
     const pattern = new RegExp(`\\b${form}\\b`);
     if (pattern.test(foldedHint)) return true;
@@ -257,8 +395,8 @@ export function briefHintsNearlyEqual(hints: string[], threshold = 0.6) {
 
 export function repeatedExplanationSentences(text: string, limit = 1) {
   const counts = new Map<string, number>();
-  for (const sentence of text.split(/[.!?]+/)) {
-    const key = hintSentenceKey(sentence);
+  for (const raw of text.split(/[\n.!?]+/)) {
+    const key = hintSentenceKey(raw);
     if (key.split(" ").length < 6) continue;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }

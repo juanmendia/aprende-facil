@@ -215,3 +215,39 @@ export function linesSvg(options: {
       .join("")}
   </svg>`;
 }
+
+
+export function numberLineSvg(options: {
+  title: string;
+  min: number;
+  max: number;
+  subdivisions: number;
+  points: { value: number; label: string; color?: string }[];
+}) {
+  const width = 380;
+  const height = 120;
+  const left = 28;
+  const right = width - 28;
+  const y = 66;
+  const sx = (v: number) => scale(v, options.min, options.max, left, right - left);
+  const totalSteps = (options.max - options.min) * options.subdivisions;
+  const subTicks: string[] = [];
+  for (let i = 0; i <= totalSteps; i++) {
+    const val = options.min + i / options.subdivisions;
+    const isInt = i % options.subdivisions === 0;
+    const x = sx(val).toFixed(1);
+    const half = isInt ? 9 : 5;
+    subTicks.push(`<line x1="${x}" y1="${y - half}" x2="${x}" y2="${y + half}" stroke="${isInt ? "#2c2824" : "#8a8275"}" stroke-width="${isInt ? 1.8 : 1}"/>`);
+    if (isInt) {
+      subTicks.push(`<text x="${x}" y="${y + 26}" text-anchor="middle" font-size="12" font-weight="600" fill="#2c2824">${Math.round(val)}</text>`);
+    }
+  }
+  const dots = options.points
+    .map((pt) => {
+      const x = sx(pt.value).toFixed(1);
+      const color = pt.color ?? "#1f5f5b";
+      return `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}"/><text x="${x}" y="${y - 14}" text-anchor="middle" font-size="12" font-weight="600" fill="${color}">${pt.label}</text>`;
+    })
+    .join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${options.title}"><rect width="${width}" height="${height}" rx="12" fill="#fbfaf7" stroke="#ddd5c7"/><text x="${width / 2}" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#2c2824">${options.title}</text><line x1="${left - 8}" y1="${y}" x2="${right + 10}" y2="${y}" stroke="#2c2824" stroke-width="2"/><polygon points="${right + 14},${y} ${right + 6},${y - 4} ${right + 6},${y + 4}" fill="#2c2824"/>${subTicks.join("")}${dots}</svg>`;
+}

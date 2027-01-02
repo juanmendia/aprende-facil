@@ -90,6 +90,7 @@ function compactExpression(value: string) {
 }
 
 function splitPair(value: string) {
+  if (/^-?\d+,\d+$/.test(value.trim())) return null;
   const text = unifyApostrophes(value)
     .trim()
     .toLowerCase()
@@ -305,6 +306,11 @@ export function numericAnswersMatch(
     if (givenRadical != null && expectedRadical != null && Math.abs(givenRadical - expectedRadical) < 1e-9) {
       return true;
     }
+  }
+  if (options?.requireForm === true && /^-?\d+\s*\/\s*\d+$/.test(expectedCore.trim())) {
+    const cleanG = givenCore.replace(/\s+/g, "");
+    const cleanE = expectedCore.replace(/\s+/g, "");
+    return cleanG === cleanE;
   }
   const na = numericValue(givenCore);
   const nb = numericValue(expectedCore);

@@ -1,6 +1,7 @@
 import { numericValue } from "../lib/grading-numeric";
 import { ola1Checks } from "./ola1-key-checks";
 import { ola1RestChecks } from "./ola1-rest-key-checks";
+import { pilotoMat07Checks } from "./piloto-mat07-key-checks";
 import type { AnswerStep, HandwrittenTopic, PracticeItem } from "../lib/pedagogy-types";
 
 function close(a: number, b: number) {
@@ -307,6 +308,7 @@ const checks: Record<string, (answer: string) => boolean> = {
 
 Object.assign(checks, ola1Checks);
 Object.assign(checks, ola1RestChecks);
+Object.assign(checks, pilotoMat07Checks);
 
 function attachField<T extends PracticeItem | AnswerStep>(field: T, id: string) {
   const check = checks[id];

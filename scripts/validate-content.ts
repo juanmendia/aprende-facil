@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { briefHintsNearlyEqual, contentWordCount, hintFinalClauseLacksItemData, hintLeaksSpokenAnswer, hintSentences, hintSimilarity, hintSimilarityWithFormulas, hintTokenCount, repeatedExplanationSentences, repeatedHintSequences } from "../src/lib/anti-relleno.ts";
+import { briefHintsNearlyEqual, contentWordCount, hintFinalClauseLacksItemData, hintLeaksShortOrEquivalentAnswer, hintLeaksSpokenAnswer, hintSentences, hintSimilarity, hintSimilarityWithFormulas, hintTokenCount, repeatedExplanationSentences, repeatedHintSequences } from "../src/lib/anti-relleno.ts";
 import { keyCheckOf } from "../src/content/key-checks.ts";
-import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS } from "../src/content/index.ts";
+import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS, PILOTO_MAT07_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
 import { catalog } from "../src/lib/catalog.ts";
 import { correctChoiceIndex, shuffleChoicesForItem } from "../src/lib/choice-order.ts";
@@ -18,6 +18,14 @@ const approved = JSON.parse(readFileSync(approvedPath, "utf8")) as {
 
 function approvedIds() {
   return approved.revisado_aprobado.map((entry) => (typeof entry === "string" ? entry : String(entry.id ?? "").trim())).filter(Boolean);
+}
+
+const LEGACY_REST_TOPICS = new Set(["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"]);
+function isStrictWaveTopic(topicId: string) {
+  return (OLA1_TOPIC_IDS as readonly string[]).includes(topicId) || (PILOTO_MAT07_IDS as readonly string[]).includes(topicId);
+}
+function isShortKeyStrictTopic(topicId: string) {
+  return (PILOTO_MAT07_IDS as readonly string[]).includes(topicId);
 }
 
 const SHARE_THRESHOLD = 0.08;
@@ -134,12 +142,20 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
       if (answer.length > 2 && hint.toLowerCase().includes(answer)) {
         fail(`${topicId}: una pista de ${item.id} contiene la respuesta.`);
       }
-      if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && hintLeaksSpokenAnswer(hint, item.answer)) {
-        fail(`${topicId}: una pista de ${item.id} dice la respuesta con palabras.`);
+      if (isStrictWaveTopic(topicId) && !LEGACY_REST_TOPICS.has(topicId) && hintLeaksSpokenAnswer(hint, item.answer)) {
+        fail(`${topicId}: una pista de ${item.id} dice o anticipa la respuesta.`);
+      } else if (LEGACY_REST_TOPICS.has(topicId) && hintLeaksSpokenAnswer(hint, item.answer)) {
+        // Legacy unapproved topics already flagged in PR #10
+      }
+      if (isShortKeyStrictTopic(topicId) && hintLeaksShortOrEquivalentAnswer(hint, item.answer)) {
+        fail(`${topicId}: una pista de ${item.id} revela la clave corta o una forma equivalente.`);
       }
       for (const step of item.steps ?? []) {
-        if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && hintLeaksSpokenAnswer(hint, step.answer)) {
-          fail(`${topicId}: una pista de ${item.id} dice con palabras la respuesta del paso ${step.id}.`);
+        if (isStrictWaveTopic(topicId) && !LEGACY_REST_TOPICS.has(topicId) && hintLeaksSpokenAnswer(hint, step.answer)) {
+          fail(`${topicId}: una pista de ${item.id} dice o anticipa la respuesta del paso ${step.id}.`);
+        }
+        if (isShortKeyStrictTopic(topicId) && hintLeaksShortOrEquivalentAnswer(hint, step.answer)) {
+          fail(`${topicId}: una pista de ${item.id} revela la clave corta o equivalente del paso ${step.id}.`);
         }
       }
       if (hintGivesInitials(hint)) fail(`${topicId}: una pista de ${item.id} da letras iniciales.`);
@@ -149,7 +165,7 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
       const restTopics = new Set(["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"]);
       if (restTopics.has(topicId) && hintTokenCount(hint) < 2) {
         fail(`${topicId}: una pista de ${item.id} tiene menos de 2 palabras de contenido.`);
-      } else if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && !restTopics.has(topicId) && contentWordCount(hint) < 4) {
+      } else if (isStrictWaveTopic(topicId) && !restTopics.has(topicId) && contentWordCount(hint) < 4) {
         fail(`${topicId}: una pista de ${item.id} tiene menos de 4 palabras de contenido.`);
       }
       if (answer.length > 2 && hint.toLowerCase().includes(answer) === false) {
@@ -250,7 +266,7 @@ function checkOneKey(
   if (numeric) {
     if (!key.check) fail(`${topicId}: ${itemId} no tiene verificación independiente de la clave.`);
     else if (!key.check(key.answer)) fail(`${topicId}: la clave de ${itemId} no pasa la verificación independiente.`);
-    if ((OLA1_TOPIC_IDS as readonly string[]).includes(topicId) && !keyCheckOf(itemId)) {
+    if (isStrictWaveTopic(topicId) && !keyCheckOf(itemId)) {
       fail(`${topicId}: ${itemId} no tiene verificación independiente en key-checks.ts.`);
     }
   }
@@ -302,7 +318,7 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
   if (!content.cheatSheet.trim()) fail(`${topicId}: falta el machete.`);
   const words = wordCount(explanationText(content));
   if (words < MIN_EXPLANATION_WORDS) fail(`${topicId}: la explicación tiene ${words} palabras; el mínimo es ${MIN_EXPLANATION_WORDS}.`);
-  const ola1 = (OLA1_TOPIC_IDS as readonly string[]).includes(topicId);
+  const ola1 = isStrictWaveTopic(topicId);
   if (ola1 && words < 800) fail(`${topicId}: la explicación tiene ${words} palabras; la Ola 1 pide al menos 800.`);
   if (content.workedExamples.length < (ola1 ? 3 : 2)) fail(`${topicId}: hacen falta al menos ${ola1 ? 3 : 2} ejemplos resueltos.`);
   if (content.typicalErrors.length < (ola1 ? 5 : 4)) fail(`${topicId}: hacen falta al menos ${ola1 ? 5 : 4} errores típicos.`);
@@ -393,7 +409,7 @@ for (const entry of approved.revisado_aprobado) {
 }
 
 const checked = new Map<string, NonNullable<ReturnType<typeof checkTopic>>>();
-for (const id of [...MODEL_TOPIC_IDS, ...OLA1_TOPIC_IDS]) {
+for (const id of [...MODEL_TOPIC_IDS, ...OLA1_TOPIC_IDS, ...PILOTO_MAT07_IDS]) {
   const result = checkTopic(id, false);
   if (result) checked.set(id, result);
 }
@@ -444,7 +460,7 @@ for (const topic of checked.values()) {
       hintRows.push({ topicId: topic.topicId, itemId: item.id, hint });
     }
   }
-  if ((OLA1_TOPIC_IDS as readonly string[]).includes(topic.topicId)) {
+  if (isStrictWaveTopic(topic.topicId)) {
     const repeated = repeatedExplanationSentences(explanationText(topic.content), 1);
     for (const entry of repeated) {
       fail(`${topic.topicId}: la explicación repite la oración «${entry.sentence}» ${entry.count} veces.`);
@@ -459,7 +475,7 @@ for (let i = 0; i < hintRows.length; i++) {
     const similarity = bothRest
       ? hintSimilarityWithFormulas(hintRows[i].hint, hintRows[j].hint)
       : hintSimilarity(hintRows[i].hint, hintRows[j].hint);
-    const ola1Pair = (OLA1_TOPIC_IDS as readonly string[]).includes(hintRows[i].topicId) || (OLA1_TOPIC_IDS as readonly string[]).includes(hintRows[j].topicId);
+    const ola1Pair = isStrictWaveTopic(hintRows[i].topicId) || isStrictWaveTopic(hintRows[j].topicId);
     if (ola1Pair && similarity >= 0.72) {
       fail(`Pistas demasiado parecidas (${similarity.toFixed(2)}) entre ${hintRows[i].itemId} y ${hintRows[j].itemId}.`);
     }

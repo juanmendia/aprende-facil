@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { handwrittenTopics } from "../content/index.ts";
-import { briefHintsNearlyEqual, contentWordCount, hintFinalClauseLacksItemData, hintLeaksSpokenAnswer, hintSimilarity, hintSimilarityWithFormulas, repeatedExplanationSentences, repeatedHintSentences, repeatedHintSequences } from "./anti-relleno.ts";
+import { briefHintsNearlyEqual, contentWordCount, hintFinalClauseLacksItemData, hintLeaksShortOrEquivalentAnswer, hintLeaksSpokenAnswer, hintSimilarity, hintSimilarityWithFormulas, repeatedExplanationSentences, repeatedHintSentences, repeatedHintSequences, wordsToDigits } from "./anti-relleno.ts";
 
 function hintsFromCommit(commit: string, file: string) {
   const source = execFileSync("git", ["show", `${commit}:${file}`], { encoding: "utf8" });
@@ -221,5 +221,39 @@ describe("anti-relleno", () => {
       ]),
       false,
     );
+  });
+
+  it("detecta claves cortas de 1 y 2 cifras, equivalentes y escritas en palabras en pistas", () => {
+    // 1 cifra
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Al dividir queda $7$ como resultado.", "7"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("El cociente es siete.", "7"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Dividí el numerador por el divisor común.", "7"), false);
+    // 2 cifras
+    assert.equal(hintLeaksShortOrEquivalentAnswer("La cuenta final te deja $18$ porciones.", "18"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Quedan dieciocho unidades en total.", "18"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Sumá treinta y cinco al subtotal.", "35"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Multiplicá la base por la altura del rectángulo.", "18"), false);
+    // Fracción equivalente y decimal equivalente
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Al amplificar queda 6/8 antes de simplificar.", "3/4"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Esa fracción equivale a $\\dfrac{6}{8}$.", "3/4"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("En decimal representa 0,75 del total.", "3/4"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Son seis octavos de la torta.", "3/4"), true);
+    assert.equal(hintLeaksShortOrEquivalentAnswer("Dividí numerador y denominador por su divisor común.", "3/4"), false);
+    // Exponentes y subíndices no disparan falsos positivos
+    assert.equal(hintLeaksShortOrEquivalentAnswer("El término principal tiene $x^2$ con coeficiente positivo.", "2"), false);
+    assert.equal(wordsToDigits("treinta y cinco"), 35);
+    assert.equal(wordsToDigits("seis octavos"), 0.75);
+  });
+
+  it("detecta sí/no, no existe, crece y decrece anticipados, pero permite condicionales con Si", () => {
+    assert.equal(hintLeaksSpokenAnswer("Por eso el precio no es proporcional a los kilómetros.", "no"), true);
+    assert.equal(hintLeaksSpokenAnswer("Por eso el perímetro sí es proporcional al lado.", "sí"), true);
+    assert.equal(hintLeaksSpokenAnswer("Como los laterales son distintos, el límite no existe.", "no existe"), true);
+    assert.equal(hintLeaksSpokenAnswer("Como los laterales son distintos, el límite no existe.", "no"), true);
+    assert.equal(hintLeaksSpokenAnswer("Al aumentar el exponente, la función crece.", "creciente"), true);
+    assert.equal(hintLeaksSpokenAnswer("Como la base es menor que uno, la función decrece.", "decrece"), true);
+    // Condicionales con «Si...» que dejan la decisión al estudiante
+    assert.equal(hintLeaksSpokenAnswer("Si al duplicar el lado no se duplica el área, entonces no es proporcional.", "no"), false);
+    assert.equal(hintLeaksSpokenAnswer("Si el valor sube al aumentar x, la función crece; compará dos puntos.", "creciente"), false);
   });
 });
