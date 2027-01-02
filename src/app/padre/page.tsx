@@ -6,7 +6,7 @@ import { Shell } from "@/components/Shell";
 import { MathText } from "@/components/MathText";
 import { TransferInstructions } from "@/components/TransferInstructions";
 import { StudentBoard } from "@/components/StudentBoard";
-import { formatArs } from "@/lib/pricing";
+import { formatArs, VALIDITY_DAYS } from "@/lib/pricing";
 import { deviceHeaders } from "@/lib/device";
 import { dashboardTitle, STUDENT_HOME } from "@/lib/student-landing";
 import { usePathname } from "next/navigation";
@@ -60,7 +60,6 @@ export default function ParentPage() {
   const [courtesyTopics, setCourtesyTopics] = useState("");
   const [pending, setPending] = useState<PendingOrder[]>([]);
   const [ownerMsg, setOwnerMsg] = useState("");
-  const [access, setAccess] = useState<{ validUntil: string; previasSeason: boolean; accessLabel: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
@@ -94,7 +93,6 @@ export default function ParentPage() {
     setTopics(data.topics ?? []);
     setOwner(Boolean(data.owner));
     setAttempts(data.attempts ?? []);
-    setAccess(data.access ?? null);
     setOrders(data.orders ?? []);
     const dev = await fetch("/api/devices", { headers: deviceHeaders() });
     const d = await dev.json();
@@ -249,9 +247,7 @@ export default function ParentPage() {
       )}
       {paid && topics.some((t) => !t.expired) && (
         <p className="mt-3 rounded-xl bg-[#e8f3ef] px-3 py-2 text-sm text-study">
-          {access?.previasSeason
-            ? `El pago se acreditó. ${accessDateLabel(topics.find((t) => !t.expired)!.validUntil)}.`
-            : "El pago se acreditó. Los temas ya están habilitados por 15 días."}
+          El pago se acreditó. Los temas ya están habilitados por {VALIDITY_DAYS} días desde la acreditación.
         </p>
       )}
       {error && <p className="mt-3 text-terra">{error}</p>}

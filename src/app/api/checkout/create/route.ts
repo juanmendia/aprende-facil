@@ -1,6 +1,6 @@
 import { readAuth } from "@/lib/session";
 import { getTopic, topicsFor } from "@/lib/catalog";
-import { isTopicPurchasable, yearFullyApproved } from "@/lib/topic-review";
+import { isTopicPurchasable } from "@/lib/topic-review";
 import { quoteCart } from "@/lib/pricing";
 import { sql } from "@/lib/db";
 import { randomBytes } from "node:crypto";
@@ -8,6 +8,7 @@ import { randomCode, randomId, sha256 } from "@/lib/crypto";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { transferReady } from "@/lib/transfer";
+import { mpPaymentLink } from "@/lib/mp-payment-link";
 import { appOrigin, createMpPreference, mpVisible } from "@/lib/mercadopago";
 import { normalizeEmail, ownerEmailRegistered } from "@/lib/owner";
 import { clientIp } from "@/lib/password-reset";
@@ -40,9 +41,6 @@ export async function POST(request: Request) {
   const available = topicsFor(body.subject, body.canonicalYear);
   const allowed = new Set(available.filter((topic) => isTopicPurchasable(topic)).map((topic) => topic.id));
   if (body.topicIds.some((id) => !allowed.has(id))) return bad("Hay temas que no se pueden comprar.");
-  if (!yearFullyApproved(body.subject, body.canonicalYear) && body.topicIds.length >= available.length) {
-    return bad("Materia completa no está disponible hasta que todos los temas del año estén aprobados.");
-  }
   if (method === "mp" && !mpVisible(request)) return bad("Mercado Pago no está disponible en este momento.", 503);
   if (method === "transfer" && !transferReady()) return bad("Pronto vas a poder pagar por transferencia.", 503);
 
@@ -87,7 +85,13 @@ export async function POST(request: Request) {
     ownedTopicIds,
     subjectTopicCount: available.length,
   });
-  if (sameAccount && quote.billableCount === 0) return bad("Esos temas ya están habilitados en tu cuenta.");
+  if (sameAccount && quote.ownedCount > 0) {
+    return bad(
+      quote.ownedCount === quote.selectedCount
+        ? "Esos temas ya están habilitados en tu cuenta."
+        : "Algunos temas elegidos ya están habilitados en tu cuenta. Quitalos del carrito para continuar.",
+    );
+  }
 
   const orderId = randomId("ord");
   const viewToken = randomBytes(24).toString("base64url");
@@ -101,7 +105,7 @@ export async function POST(request: Request) {
       quote.price,
       JSON.stringify({
         ...quote,
-        topicIds: body.topicIds,
+        topicIds: [...new Set(body.topicIds)],
         jurisdiction: pendingStudent.jurisdiction,
         pendingStudent: sameAccount ? undefined : pendingStudent,
       }),
@@ -116,17 +120,18 @@ export async function POST(request: Request) {
   const orderUrl = `/checkout/orden?orden=${orderId}&vista=${viewToken}`;
 
   if (method === "mp") {
-    const topicTitles = body.topicIds.map((id) => getTopic(id)?.title ?? id);
+    const purchaseItems = [...new Set(body.topicIds)].map((id) => ({ id, title: getTopic(id)?.title ?? id }));
     try {
       const preference = await createMpPreference({
         orderId,
         viewToken,
-        topicTitles,
+        topicTitles: purchaseItems.map((item) => item.title),
+        topicIds: purchaseItems.map((item) => item.id),
         amountArs: quote.price,
         payerEmail: email,
         origin: appOrigin(request),
       });
-      await sql("update orders set mp_preference_id = $2 where id = $1", [orderId, preference.id]);
+      await sql("update orders set mp_preference_id = $2, mp_init_point = $3 where id = $1", [orderId, preference.id, mpPaymentLink(preference.initPoint) || null]);
       return json({
         orderId,
         amount: quote.price,
@@ -138,7 +143,15 @@ export async function POST(request: Request) {
       });
     } catch {
       await sql("update orders set mp_status = 'preference_error' where id = $1", [orderId]);
-      return bad("No pudimos iniciar el pago con Mercado Pago. Intentá de nuevo o usá transferencia.", 502);
+      return json({
+        orderId,
+        amount: quote.price,
+        method: "mp",
+        preferenceId: null,
+        initPoint: "",
+        checkoutUrl: "",
+        orderUrl,
+      });
     }
   }
 

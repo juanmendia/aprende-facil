@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { UNIT_PRICE } from "@/lib/pricing";
 
 export const MP_SIGNATURE_TOLERANCE_SECONDS = 300;
 
@@ -92,6 +93,7 @@ export async function createMpPreference(input: {
   orderId: string;
   viewToken: string;
   topicTitles: string[];
+  topicIds?: string[];
   amountArs: number;
   payerEmail: string;
   origin: string;
@@ -100,8 +102,29 @@ export async function createMpPreference(input: {
   if (!token) throw new Error("MP_ACCESS_TOKEN no configurado.");
 
   const titles = input.topicTitles.filter(Boolean);
-  const itemTitle = (titles.length ? titles.join(" · ") : "Temas de Aprende Fácil").slice(0, 250);
-  const description = (titles.length ? `Aprende Fácil: ${titles.join(", ")}` : "Acceso a temas de Aprende Fácil").slice(0, 250);
+  const description = `Aprende Fácil: ${titles.join(", ")}`.slice(0, 250);
+  // Las órdenes anteriores conservan el monto con el que fueron creadas.
+  const items =
+    input.topicTitles.length > 0 && input.amountArs === input.topicTitles.length * UNIT_PRICE
+      ? input.topicTitles.map((title, index) => ({
+          id: input.topicIds?.[index] ?? input.orderId,
+          title: `Aprende Fácil – ${title}`.slice(0, 250),
+          description,
+          quantity: 1,
+          currency_id: "ARS",
+          unit_price: UNIT_PRICE,
+        }))
+      : [
+          {
+            id: input.orderId,
+            title: `Aprende Fácil – ${titles.join(" · ") || "Temas"}`.slice(0, 250),
+            description,
+            quantity: 1,
+            currency_id: "ARS",
+            unit_price: input.amountArs,
+          },
+        ];
+
   const orderBase = `${input.origin}/checkout/orden?orden=${encodeURIComponent(input.orderId)}&vista=${encodeURIComponent(input.viewToken)}`;
 
   const response = await fetch(`${mpApiBase()}/checkout/preferences`, {
@@ -111,16 +134,8 @@ export async function createMpPreference(input: {
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      items: [
-        {
-          id: input.orderId,
-          title: itemTitle,
-          description,
-          quantity: 1,
-          currency_id: "ARS",
-          unit_price: input.amountArs,
-        },
-      ],
+      statement_descriptor: "APRENDEFACIL",
+      items,
       payer: { email: input.payerEmail },
       external_reference: input.orderId,
       notification_url: `${input.origin}/api/mp/webhook`,
@@ -139,7 +154,7 @@ export async function createMpPreference(input: {
   }
   const data = (await response.json()) as { id?: string; init_point?: string; sandbox_init_point?: string };
   const initPoint = data.init_point || data.sandbox_init_point || "";
-  if (!data.id || !initPoint) throw new Error("Respuesta incompleta de Mercado Pago.");
+  if (!data.id) throw new Error("Respuesta incompleta de Mercado Pago.");
   return { id: data.id, initPoint };
 }
 
@@ -178,4 +193,25 @@ export async function fetchMpPayment(paymentId: string): Promise<MpPayment | nul
     currencyId: String(data.currency_id ?? ""),
     transactionAmount: Number(data.transaction_amount ?? NaN),
   };
+}
+
+export async function fetchMpPreference(preferenceId: string, orderId: string): Promise<MpPreferenceResult | null> {
+  const token = mpAccessToken();
+  if (!token) throw new Error("MP_ACCESS_TOKEN no configurado.");
+  const response = await fetch(`${mpApiBase()}/checkout/preferences/${encodeURIComponent(preferenceId)}`, {
+    headers: { authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Error consultando preferencia de Mercado Pago (${response.status})`);
+  const data = (await response.json()) as {
+    id?: string;
+    init_point?: string;
+    sandbox_init_point?: string;
+    external_reference?: string;
+  };
+  if (data.external_reference && data.external_reference !== orderId) {
+    throw new Error("La preferencia no corresponde a esta orden.");
+  }
+  return { id: preferenceId, initPoint: data.init_point || data.sandbox_init_point || "" };
 }

@@ -14,10 +14,10 @@ describe("N1: vencimiento del acceso en hora de Argentina", () => {
   it("muestra solo la fecha del día en Argentina, aunque en UTC ya sea el día siguiente", () => {
     assert.equal(formatAccessDate(EXPIRY), "28/2/2027");
     assert.equal(accessDateLabel(EXPIRY), "Acceso hasta el 28/2/2027");
-    assert.equal(accessUntilLabel(EXPIRY, true), "Acceso hasta el 28/2/2027");
+    assert.equal(accessUntilLabel(), "Vigencia: 14 días corridos desde que se acredita el pago de cada compra.");
     assert.equal(formatAccessDate("2027-03-01T03:00:00.000Z"), "1/3/2027");
-    const window = resolveAccessWindow({ now: new Date("2027-01-01T12:00:00Z"), envValue: "2027-02-28" });
-    assert.equal(window.accessLabel, "Acceso hasta el 28/2/2027");
+    const window = resolveAccessWindow({ now: new Date("2027-01-01T12:00:00Z") });
+    assert.equal(window.accessLabel, "Vigencia: 14 días corridos desde que se acredita el pago de cada compra.");
   });
 
   it("los otros horarios cortos usan formato de 24 horas", () => {

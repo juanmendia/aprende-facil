@@ -81,3 +81,9 @@ También podés probar medios en efectivo de prueba (Pago Fácil / Rapipago) par
 ## Visibilidad del botón en producción
 
 El botón «Pagar con Mercado Pago» se muestra al público solo si `MP_PUBLIC_CHECKOUT=true` en Vercel (se activa con las credenciales reales y el OK de Juan). Mientras tanto, para probar en producción con credenciales de prueba, abrí `https://aprende-facil.com.ar/checkout?mp=prueba` (deja la cookie `af_mp_prueba=1` por 24 h; `?mp=off` la borra). El webhook funciona igual en los dos casos.
+
+## Opciones de pago en la pantalla de la orden
+
+Al elegir **«Pagar con Mercado Pago»** en el checkout se crea la orden y su preferencia, y se abre `/checkout/orden`. Esa pantalla muestra los temas, el total, el botón principal **«Pagar con Mercado Pago»** y un código QR del mismo `init_point`. El QR se genera en el servidor con la librería `qrcode`, sin servicios externos. En pantallas de 768 px o más se ve al lado del botón; en el celular queda plegado en **«Pagar desde otro dispositivo (QR)»**, debajo del botón.
+
+El enlace se guarda en `orders.mp_init_point` (migración `migrations/012_mercadopago_init_point.sql`) para reutilizar la preferencia al recargar. Las órdenes anteriores recuperan el enlace consultando su preferencia existente. Si falta el enlace, la pantalla permite reintentar sobre la misma orden. La acreditación sigue dependiendo exclusivamente de la confirmación de Mercado Pago; la pantalla consulta el estado cada pocos segundos durante hasta 30 minutos y al volver a la pestaña.

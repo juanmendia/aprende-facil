@@ -1,10 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { TransferInstructions } from "@/components/TransferInstructions";
+import { MpPaymentOptions } from "@/components/MpPaymentOptions";
 import { deviceHeaders } from "@/lib/device";
 import { formatArs } from "@/lib/pricing";
 
@@ -14,6 +15,9 @@ type OrderData = {
   mpPaymentId?: string | null;
   mpStatus?: string | null;
   mpStatusDetail?: string | null;
+  mpInitPoint?: string | null;
+  mpQr?: string | null;
+  mpHasPreference?: boolean;
   amount: number;
   topics: string[];
   transfer: { alias: string; cbu: string; holder: string; bank: string } | null;
@@ -28,6 +32,9 @@ function OrderPage() {
   const [noted, setNoted] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<OrderData | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState("");
+  const recovered = useRef("");
 
   const loadOrder = useCallback(async () => {
     const response = await fetch(
@@ -36,7 +43,7 @@ function OrderPage() {
     );
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
-    setOrder(data);
+    setOrder((current) => (current?.status === "paid" && data.status !== "paid" ? current : data));
     return data as OrderData;
   }, [orderId, viewToken]);
 
@@ -44,27 +51,81 @@ function OrderPage() {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let attempts = 0;
+    let startedAt = Date.now();
+    let generation = 0;
 
     async function poll() {
+      const current = ++generation;
+      if (timer) clearTimeout(timer);
       try {
         const data = await loadOrder();
-        if (!active) return;
-        const shouldPoll = data.provider === "mp" && data.status === "pending" && attempts < 20;
+        if (!active || current !== generation) return;
+        setError("");
+        // Dar tiempo a completar el pago desde otro dispositivo (hasta 30 minutos).
+        const shouldPoll = data.provider === "mp" && data.status === "pending" && Date.now() - startedAt < 30 * 60_000;
         if (shouldPoll) {
           attempts += 1;
-          timer = setTimeout(poll, 3000);
+          timer = setTimeout(poll, attempts <= 20 ? 3000 : 5000);
         }
       } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : "No se pudo consultar la orden.");
+        if (active && current === generation) {
+          setError(e instanceof Error ? e.message : "No se pudo consultar la orden.");
+          if (attempts > 0 && Date.now() - startedAt < 30 * 60_000) {
+            timer = setTimeout(poll, 5000);
+          }
+        }
       }
     }
 
+    function resume() {
+      if (document.visibilityState !== "visible") return;
+      startedAt = Date.now();
+      attempts = 0;
+      void poll();
+    }
+
     poll();
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", onPageShow);
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) resume();
+    }
     return () => {
       active = false;
       if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, [loadOrder]);
+
+  const retryMp = useCallback(async (silent = false) => {
+    setRetrying(true);
+    setRetryError("");
+    try {
+      const response = await fetch("/api/checkout/preferencia", {
+        method: "POST",
+        headers: deviceHeaders(),
+        body: JSON.stringify({ orderId, viewToken }),
+      });
+      const data = await response.json();
+      if (!response.ok && !silent) setRetryError(data.error ?? "No se pudo recuperar el enlace de pago.");
+      await loadOrder();
+    } catch {
+      if (!silent) setRetryError("No se pudo recuperar el enlace de pago. Intentá de nuevo.");
+    } finally {
+      setRetrying(false);
+    }
+  }, [loadOrder, orderId, viewToken]);
+
+  // Las órdenes anteriores a esta versión guardan solo el identificador de la preferencia.
+  useEffect(() => {
+    if (!order || order.provider !== "mp" || order.status !== "pending") return;
+    if (order.mpInitPoint || !order.mpHasPreference) return;
+    const key = orderId + ":" + viewToken;
+    if (recovered.current === key) return;
+    recovered.current = key;
+    void retryMp(true);
+  }, [order, orderId, viewToken, retryMp]);
 
   const isMp = order?.provider === "mp";
   const isPaid = order?.status === "paid";
@@ -89,7 +150,7 @@ function OrderPage() {
 
   return (
     <Shell>
-      <div className="mx-auto max-w-lg rounded-3xl bg-card p-5 shadow-sm">
+      <div className={"mx-auto rounded-3xl bg-card p-5 shadow-sm " + (isMpPending ? "max-w-lg md:max-w-3xl" : "max-w-lg")}>
         <p className="text-xs uppercase tracking-[0.16em] text-muted">{badge}</p>
         <h1 className="mt-2 text-2xl">{heading}</h1>
         {order && (
@@ -112,14 +173,30 @@ function OrderPage() {
           </div>
         )}
 
+        {isMpPending && order && (
+          <>
+            <MpPaymentOptions
+              status={order.status}
+              initPoint={order.mpInitPoint}
+              qr={order.mpQr}
+              retrying={retrying}
+              onRetry={() => void retryMp()}
+              transferReady={order.transferReady !== false}
+            />
+            {retryError && <p role="alert" className="mt-3 text-sm text-terra">{retryError}</p>}
+          </>
+        )}
+
         {isMpPending && (
           <div className="mt-4 space-y-2 text-sm">
             {mpHint === "success" ? (
               <p>Estamos confirmando tu pago con Mercado Pago. En unos segundos se actualiza esta pantalla.</p>
-            ) : (
+            ) : mpHint === "pending" || order?.mpPaymentId ? (
               <p>
                 Tu pago figura como pendiente en Mercado Pago (por ejemplo, si elegiste pagar en efectivo en Pago Fácil o Rapipago, o si el medio de pago está en revisión).
               </p>
+            ) : (
+              <p>Cuando Mercado Pago confirme el pago, esta pantalla se actualiza sola.</p>
             )}
             <p className="text-muted">Todavía no se habilitaron los temas: apenas Mercado Pago confirme la acreditación, te mandamos el código de acceso por correo.</p>
           </div>
