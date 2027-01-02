@@ -51,7 +51,13 @@ export const pilotoMat07Checks: Record<string, (answer: string) => boolean> = {
   "MAT-07-U2-T1-p1": isComputedNum(5 / 4),
   "MAT-07-U2-T1-p2": (a) => isIrreducibleFraction(a, 10, 25),
   "MAT-07-U2-T1-p3": (a) => isExactFraction(a, 3 * (28 / 7), 28),
-  "MAT-07-U2-T1-p4": (a) => { const v = num(a); return v != null && v > 0.5 && close(v, 5 / 8); },
+  "MAT-07-U2-T1-p4": (a) => {
+    const greater = ["3/8", "4/9", "5/8", "2/5"].filter((option) => {
+      const v = num(option);
+      return v != null && v > 1 / 2;
+    });
+    return greater.length === 1 && a === greater[0];
+  },
   "MAT-07-U2-T1-p5": (a) => isIrreducibleFraction(a, 24, 36),
   "MAT-07-U2-T1-p6": isComputedNum(Math.max(3 / 4, 5 / 6)),
   "MAT-07-U2-T1-p7": (a) => isIrreducibleFraction(a, 4, 6),

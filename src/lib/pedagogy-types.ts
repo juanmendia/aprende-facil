@@ -15,7 +15,8 @@ export type AnswerStep = {
   invalid?: string[];
   answerType?: "numeric" | "expression" | "text" | "mc";
   expectedUnit?: string;
-  requireForm?: boolean | "factored" | "canonical" | "polynomial";
+  requireForm?: boolean | "factored" | "canonical" | "polynomial" | "decimal";
+  unitless?: boolean;
   requireOrder?: boolean;
   check?: (answer: string) => boolean;
   points: number;
@@ -45,7 +46,8 @@ export type PracticeItem = {
   partial?: { text: string; ratio: number }[];
   singleAnswer?: boolean;
   expectedUnit?: string;
-  requireForm?: boolean | "factored" | "canonical" | "polynomial";
+  requireForm?: boolean | "factored" | "canonical" | "polynomial" | "decimal";
+  unitless?: boolean;
   requireOrder?: boolean;
   check?: (answer: string) => boolean;
   openCheck?: boolean;

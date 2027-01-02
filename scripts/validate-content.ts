@@ -6,6 +6,7 @@ import { keyCheckOf } from "../src/content/key-checks.ts";
 import { handwrittenTopics, MODEL_TOPIC_IDS, OLA1_TOPIC_IDS, PILOTO_MAT07_IDS } from "../src/content/index.ts";
 import { answersMatch, gradeItemResponse, matchItem, matchStep } from "../src/lib/answers.ts";
 import { catalog } from "../src/lib/catalog.ts";
+import { answerFormProblems, finalHintLacksMath, repeatedExerciseExamples } from "../src/lib/content-quality.ts";
 import { correctChoiceIndex, shuffleChoicesForItem } from "../src/lib/choice-order.ts";
 import { getLenguaContent, getLenguaExam } from "../src/lib/lengua/index.ts";
 import type { AnswerStep, MockExam, PracticeItem, TopicContent } from "../src/lib/pedagogy-types.ts";
@@ -20,7 +21,6 @@ function approvedIds() {
   return approved.revisado_aprobado.map((entry) => (typeof entry === "string" ? entry : String(entry.id ?? "").trim())).filter(Boolean);
 }
 
-const LEGACY_REST_TOPICS = new Set(["MAT-07-U3-T1", "MAT-10-U2-T1", "MAT-10-U2-T2", "MAT-11-U1-T3", "MAT-11-U2-T3", "MAT-12-U4-T1", "MAT-12-U4-T2"]);
 function isStrictWaveTopic(topicId: string) {
   return (OLA1_TOPIC_IDS as readonly string[]).includes(topicId) || (PILOTO_MAT07_IDS as readonly string[]).includes(topicId);
 }
@@ -142,16 +142,14 @@ function checkHints(topicId: string, items: PracticeItem[], label: string) {
       if (answer.length > 2 && hint.toLowerCase().includes(answer)) {
         fail(`${topicId}: una pista de ${item.id} contiene la respuesta.`);
       }
-      if (isStrictWaveTopic(topicId) && !LEGACY_REST_TOPICS.has(topicId) && hintLeaksSpokenAnswer(hint, item.answer)) {
-        fail(`${topicId}: una pista de ${item.id} dice o anticipa la respuesta.`);
-      } else if (LEGACY_REST_TOPICS.has(topicId) && hintLeaksSpokenAnswer(hint, item.answer)) {
-        // Legacy unapproved topics already flagged in PR #10
+      if (hintLeaksSpokenAnswer(hint, item.answer)) {
+        fail(topicId + ": una pista de " + item.id + " dice o anticipa la respuesta.");
       }
       if (isShortKeyStrictTopic(topicId) && hintLeaksShortOrEquivalentAnswer(hint, item.answer)) {
         fail(`${topicId}: una pista de ${item.id} revela la clave corta o una forma equivalente.`);
       }
       for (const step of item.steps ?? []) {
-        if (isStrictWaveTopic(topicId) && !LEGACY_REST_TOPICS.has(topicId) && hintLeaksSpokenAnswer(hint, step.answer)) {
+        if (hintLeaksSpokenAnswer(hint, step.answer)) {
           fail(`${topicId}: una pista de ${item.id} dice o anticipa la respuesta del paso ${step.id}.`);
         }
         if (isShortKeyStrictTopic(topicId) && hintLeaksShortOrEquivalentAnswer(hint, step.answer)) {
@@ -357,6 +355,15 @@ function checkTopic(topicId: string, requireSaleReady: boolean) {
     for (const item of exam.items) {
       if (/desarrollo|justific/i.test(item.statement) && !item.steps?.length) {
         fail(`${topicId}: ${item.id} pide desarrollo o justificación y no tiene pasos.`);
+      }
+    }
+  }
+  if ((PILOTO_MAT07_IDS as readonly string[]).includes(topicId)) {
+    for (const problem of repeatedExerciseExamples({ content, exams })) fail(problem);
+    for (const problem of answerFormProblems({ content, exams })) fail(problem);
+    for (const item of allItems) {
+      if (item.hints[3] && finalHintLacksMath(item.hints[3])) {
+        fail(topicId + ": la P4 de " + item.id + " no agrega un paso matemático.");
       }
     }
   }

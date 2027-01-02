@@ -64,6 +64,19 @@ export function extractWordNumbers(value: string): number[] {
     return " ";
   });
 
+  // Compound hundreds: "trescientos sesenta", "doscientos treinta y cinco"
+  remainder = remainder.replace(/\b(ciento|doscientos|trescientos|cuatrocientos|quinientos|seiscientos|setecientos|ochocientos|novecientos)\s+([a-z]+)(?:\s+y\s+([a-z]+))?/g, (whole: string, h: string, rest: string, unit?: string) => {
+    const hundreds = CARDINALS[h];
+    const restValue = CARDINALS[rest];
+    if (restValue == null || restValue <= 0 || restValue >= 100) return whole;
+    if (unit && TENS[rest] && UNITS[unit]) {
+      found.push(hundreds + TENS[rest] + UNITS[unit]);
+      return " ";
+    }
+    found.push(hundreds + restValue);
+    return " ";
+  });
+
   // Simple cardinals (exclude "un"/"una" as articles unless exact standalone in wordsToDigits)
   const cardRe =
     /\b(cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidos|veintitres|veinticuatro|veinticinco|veintiseis|veintisiete|veintiocho|veintinueve|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|doscientos|trescientos|cuatrocientos|quinientos|seiscientos|setecientos|ochocientos|novecientos)\b/g;
@@ -138,11 +151,34 @@ export function extractHintNumbers(hint: string): number[] {
   return out;
 }
 
+
+function hintFractionParts(hint: string): number | null {
+  const text = fold(hint).replace(/\$/g, "");
+  const valueOf = (raw: string): number | null => {
+    const t = raw.trim();
+    if (/^\d+$/.test(t)) return Number(t);
+    if (t in CARDINALS) return CARDINALS[t];
+    return null;
+  };
+  const find = (role: string): number | null => {
+    const before = new RegExp("\\b" + role + "\\s+(?:(?:es|sera|vale|igual\\s+a|de|queda)\\s+)?(\\d+|[a-z]+)", "u");
+    const after = new RegExp("(\\d+|[a-z]+)\\s+(?:como|es\\s+el|en\\s+el|de)\\s+" + role + "\\b", "u");
+    return valueOf(text.match(before)?.[1] ?? "") ?? valueOf(text.match(after)?.[1] ?? "");
+  };
+  const nv = find("numerador");
+  const dv = find("denominador");
+  if (nv != null && dv != null && dv !== 0) return nv / dv;
+  const over = text.match(/\b(\d+)\s+(?:sobre|dividido\s+(?:por|entre))\s+(\d+)\b/);
+  if (over && Number(over[2]) !== 0) return Number(over[1]) / Number(over[2]);
+  return null;
+}
 export function hintLeaksShortOrEquivalentAnswer(hint: string, answer: string): boolean {
   const ansVal = parseNumericKey(answer);
   if (ansVal == null) return false;
   const isPct = /%\s*$/.test(answer.trim());
   const hintVals = extractHintNumbers(hint);
+  const parts = hintFractionParts(hint);
+  if (parts != null && /\//.test(answer)) hintVals.push(parts);
   for (const v of hintVals) {
     if (Math.abs(v - ansVal) < 1e-6) return true;
     if (isPct && Math.abs(v - ansVal / 100) < 1e-6) return true;
@@ -268,10 +304,39 @@ function spokenForms(answer: string) {
 }
 
 function nonConditionalText(hint: string) {
-  return hint
-    .split(/[.!?]+/)
-    .filter((sentence) => !/^\s*si\b/.test(fold(sentence)))
-    .join(". ");
+  const kept: string[] = [];
+  for (const sentence of hint.split(/[!?]+|\.(?!\d)/)) {
+    for (const part of sentence.split(/;+/)) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      // «Sí son...» afirma; solo «si» sin tilde inicia una condición.
+      if (!/^si\b/i.test(trimmed)) {
+        kept.push(trimmed);
+        continue;
+      }
+      const comma = trimmed.search(/[,:]|\bentonces\b/i);
+      if (comma < 0) continue;
+      const premise = fold(trimmed.slice(0, comma));
+      const rest = trimmed.slice(comma).replace(/^(?:[,:]|\bentonces\b)\s*/i, "");
+      const emptyPremise = /^si\s+(?:miras|observas|lees|relees|te\s+fijas|analizas|pensas|prestas\s+atencion|ves|revisas|consideras|queres|lo\s+pensas|observamos|miramos|te\s+acercas)\b/.test(premise);
+      if (emptyPremise) {
+        kept.push(rest);
+        continue;
+      }
+      // Afirmaciones independientes agregadas después de una condición.
+      const independent = rest.split(/,\s*/);
+      for (let i = 0; i < independent.length; i++) {
+        const clause = independent[i];
+        if ((i > 0 && clause) || /^(?:por\s+eso|por\s+lo\s+tanto|en\s+realidad|de\s+hecho|efectivamente)\b/.test(fold(clause)) || /^sí\b/i.test(clause)) {
+          kept.push(clause);
+        }
+      }
+      // Si la propia premisa afirma la respuesta antes de terminar la oración, revisarla.
+      const assertion = trimmed.slice(0, comma).match(/\b(?:por\s+eso|la\s+respuesta\s+es)\b.*$/i);
+      if (assertion) kept.push(assertion[0]);
+    }
+  }
+  return kept.join(". ");
 }
 
 export function hintLeaksSpokenAnswer(hint: string, answer: string) {
@@ -279,7 +344,7 @@ export function hintLeaksSpokenAnswer(hint: string, answer: string) {
   const foldedNonCond = fold(nonConditionalText(hint));
   const foldedAnswer = fold(answer).trim();
   if (foldedAnswer === "si") {
-    if (/\b(respuesta es afirmativa|la respuesta es si|si es|si pertenece|si hay|si cumple|si divide|si son equivalentes)\b/.test(foldedNonCond)) {
+    if (/\b(respuesta es afirmativa|la respuesta es si|si es|si son|si pertenece|si hay|si cumple|si divide|si son equivalentes)\b/.test(foldedNonCond)) {
       return true;
     }
   }

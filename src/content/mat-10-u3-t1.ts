@@ -400,7 +400,7 @@ export const mat10u3t1: HandwrittenTopic = {
           "El signo de $\\Delta$ decide la cantidad de raíces.",
           "Si es positivo, hay dos raíces distintas.",
           "Cada raíz es un corte con el eje $x$.",
-          "Por eso la respuesta es afirmativa.",
+          "Usá el signo del discriminante para decidir cuántos cortes tiene la parábola con el eje $x$.",
         ],
         { errorTags: ["conceptual"] },
       ),
@@ -483,7 +483,7 @@ export const mat10u3t1: HandwrittenTopic = {
             [
               "Calculá $b^2-4ac$.",
               "El discriminante se reduce a la diferencia $36-36$.",
-              "El discriminante es cero.",
+              "Calculá el discriminante con la fórmula $b^2-4ac$ usando los coeficientes identificados.",
               "Eso corresponde a una sola raíz, aunque sea doble.",
             ],
             {
@@ -723,7 +723,7 @@ export const mat10u3t1: HandwrittenTopic = {
             [
               "Usá $b^2-4ac$ con los coeficientes de esta función.",
               "Después de multiplicar, el discriminante queda $1-24$.",
-              "Si el discriminante queda bajo cero, no hay cortes reales.",
+              "Analizá el signo del discriminante para saber cuántas raíces reales puede tener esa ecuación.",
               "Si $\\Delta<0$, no hay cortes con el eje $x$.",
             ],
             { answerType: "numeric", errorTags: ["calculo"] },

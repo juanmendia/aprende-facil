@@ -324,6 +324,12 @@ export function attachKeyChecks(topic: HandwrittenTopic) {
     ...topic.exams.B.items,
   ];
   for (const item of items) {
+    if (["MAT-07-U2-T1", "MAT-07-U2-T3", "MAT-07-U1-T2"].includes(topic.content.topicId)) {
+      if (item.answerType === "numeric" && !item.expectedUnit) item.unitless = true;
+      for (const step of item.steps ?? []) {
+        if (step.answerType === "numeric" && !step.expectedUnit) step.unitless = true;
+      }
+    }
     attachField(item, item.id);
     for (const step of item.steps ?? []) attachField(step, `${item.id}::${step.id}`);
   }

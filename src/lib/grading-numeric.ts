@@ -1,5 +1,25 @@
 const UNIT_PATTERN =
-  /(cm\^?2|m\^?2|mm\^?2|km\^?2|cm²|m²|mm²|km²|pulgadas?|pesos?|cm|mm|km|m|kg|g|ml|l|hs|h|min|°|grados?)$/i;
+  /(cm\^?2|m\^?2|mm\^?2|km\^?2|cm²|m²|mm²|km²|pulgadas?|pesos?|litros?|minutos?|segundos?|horas?|días?|kilómetros?|centímetros?|metros?|cm|mm|km|m|kg|g|ml|lts?|hs|h|min|seg|°|grados?|l)$/i;
+
+const UNIT_ALIASES: [RegExp, string][] = [
+  [/^(litros?|lts?|l)$/i, "l"],
+  [/^(minutos?|min)$/i, "min"],
+  [/^(segundos?|seg|s)$/i, "s"],
+  [/^(horas?|hs|h)$/i, "h"],
+  [/^días?$/i, "días"],
+  [/^pesos?$/i, "pesos"],
+  [/^(°|grados?)$/i, "°"],
+  [/^pulgadas?$/i, "pulgadas"],
+  [/^kilómetros?$|^km$/i, "km"],
+  [/^centímetros?$|^cm$/i, "cm"],
+  [/^metros?$|^m$/i, "m"],
+];
+
+export function canonicalUnit(unit: string) {
+  const u = unit.trim().toLowerCase().replace("²", "^2");
+  for (const [pattern, canonical] of UNIT_ALIASES) if (pattern.test(u)) return canonical;
+  return u;
+}
 
 function unifyApostrophes(value: string) {
   return value.replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'");
@@ -20,11 +40,7 @@ export function extractUnit(value: string) {
   const match = text.match(UNIT_PATTERN);
   if (!match) return null;
   const raw = match[1].toLowerCase().replace("²", "^2");
-  if (raw === "hs") return "h";
-  if (raw.startsWith("grado")) return "°";
-  if (raw.startsWith("pulgada")) return "pulgadas";
-  if (raw.startsWith("peso")) return "pesos";
-  return raw;
+  return canonicalUnit(raw);
 }
 
 function stripKnownUnit(value: string) {
@@ -121,11 +137,15 @@ function pairMatch(given: string, expected: string) {
   return Math.abs(ax - bx) < 1e-9 && Math.abs(ay - by) < 1e-9;
 }
 
-function unitsCompatible(given: string, expectedUnit?: string) {
+function unitsCompatible(given: string, expectedUnit?: string, unitless?: boolean) {
   const givenUnit = extractUnit(given);
   if (!givenUnit) return true;
+  if (unitless) {
+    const text = unifyMathSigns(given).trim();
+    if (/^-?\d[\d\s.,/]*\s*[a-zA-Záéíóú²³°^0-9].*[a-zA-Záéíóú²³°]$/.test(text) || /\d\s*(?:m|cm|km|mm)(?:²|\^2|2)$/i.test(text)) return false;
+  }
   if (!expectedUnit) return true;
-  return givenUnit === expectedUnit.toLowerCase().replace("²", "^2");
+  return canonicalUnit(givenUnit) === canonicalUnit(expectedUnit);
 }
 
 function radicalValue(value: string) {
@@ -283,7 +303,7 @@ function polynomialsMatch(given: string, expected: string, requireForm?: string 
 export function numericAnswersMatch(
   given: string,
   expected: string,
-  options?: { expectedUnit?: string; requireForm?: boolean | string },
+  options?: { expectedUnit?: string; requireForm?: boolean | string; unitless?: boolean },
 ) {
   if (!given.trim()) return false;
   const givenAssign = unifyMathSigns(given).trim().match(/^([a-z])\s*=/i);
@@ -291,7 +311,7 @@ export function numericAnswersMatch(
   if (givenAssign && expectedAssign && givenAssign[1].toLowerCase() !== expectedAssign[1].toLowerCase()) return false;
   const givenNorm = unifyMathSigns(given);
   const expectedNorm = unifyMathSigns(expected);
-  if (!unitsCompatible(givenNorm, options?.expectedUnit)) return false;
+  if (!unitsCompatible(givenNorm, options?.expectedUnit, options?.unitless)) return false;
   if (/x/.test(expectedNorm) && /[a-wz]/i.test(givenNorm.replace(/sqrt/gi, ""))) return false;
   const givenIsPoly = Boolean(parsePoly(givenNorm) && /x/.test(givenNorm));
   const givenCore = !givenIsPoly && (options?.expectedUnit || extractUnit(givenNorm)) ? stripKnownUnit(givenNorm) : givenNorm;
@@ -311,6 +331,12 @@ export function numericAnswersMatch(
     const cleanG = givenCore.replace(/\s+/g, "");
     const cleanE = expectedCore.replace(/\s+/g, "");
     return cleanG === cleanE;
+  }
+  if (options?.requireForm === "decimal") {
+    const decimal = givenCore.trim().replace(",", ".");
+    if (!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(decimal)) return false;
+    const expectedDecimal = numericValue(expectedCore);
+    return expectedDecimal != null && Math.abs(Number(decimal) - expectedDecimal) < 1e-9;
   }
   const na = numericValue(givenCore);
   const nb = numericValue(expectedCore);
