@@ -105,6 +105,8 @@ create table if not exists orders (
   student_id text,
   payment_provider text not null default 'transfer',
   mp_preference_id text,
+  mp_init_point text,
+  mp_preference_lock_until timestamptz,
   mp_payment_id text,
   mp_status text,
   mp_status_detail text,

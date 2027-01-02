@@ -8,6 +8,7 @@ import { randomCode, randomId, sha256 } from "@/lib/crypto";
 import { bad, json, readJson } from "@/lib/http";
 import { rateLimit, sameSiteWrite } from "@/lib/rate-limit";
 import { transferReady } from "@/lib/transfer";
+import { mpPaymentLink } from "@/lib/mp-payment-link";
 import { appOrigin, createMpPreference, mpVisible } from "@/lib/mercadopago";
 import { normalizeEmail, ownerEmailRegistered } from "@/lib/owner";
 import { clientIp } from "@/lib/password-reset";
@@ -126,7 +127,7 @@ export async function POST(request: Request) {
         payerEmail: email,
         origin: appOrigin(request),
       });
-      await sql("update orders set mp_preference_id = $2 where id = $1", [orderId, preference.id]);
+      await sql("update orders set mp_preference_id = $2, mp_init_point = $3 where id = $1", [orderId, preference.id, mpPaymentLink(preference.initPoint) || null]);
       return json({
         orderId,
         amount: quote.price,
@@ -138,7 +139,15 @@ export async function POST(request: Request) {
       });
     } catch {
       await sql("update orders set mp_status = 'preference_error' where id = $1", [orderId]);
-      return bad("No pudimos iniciar el pago con Mercado Pago. Intentá de nuevo o usá transferencia.", 502);
+      return json({
+        orderId,
+        amount: quote.price,
+        method: "mp",
+        preferenceId: null,
+        initPoint: "",
+        checkoutUrl: "",
+        orderUrl,
+      });
     }
   }
 

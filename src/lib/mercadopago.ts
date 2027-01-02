@@ -139,7 +139,7 @@ export async function createMpPreference(input: {
   }
   const data = (await response.json()) as { id?: string; init_point?: string; sandbox_init_point?: string };
   const initPoint = data.init_point || data.sandbox_init_point || "";
-  if (!data.id || !initPoint) throw new Error("Respuesta incompleta de Mercado Pago.");
+  if (!data.id) throw new Error("Respuesta incompleta de Mercado Pago.");
   return { id: data.id, initPoint };
 }
 
@@ -178,4 +178,25 @@ export async function fetchMpPayment(paymentId: string): Promise<MpPayment | nul
     currencyId: String(data.currency_id ?? ""),
     transactionAmount: Number(data.transaction_amount ?? NaN),
   };
+}
+
+export async function fetchMpPreference(preferenceId: string, orderId: string): Promise<MpPreferenceResult | null> {
+  const token = mpAccessToken();
+  if (!token) throw new Error("MP_ACCESS_TOKEN no configurado.");
+  const response = await fetch(`${mpApiBase()}/checkout/preferences/${encodeURIComponent(preferenceId)}`, {
+    headers: { authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Error consultando preferencia de Mercado Pago (${response.status})`);
+  const data = (await response.json()) as {
+    id?: string;
+    init_point?: string;
+    sandbox_init_point?: string;
+    external_reference?: string;
+  };
+  if (data.external_reference && data.external_reference !== orderId) {
+    throw new Error("La preferencia no corresponde a esta orden.");
+  }
+  return { id: preferenceId, initPoint: data.init_point || data.sandbox_init_point || "" };
 }

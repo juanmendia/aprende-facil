@@ -1,8 +1,9 @@
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import QRCode from "qrcode";
 
 const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3000";
-const WIDTHS = [360, 390, 430];
+const WIDTHS = [360, 390, 430, 1366];
 const OWNER_EMAIL = process.env.OWNER_EMAIL ?? "owner@example.com";
 const OWNER_PASSWORD = process.env.OWNER_INITIAL_PASSWORD ?? "clave-dueno-local";
 const FAMILY_EMAIL = process.env.OVERFLOW_FAMILY_EMAIL ?? `familia-overflow-${Date.now()}@example.test`;
@@ -194,6 +195,57 @@ try {
     });
   }
 
+  // Pantalla de pago con Mercado Pago simulada: no crea preferencias reales.
+  const mpContext = await browser.newContext({ serviceWorkers: "block" });
+  const mpPage = await mpContext.newPage();
+  await mpPage.addInitScript(() => {
+    const hide = () => document.querySelectorAll("nextjs-portal").forEach((node) => node.remove());
+    hide();
+    new MutationObserver(hide).observe(document.documentElement, { childList: true, subtree: true });
+  });
+  const mpLink = "https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=preferencia-simulada";
+  const mpSvg = await QRCode.toString(mpLink, { type: "svg", errorCorrectionLevel: "Q", margin: 4 });
+  const mpQr = "data:image/svg+xml;base64," + Buffer.from(mpSvg).toString("base64");
+  await mpPage.route("**/api/checkout/orden?**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        orderId: "orden-simulada",
+        status: "pending",
+        provider: "mp",
+        mpPaymentId: null,
+        mpStatus: "pending",
+        mpStatusDetail: null,
+        mpInitPoint: mpLink,
+        mpQr,
+        mpHasPreference: true,
+        amount: 5000,
+        topics: ["Función lineal"],
+        transfer: null,
+        transferReady: true,
+      }),
+    }),
+  );
+  for (const width of WIDTHS) {
+    await checkScreen(mpPage, "orden-mp", width, async () => {
+      await mpPage.goto(BASE + "/checkout/orden?orden=orden-simulada&vista=simulada", { waitUntil: "networkidle" });
+      const button = mpPage.getByRole("link", { name: "Pagar con Mercado Pago", exact: true });
+      await button.waitFor({ timeout: 15000 });
+      if ((await button.getAttribute("href")) !== mpLink) failures.push("orden-mp @ " + width + "px: el botón no usa init_point");
+      if (width >= 768) {
+        const qr = mpPage.getByTestId("mp-qr-desktop").locator("img");
+        const box = await qr.boundingBox();
+        if (!box || box.width < 200 || box.height < 200) failures.push("orden-mp @ " + width + "px: el QR de escritorio debe medir al menos 200 px");
+      } else {
+        const details = mpPage.getByTestId("mp-qr-mobile");
+        if (await details.evaluate((el) => el.open)) failures.push("orden-mp @ " + width + "px: el QR móvil debe empezar cerrado");
+        await details.locator("summary").click();
+      }
+    });
+  }
+  await mpContext.close();
+
   await context.close();
 } finally {
   await browser.close();
@@ -203,4 +255,4 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log("Sin desborde horizontal en 360, 390 y 430 px.");
+console.log("Sin desborde horizontal en 360, 390, 430 y 1366 px.");

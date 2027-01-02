@@ -116,12 +116,9 @@ export default function CheckoutPage() {
       setBusyMethod("");
       if (!created.ok) return setError(data.error ?? "No se pudo crear la orden.");
       if (method === "mp") {
-        const initPoint = String(data.initPoint ?? data.checkoutUrl ?? "");
-        if (/^https?:\/\//.test(initPoint)) {
-          window.location.href = initPoint;
-          return;
-        }
-        setError("No se pudo abrir Mercado Pago.");
+        const orderUrl = typeof data.orderUrl === "string" ? data.orderUrl : "";
+        if (orderUrl.startsWith("/checkout/orden?")) window.location.href = orderUrl;
+        else setError("No se pudo abrir la orden de Mercado Pago.");
         return;
       }
       const next = String(data.checkoutUrl ?? "");
@@ -251,7 +248,7 @@ export default function CheckoutPage() {
               disabled={!canPayMp || Boolean(busyMethod)}
               className="min-h-11 w-full rounded-xl bg-study px-4 py-3 font-semibold text-white disabled:opacity-40"
             >
-              {busyMethod === "mp" ? "Abriendo Mercado Pago…" : "Pagar con Mercado Pago"}
+              {busyMethod === "mp" ? "Creando orden…" : "Pagar con Mercado Pago"}
             </button>
             {transferReady && (
               <button
