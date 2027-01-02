@@ -44,7 +44,7 @@ export const mat09u2t2: HandwrittenTopic = {
     workedExamples: [
       { title: "Ejemplo 1. Recta por dos puntos", body: "Hallá la ecuación de la recta que pasa por $(0,3)$ y $(2,7)$. La pendiente es $\\dfrac{7-3}{2-0}=2$. Como el primer punto está sobre el eje $y$, la ordenada al origen es $3$. La ecuación es $y=2x+3$. Comprobación: si $x=2$, $y=2\\cdot 2+3=7$." },
       { title: "Ejemplo 2. Modelo de llenado", body: "Un tanque tiene $10$ litros y se llena a razón de $4$ litros por minuto. El volumen es $V=4t+10$. A los $5$ minutos hay $4\\cdot 5+10=30$ litros. La pendiente $4$ es el ritmo de llenado y la ordenada $10$ es el volumen inicial." },
-      { title: "Ejemplo 3. Recta perpendicular", body: "Hallá la pendiente de una recta perpendicular a $y=-4x+1$. La pendiente dada es $-4$. La pendiente perpendicular cumple $(-4)\\cdot m=-1$, entonces $m=\\dfrac{1}{4}$. No alcanza con cambiar el signo: la pendiente perpendicular es el opuesto del inverso." },
+      { title: "Ejemplo 3. Recta perpendicular", body: "Hallá la pendiente de una recta perpendicular a $y=-5x+9$. La pendiente dada es $-5$. La pendiente perpendicular cumple $(-5)\\cdot m=-1$, entonces $m=\\dfrac{1}{5}$. No alcanza con cambiar el signo: la pendiente perpendicular es el opuesto del inverso." },
     ],
     typicalErrors: [
       "Error: calcular la pendiente como $\\dfrac{\\Delta x}{\\Delta y}$. Causa: se invierte el cociente de incrementos. Corrección: la pendiente es el cambio de $y$ dividido por el cambio de $x$.",

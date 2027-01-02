@@ -47,7 +47,7 @@ export const modelo09U3T3: ModeloPack = {
     examples: [
       {
         title: "Ejemplo resuelto: encontrar la tesis",
-        body: "Consigna: ¿cuál es la tesis de «El celular en la clase»? Paso 1: no copio la primera oración si solo presenta el tema. Paso 2: busco la postura. El texto dice que el celular no debería usarse durante la clase, salvo cuando el docente lo pide para una actividad concreta. Paso 3: verifico que esa postura se sostenga después con argumentos. Paso 4: descarto una frase que solo describe el debate, porque describir el problema no es tomar posición. Paso 5: escribo la tesis con mis palabras, sin cambiar su sentido.",
+        body: "Consigna: ¿cuál es la tesis de este texto breve? «En muchas escuelas hay patios de cemento. El patio de nuestra escuela debería tener más árboles, porque dan sombra y ayudan a bajar la temperatura cuando hace calor. En verano, por ejemplo, no encontramos dónde sentarnos sin recibir sol directo». Paso 1: no copio la primera oración si solo presenta el tema. Paso 2: busco la postura. El texto sostiene que el patio de la escuela debería tener más árboles. Paso 3: verifico que esa postura se sostenga después con argumentos: la sombra y la disminución de la temperatura. Paso 4: descarto la primera frase, que solo describe los patios. Paso 5: escribo la tesis con mis palabras, sin cambiar su sentido: conviene plantar más árboles en el patio escolar.",
       },
       {
         title: "Ejemplo resuelto: contraargumento y refutación",
