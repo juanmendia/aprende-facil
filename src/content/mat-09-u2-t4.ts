@@ -316,7 +316,7 @@ export const mat09u2t4: HandwrittenTopic = {
         "2",
         "Igualando: $2x+1=-x+7$, $3x=6$, $x=2$. El punto es $(2,5)$.",
         [
-          "En el corte, las dos expresiones de $y$ coinciden.",
+          "En el punto de corte, igualá las expresiones de $y$ de ambas rectas.",
           "Igualá $2x+1$ con $-x+7$.",
           "Pasá las $x$ a un miembro.",
           "Resolvé $3x=6$.",

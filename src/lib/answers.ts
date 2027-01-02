@@ -65,7 +65,7 @@ export function answersMatch(
   given: string,
   expected: string,
   answerType?: string,
-  options?: { accepted?: string[]; expectedUnit?: string; requireForm?: boolean | string; requireOrder?: boolean },
+  options?: { accepted?: string[]; expectedUnit?: string; requireForm?: boolean | string; requireOrder?: boolean; unitless?: boolean },
 ) {
   if (!given.trim()) return false;
   if (canonicalPhrase(given) === canonicalPhrase(expected) && canonicalPhrase(expected) !== foldLite(given)) return true;
@@ -77,7 +77,7 @@ export function answersMatch(
   if (answerType === "numeric" || answerType === "expression") {
     const normalizedGiven = given.replace(/^\s*f\s*\(\s*x\s*\)\s*=/i, "y=");
     return keys.some((key) =>
-      numericAnswersMatch(normalizedGiven, key, { expectedUnit: options?.expectedUnit, requireForm: options?.requireForm }),
+      numericAnswersMatch(normalizedGiven, key, { expectedUnit: options?.expectedUnit, requireForm: options?.requireForm, unitless: options?.unitless }),
     );
   }
   if (keys.some((key) => choiceAnswersMatch(given, key) || normalizeAnswer(given) === normalizeAnswer(key))) {
@@ -87,7 +87,7 @@ export function answersMatch(
   if (keys.some((key) => key.toLowerCase().replace(/\s+/g, "") === givenExpr || key.toLowerCase().replace(/\s+/g, "") === given.toLowerCase().replace(/\s+/g, "").replace(/^y=/, "f(x)="))) {
     return true;
   }
-  if (keys.some((key) => numericAnswersMatch(given, key, { expectedUnit: options?.expectedUnit, requireForm: options?.requireForm }))) {
+  if (keys.some((key) => numericAnswersMatch(given, key, { expectedUnit: options?.expectedUnit, requireForm: options?.requireForm, unitless: options?.unitless }))) {
     return true;
   }
   const yesA = yesNoValue(given);
@@ -118,7 +118,7 @@ function canonicalPhrase(value: string) {
 
 export function matchItem(
   given: string,
-  item: Pick<PracticeItem, "answer" | "answerType" | "accepted" | "expectedUnit" | "requireForm" | "requireOrder" | "check" | "openCheck">,
+  item: Pick<PracticeItem, "unitless" | "answer" | "answerType" | "accepted" | "expectedUnit" | "requireForm" | "requireOrder" | "check" | "openCheck">,
 ) {
   if (item.openCheck && item.check) return item.check(given);
   if (canonicalPhrase(given) === canonicalPhrase(item.answer) && canonicalPhrase(item.answer) !== foldLite(given)) {
@@ -128,6 +128,7 @@ export function matchItem(
   return answersMatch(given, item.answer, item.answerType, {
     accepted,
     expectedUnit: item.expectedUnit,
+    unitless: item.unitless,
     requireForm: item.requireForm,
     requireOrder: item.requireOrder,
   }) || accepted.some((variant) => canonicalPhrase(given) === canonicalPhrase(variant));
@@ -137,6 +138,7 @@ export function matchStep(given: string, step: AnswerStep) {
   return answersMatch(given, step.answer, step.answerType, {
     accepted: step.accepted,
     expectedUnit: step.expectedUnit,
+    unitless: step.unitless,
     requireForm: step.requireForm,
     requireOrder: step.requireOrder,
   });

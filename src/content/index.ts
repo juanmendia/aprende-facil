@@ -1,6 +1,9 @@
 import type { HandwrittenTopic } from "../lib/pedagogy-types";
 import { attachKeyChecks } from "./key-checks";
+import { mat07u1t2 } from "./mat-07-u1-t2";
+import { mat07u2t1 } from "./mat-07-u2-t1";
 import { mat07u2t2 } from "./mat-07-u2-t2";
+import { mat07u2t3 } from "./mat-07-u2-t3";
 import { mat07u3t1 } from "./mat-07-u3-t1";
 import { mat10u2t1 } from "./mat-10-u2-t1";
 import { mat10u2t2 } from "./mat-10-u2-t2";
@@ -31,8 +34,13 @@ export const OLA1_TOPIC_IDS: readonly string[] = [
   "MAT-12-U4-T2",
 ];
 
+export const PILOTO_MAT07_IDS: readonly string[] = ["MAT-07-U2-T1", "MAT-07-U2-T3", "MAT-07-U1-T2"];
+
 export const handwrittenTopics: Record<string, HandwrittenTopic> = {
+  "MAT-07-U1-T2": attachKeyChecks(mat07u1t2),
+  "MAT-07-U2-T1": attachKeyChecks(mat07u2t1),
   "MAT-07-U2-T2": attachKeyChecks(mat07u2t2),
+  "MAT-07-U2-T3": attachKeyChecks(mat07u2t3),
   "MAT-07-U3-T1": attachKeyChecks(mat07u3t1),
   "MAT-10-U2-T1": attachKeyChecks(mat10u2t1),
   "MAT-10-U2-T2": attachKeyChecks(mat10u2t2),

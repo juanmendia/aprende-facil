@@ -1,6 +1,8 @@
+import { usesContentQualityChecks } from "../lib/content-quality-scope";
 import { numericValue } from "../lib/grading-numeric";
 import { ola1Checks } from "./ola1-key-checks";
 import { ola1RestChecks } from "./ola1-rest-key-checks";
+import { pilotoMat07Checks } from "./piloto-mat07-key-checks";
 import type { AnswerStep, HandwrittenTopic, PracticeItem } from "../lib/pedagogy-types";
 
 function close(a: number, b: number) {
@@ -307,6 +309,7 @@ const checks: Record<string, (answer: string) => boolean> = {
 
 Object.assign(checks, ola1Checks);
 Object.assign(checks, ola1RestChecks);
+Object.assign(checks, pilotoMat07Checks);
 
 function attachField<T extends PracticeItem | AnswerStep>(field: T, id: string) {
   const check = checks[id];
@@ -322,6 +325,12 @@ export function attachKeyChecks(topic: HandwrittenTopic) {
     ...topic.exams.B.items,
   ];
   for (const item of items) {
+    if (usesContentQualityChecks(topic.content.topicId)) {
+      if (item.answerType === "numeric" && !item.expectedUnit) item.unitless = true;
+      for (const step of item.steps ?? []) {
+        if (step.answerType === "numeric" && !step.expectedUnit) step.unitless = true;
+      }
+    }
     attachField(item, item.id);
     for (const step of item.steps ?? []) attachField(step, `${item.id}::${step.id}`);
   }
