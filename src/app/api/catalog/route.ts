@@ -76,7 +76,6 @@ export async function GET(request: Request) {
       total: publicTopics.length,
       published: publicTopics.filter((t) => t.selectable).length,
       complete: yearFullyApproved(subject, canonicalYear),
-      materiaCompletaAvailable: yearFullyApproved(subject, canonicalYear),
     },
   });
 }

@@ -1,6 +1,6 @@
 import { readAuth } from "@/lib/session";
 import { getTopic, topicsFor } from "@/lib/catalog";
-import { isTopicPurchasable, yearFullyApproved } from "@/lib/topic-review";
+import { isTopicPurchasable } from "@/lib/topic-review";
 import { quoteCart } from "@/lib/pricing";
 import { sql } from "@/lib/db";
 import { randomBytes } from "node:crypto";
@@ -41,9 +41,6 @@ export async function POST(request: Request) {
   const available = topicsFor(body.subject, body.canonicalYear);
   const allowed = new Set(available.filter((topic) => isTopicPurchasable(topic)).map((topic) => topic.id));
   if (body.topicIds.some((id) => !allowed.has(id))) return bad("Hay temas que no se pueden comprar.");
-  if (!yearFullyApproved(body.subject, body.canonicalYear) && body.topicIds.length >= available.length) {
-    return bad("Materia completa no está disponible hasta que todos los temas del año estén aprobados.");
-  }
   if (method === "mp" && !mpVisible(request)) return bad("Mercado Pago no está disponible en este momento.", 503);
   if (method === "transfer" && !transferReady()) return bad("Pronto vas a poder pagar por transferencia.", 503);
 
@@ -88,7 +85,13 @@ export async function POST(request: Request) {
     ownedTopicIds,
     subjectTopicCount: available.length,
   });
-  if (sameAccount && quote.billableCount === 0) return bad("Esos temas ya están habilitados en tu cuenta.");
+  if (sameAccount && quote.ownedCount > 0) {
+    return bad(
+      quote.ownedCount === quote.selectedCount
+        ? "Esos temas ya están habilitados en tu cuenta."
+        : "Algunos temas elegidos ya están habilitados en tu cuenta. Quitalos del carrito para continuar.",
+    );
+  }
 
   const orderId = randomId("ord");
   const viewToken = randomBytes(24).toString("base64url");
@@ -102,7 +105,7 @@ export async function POST(request: Request) {
       quote.price,
       JSON.stringify({
         ...quote,
-        topicIds: body.topicIds,
+        topicIds: [...new Set(body.topicIds)],
         jurisdiction: pendingStudent.jurisdiction,
         pendingStudent: sameAccount ? undefined : pendingStudent,
       }),
@@ -117,12 +120,13 @@ export async function POST(request: Request) {
   const orderUrl = `/checkout/orden?orden=${orderId}&vista=${viewToken}`;
 
   if (method === "mp") {
-    const topicTitles = body.topicIds.map((id) => getTopic(id)?.title ?? id);
+    const purchaseItems = [...new Set(body.topicIds)].map((id) => ({ id, title: getTopic(id)?.title ?? id }));
     try {
       const preference = await createMpPreference({
         orderId,
         viewToken,
-        topicTitles,
+        topicTitles: purchaseItems.map((item) => item.title),
+        topicIds: purchaseItems.map((item) => item.id),
         amountArs: quote.price,
         payerEmail: email,
         origin: appOrigin(request),

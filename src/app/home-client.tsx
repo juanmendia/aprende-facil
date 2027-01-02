@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SchoolSelect } from "@/components/SchoolSelect";
 import { Shell } from "@/components/Shell";
-import { formatArs } from "@/lib/pricing";
+import { formatArs, UNIT_PRICE, VALIDITY_DAYS } from "@/lib/pricing";
 
 type Jurisdiction = { id: string; name: string; scheme: string; active?: boolean; label?: string };
 type Year = { canonicalYear: number; label: string };
@@ -26,21 +26,10 @@ type Topic = {
 type Unit = { id: string; title: string };
 type Quote = {
   price: number;
-  listPrice: number;
-  savings: number;
-  discountPct: number;
-  comboName: string;
   billableCount: number;
-  nextStep: { missing: number; name: string; price: number } | null;
-  tutorHours: number;
-  tutorSecondary: number;
-  tutorMath: number;
-  tutorSavingsSecondary: number;
-  tutorSavingsMath: number;
   seal: string;
   validityDays: number;
   validUntil?: string;
-  previasSeason?: boolean;
   accessLabel?: string;
 };
 
@@ -209,6 +198,7 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
         <p className="mt-3 max-w-2xl text-base text-[#d9deea]">
           Hoy está cargado el temario de secundaria de La Pampa. Algunos temas ya se pueden comprar.
           El resto figura como Próximamente, mientras se termina de revisar. Las demás provincias también figuran como Próximamente.
+          Cada tema cuesta {formatArs(UNIT_PRICE)} y dura {VALIDITY_DAYS} días desde que se acredita el pago.
           Pagás una sola vez, sin suscripción ni débitos automáticos.
         </p>
       </section>
@@ -394,16 +384,10 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
                 <span className="text-xs font-semibold text-study">Precio de lanzamiento</span>
               </p>
               <p className="text-xs leading-snug text-muted">
-                {quote.billableCount} tema{quote.billableCount === 1 ? "" : "s"} · {quote.comboName}
-                {quote.savings > 0 ? ` · ahorrás ${formatArs(quote.savings)}` : ""}
+                {quote.billableCount} tema{quote.billableCount === 1 ? "" : "s"} × {formatArs(UNIT_PRICE)} por tema
               </p>
               <p className="text-xs leading-snug text-muted">
-                {quote.previasSeason && quote.accessLabel
-                  ? quote.accessLabel
-                  : `Vigencia ${quote.validityDays} días`}
-                {quote.nextStep
-                  ? ` · +${quote.nextStep.missing} para ${quote.nextStep.name} (${formatArs(quote.nextStep.price)})`
-                  : ""}
+                Vigencia {quote.validityDays} días desde la acreditación del pago
               </p>
             </div>
             <button onClick={goCheckout} className="min-h-11 shrink-0 rounded-xl bg-ink px-4 py-2 text-white">
@@ -412,6 +396,23 @@ export default function HomeClient({ initialAvailability }: { initialAvailabilit
           </div>
         </div>
       )}
+
+      <section id="preguntas-frecuentes" aria-labelledby="faq-titulo" className="mt-8 rounded-3xl bg-card p-5">
+        <h2 id="faq-titulo" className="text-xl">Preguntas frecuentes</h2>
+        <details className="mt-3 border-b border-[#eee8dc]">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">¿Cuánto cuesta cada tema?</summary>
+          <p className="pb-3 text-sm text-muted">
+            Cada tema cuesta {formatArs(UNIT_PRICE)}. El total es la cantidad de temas elegidos multiplicada por {formatArs(UNIT_PRICE)},
+            aunque ya hayas comprado otros temas.
+          </p>
+        </details>
+        <details>
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">¿Cuánto dura el acceso?</summary>
+          <p className="pb-3 text-sm text-muted">
+            Cada compra dura {VALIDITY_DAYS} días corridos desde que se acredita el pago, independientemente de las compras anteriores.
+          </p>
+        </details>
+      </section>
 
       <p className="mt-8 text-center text-sm text-muted">
         ¿Ya compraste? <Link prefetch={false} href="/ingresar" className="inline-flex min-h-11 items-center text-lg font-semibold text-ink">Ingresá con tu correo</Link> o{" "}

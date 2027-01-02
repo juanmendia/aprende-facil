@@ -30,7 +30,7 @@ export function accessMailText(input: {
   email: string;
   code: string;
   topics: string[];
-  topicLinks?: { id: string; title: string }[];
+  topicLinks?: { id: string; title: string; validUntil?: string }[];
   validUntil: string;
   added?: boolean;
 }) {
@@ -42,7 +42,7 @@ export function accessMailText(input: {
     : "Tu pago de Aprende Fácil quedó confirmado.";
   const directLines = (input.topicLinks ?? [])
     .filter((item) => item.id)
-    .map((item) => `- ${item.title}: ${topicStudyEmailUrl(item.id)}`);
+    .map((item) => `- ${item.title}: ${topicStudyEmailUrl(item.id)}${item.validUntil ? " (" + accessDateLabel(item.validUntil) + ")" : ""}`);
   const directBlock = directLines.length
     ? `\n\nEntrá directo a estudiar cada tema:\n${directLines.join("\n")}`
     : "";
@@ -104,9 +104,14 @@ export async function deliverAccessCode(input: {
   code: string;
   topicIds: string[];
   validUntil: string;
+  topicValidity?: Record<string, string>;
   added?: boolean;
 }) {
-  const topicLinks = input.topicIds.map((id) => ({ id, title: getTopic(id)?.title ?? id }));
+  const topicLinks = input.topicIds.map((id) => ({
+    id,
+    title: getTopic(id)?.title ?? id,
+    validUntil: input.topicValidity?.[id],
+  }));
   const topics = topicLinks.map((item) => item.title);
   const text = accessMailText({
     email: input.email,

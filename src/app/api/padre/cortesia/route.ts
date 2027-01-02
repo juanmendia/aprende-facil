@@ -8,7 +8,7 @@ import { getTopic } from "@/lib/catalog";
 import { isTopicPurchasable } from "@/lib/topic-review";
 import { assertTopicServable } from "@/lib/approved-topics";
 import { randomId } from "@/lib/crypto";
-import { isStillValid, resolveAccessWindow, toIso } from "@/lib/access-validity";
+import { resolveAccessWindow } from "@/lib/access-validity";
 
 export async function GET(request: Request) {
   const gate = await requireAuth(request, "padre");
@@ -72,25 +72,13 @@ export async function POST(request: Request) {
     const topic = getTopic(topicId);
     if (!topic || !isTopicPurchasable(topic) || !assertTopicServable(topic.id, { owner: false })) continue;
     const subjectKey = `${topic.subject}:${topic.canonicalYear}`;
-    let validUntil = validUntilBySubject.get(subjectKey);
-    if (!validUntil) {
-      const existing = (
-        await sql<{ valid_until: string }>(
-          "select valid_until from subject_access where account_id = $1 and subject = $2 and canonical_year = $3",
-          [account.id, topic.subject, topic.canonicalYear],
-        )
-      )[0];
-      validUntil =
-        existing && isStillValid(existing.valid_until)
-          ? toIso(existing.valid_until)
-          : resolveAccessWindow().validUntil;
-      validUntilBySubject.set(subjectKey, validUntil);
-    }
+    const validUntil: string = validUntilBySubject.get(subjectKey) ?? resolveAccessWindow().validUntil;
+    validUntilBySubject.set(subjectKey, validUntil);
     await sql(
       `insert into subject_access (account_id, subject, canonical_year, valid_until)
        values ($1,$2,$3,$4)
        on conflict (account_id, subject, canonical_year)
-       do update set valid_until = excluded.valid_until`,
+       do update set valid_until = greatest(subject_access.valid_until, excluded.valid_until)`,
       [account.id, topic.subject, topic.canonicalYear, validUntil],
     );
     const { ensureDefaultStudent } = await import("@/lib/students");

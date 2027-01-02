@@ -8,6 +8,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import QRCode from "qrcode";
+import { createHmac } from "node:crypto";
+import { closeLocalDb, sql } from "./db.ts";
+import { randomId, sha256 } from "./crypto.ts";
+import { getTopic } from "./catalog.ts";
 import { mpQrDataUrl } from "./mp-qr.ts";
 import { mpPaymentLink } from "./mp-payment-link.ts";
 
@@ -160,13 +164,51 @@ test("la orden MP guarda y reutiliza su preferencia y permite reintentar si falt
       if (!pref) return send(404, {});
       return send(200, { id, external_reference: pref.external_reference, init_point: "https://mp.example.test/checkout?pref_id=" + id + "&a=1" });
     }
-    if (req.method === "GET" && url.pathname === "/v1/payments/998877") {
+    if (req.method === "GET" && url.pathname.startsWith("/v1/payments/9988")) {
       return send(200, paidPayment);
     }
     send(404, {});
   });
   await new Promise<void>((resolve) => mock.listen(0, "127.0.0.1", resolve));
   const mpBase = "http://127.0.0.1:" + (mock.address() as { port: number }).port;
+
+  const returning = {
+    account: randomId("acc"),
+    student: randomId("stu"),
+    device: randomId("dev"),
+    token: randomId("tok"),
+    email: randomId("returning") + "@example.test",
+    expiry: new Date(Date.now() + 40 * 86400000).toISOString(),
+  };
+  await sql("insert into accounts (id, email, display_name, holder_code) values ($1,$2,'Familia',$3)", [
+    returning.account, returning.email, randomId("AF"),
+  ]);
+  await sql("insert into students (id, account_id, name) values ($1,$2,'Sofi')", [returning.student, returning.account]);
+  await sql("insert into devices (id, account_id, label, role, fingerprint) values ($1,$2,'Familia','padre',$3)", [
+    returning.device, returning.account, returning.device,
+  ]);
+  await sql(
+    "insert into sessions (id, account_id, device_id, role, token_hash, expires_at) values ($1,$2,$3,'padre',$4,$5)",
+    [randomId("ses"), returning.account, returning.device, sha256(returning.token), new Date(Date.now() + 86400000).toISOString()],
+  );
+  await sql("insert into subject_access (account_id, subject, canonical_year, valid_until) values ($1,'MAT',8,$2)", [
+    returning.account, returning.expiry,
+  ]);
+  await sql(
+    "insert into entitlements (id, account_id, topic_id, subject, canonical_year, valid_until, order_id, student_id) values ($1,$2,'MAT-08-anterior','MAT',8,$3,'anterior',$4)",
+    [randomId("ent"), returning.account, returning.expiry, returning.student],
+  );
+  await closeLocalDb();
+  const returningSignature = createHmac("sha256", "mp-qr-secret").update(returning.token).digest("base64url");
+  const returningHeaders = {
+    "content-type": "application/json",
+    origin: "http://127.0.0.1:3488",
+    cookie: "af_session=" + returning.token + "." + returningSignature + "; af_device=" + returning.device,
+    "x-device-id": returning.device,
+  };
+  let paidAtStart = 0;
+  let paidAtEnd = 0;
+  const returningOrders: { id: string; amount: number; count: number }[] = [];
 
   const port = 3488;
   const base = "http://127.0.0.1:" + port;
@@ -179,7 +221,9 @@ test("la orden MP guarda y reutiliza su preferencia y permite reintentar si falt
       MP_ACCESS_TOKEN: "TEST-mock-token",
       MP_PUBLIC_CHECKOUT: "true",
       MP_WEBHOOK_SECRET: "",
-      MP_API_BASE_URL: mpBase,
+        MP_API_BASE_URL: mpBase,
+        PREVIAS_ACCESS_UNTIL: new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10),
+        RESEND_API_KEY: "",
       TRANSFER_ALIAS: "alias.prueba",
       TRANSFER_HOLDER: "Titular",
     },
@@ -308,6 +352,7 @@ test("la orden MP guarda y reutiliza su preferencia y permite reintentar si falt
       currency_id: "ARS",
       transaction_amount: order.amount,
     };
+    paidAtStart = Date.now();
     const notification = await fetch(base + "/api/mp/webhook?type=payment&data.id=998877", {
       method: "POST",
       headers,
@@ -315,6 +360,7 @@ test("la orden MP guarda y reutiliza su preferencia y permite reintentar si falt
     });
     assert.equal(notification.status, 200);
     assert.equal((await notification.json()).credited, true);
+    paidAtEnd = Date.now();
     await page.getByRole("heading", { name: "Pago aprobado: te mandamos el código a tu correo" }).waitFor({ timeout: 15000 });
     assert.equal(await button.count(), 0);
     assert.equal(await page.getByTestId("mp-payment-options").count(), 0);
@@ -334,6 +380,80 @@ test("la orden MP guarda y reutiliza su preferencia y permite reintentar si falt
     assert.equal(transferData.mpQr, null);
     assert.equal((await retry(transfer)).status, 409);
     assert.equal(preferences.size, beforePaidRetry);
+
+    const eighthGrade = ["MAT-08-U3-T2", "MAT-08-U1-T2", "MAT-08-U2-T1"];
+    for (const withPrevious of [false, true]) {
+      for (const count of [1, 2, 3]) {
+        const topicIds = eighthGrade.slice(0, count);
+        const authHeaders: Record<string, string> = withPrevious
+          ? returningHeaders
+          : { ...headers, "x-forwarded-for": "192.0.2." + count };
+        const cart = {
+          subject: "MAT",
+          canonicalYear: 8,
+          topicIds,
+          method: "mp",
+          email: withPrevious ? returning.email : "plano-" + Date.now() + "-" + count + "@example.test",
+          studentId: withPrevious ? returning.student : undefined,
+          student: { name: "Sofi", jurisdiction: "LPA", canonicalYear: 8 },
+          price: 1,
+          amount: 1,
+        };
+        const quoted = await (await fetch(base + "/api/pricing/cotizar", {
+          method: "POST", headers: authHeaders, body: JSON.stringify(cart),
+        })).json();
+        assert.equal(quoted.quote.price, count * 5000);
+        assert.equal(quoted.quote.validityDays, 14);
+        if (withPrevious) assert.ok(quoted.ownedTopicIds.includes("MAT-08-anterior"));
+
+        const createdResponse = await fetch(base + "/api/checkout/create", {
+          method: "POST",
+          headers: { ...authHeaders, "x-forwarded-for": "198.51.100." + (count + (withPrevious ? 10 : 0)) },
+          body: JSON.stringify(cart),
+        });
+        const createdOrder = await createdResponse.json();
+        assert.equal(createdResponse.status, 200, JSON.stringify(createdOrder));
+        assert.equal(createdOrder.amount, count * 5000);
+        const preference = preferences.get(createdOrder.preferenceId) as unknown as {
+          statement_descriptor: string;
+          items: { id: string; title: string; unit_price: number; quantity: number; currency_id: string }[];
+        };
+        assert.equal(preference.statement_descriptor, "APRENDEFACIL");
+        assert.deepEqual(
+          preference.items.map(({ id, title, unit_price, quantity, currency_id }) => ({ id, title, unit_price, quantity, currency_id })),
+          topicIds.map((id) => ({
+            id,
+            title: "Aprende Fácil – " + getTopic(id)!.title,
+            unit_price: 5000,
+            quantity: 1,
+            currency_id: "ARS",
+          })),
+        );
+        if (withPrevious) returningOrders.push({ id: createdOrder.orderId, amount: createdOrder.amount, count });
+      }
+    }
+
+    // Segunda compra del mismo alumno: los accesos anteriores conservan su fecha.
+    for (const index of [0, 2]) {
+      const purchase = returningOrders[index];
+      const paymentId = 998800 + index;
+      paidPayment = {
+        id: paymentId,
+        status: "approved",
+        status_detail: "accredited",
+        external_reference: purchase.id,
+        currency_id: "ARS",
+        transaction_amount: purchase.amount,
+      };
+      const response = await fetch(base + "/api/mp/webhook?type=payment&data.id=" + paymentId, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ type: "payment", data: { id: String(paymentId) } }),
+      });
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      assert.equal(result.credited, true, JSON.stringify({ result, purchase, paidPayment }));
+    }
   } finally {
     await browser?.close();
     if (server.pid) {
@@ -353,5 +473,34 @@ test("la orden MP guarda y reutiliza su preferencia y permite reintentar si falt
     }
     mock.closeAllConnections();
     mock.close();
+  }
+
+  try {
+    const day = 86400000;
+    const rows = await sql<{ topic_id: string; valid_until: string; order_id: string }>(
+      "select topic_id, valid_until, order_id from entitlements where account_id = $1",
+      [returning.account],
+    );
+    assert.equal(rows.length, 4);
+    const old = rows.find((row) => row.topic_id === "MAT-08-anterior")!;
+    assert.equal(new Date(old.valid_until).toISOString(), returning.expiry);
+    assert.equal(old.order_id, "anterior");
+    for (const row of rows.filter((r) => r.topic_id !== "MAT-08-anterior")) {
+      const paid = (await sql<{ paid_at: string }>("select paid_at from orders where id = $1", [row.order_id]))[0];
+      const difference = new Date(row.valid_until).getTime() - new Date(paid.paid_at).getTime();
+      assert.ok(Math.abs(difference - 14 * day) < 5000);
+    }
+    assert.equal(rows.find((r) => r.topic_id === "MAT-08-U3-T2")!.order_id, returningOrders[0].id);
+
+    const firstRows = await sql<{ valid_until: string; paid_at: string }>(
+      "select e.valid_until, o.paid_at from entitlements e join orders o on o.id = e.order_id where o.id not in (select unnest($1::text[])) and e.order_id is not null and o.paid_at >= to_timestamp($2 / 1000.0 - 10) and o.paid_at <= to_timestamp($3 / 1000.0 + 10)",
+      [[...returningOrders.map((o) => o.id)], paidAtStart, paidAtEnd],
+    );
+    assert.ok(firstRows.length > 0);
+    for (const row of firstRows) {
+      assert.ok(Math.abs(new Date(row.valid_until).getTime() - new Date(row.paid_at).getTime() - 14 * day) < 5000);
+    }
+  } finally {
+    await closeLocalDb();
   }
 });

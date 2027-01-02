@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
-import { formatArs } from "@/lib/pricing";
+import { formatArs, UNIT_PRICE, VALIDITY_DAYS } from "@/lib/pricing";
 import { deviceHeaders } from "@/lib/device";
 import { SchoolSelect } from "@/components/SchoolSelect";
 import { JurisdictionOptions } from "@/components/JurisdictionOptions";
@@ -13,10 +13,8 @@ const INTERNAL_CODE = /^[A-Z]{2,4}-\d{2}-/;
 export default function CheckoutPage() {
   const [quote, setQuote] = useState<{
     price: number;
-    comboName: string;
     topicTitles?: string[];
     seal: string;
-    previasSeason?: boolean;
     accessLabel?: string;
   } | null>(null);
   const [error, setError] = useState("");
@@ -217,16 +215,14 @@ export default function CheckoutPage() {
                   <li key={title}>{title}</li>
                 ))}
               </ul>
-              {quote.comboName && <p className="text-sm text-muted">{quote.comboName}</p>}
+              <p className="text-sm text-muted">{formatArs(UNIT_PRICE)} por tema</p>
               <p className="text-sm font-semibold text-study">Precio de lanzamiento</p>
               <p className="text-sm">{mpReady ? "Total a pagar" : "Total a transferir"}</p>
               <p className="text-3xl font-semibold">{formatArs(quote.price)}</p>
               <p className="text-xs text-muted">Valores de referencia, pueden cambiar.</p>
               <p className="text-sm font-semibold text-study">{quote.seal}</p>
               <p className="text-sm text-muted">
-                {quote.previasSeason && quote.accessLabel
-                  ? `${quote.accessLabel}. Temporada de materias pendientes / Escuela de Verano.`
-                  : "Vigencia fija: 15 días corridos por materia."}
+                Vigencia: {VALIDITY_DAYS} días corridos desde que se acredita el pago de cada compra.
               </p>
             </div>
           ) : quoteFailed ? (
